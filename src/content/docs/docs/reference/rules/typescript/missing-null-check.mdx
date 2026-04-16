@@ -1,0 +1,62 @@
+---
+title: "typescript.missing_null_check"
+description: Detects potential null/undefined access without checks.
+slug: docs/reference/rules/typescript/missing-null-check
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects potential null/undefined access without proper checks.
+
+## Why It Matters
+
+Missing null checks:
+
+- **Runtime crashes** - "Cannot read property of undefined"
+- **Silent failures** - Undefined propagates through code
+- **User-facing errors** - Unhandled exceptions break UX
+
+## Example
+
+```typescript
+// ❌ Before (no null check)
+function getUserName(user: User | null): string {
+  return user.name; // Crashes if user is null!
+}
+```
+
+```typescript
+// ✅ After (with null check)
+function getUserName(user: User | null): string {
+  if (!user) {
+    throw new Error('User is required');
+  }
+  return user.name;
+}
+
+// Or with optional chaining:
+function getUserName(user: User | null): string | undefined {
+  return user?.name;
+}
+
+// Or with nullish coalescing:
+function getUserName(user: User | null): string {
+  return user?.name ?? 'Anonymous';
+}
+```
+
+## What Unfault Detects
+
+- Property access on nullable types
+- Missing null guards before access
+- Unsafe type assertions
+
+## Auto-Fix
+
+Unfault can add optional chaining or null checks.
+
+## Related Rules
+
+- [typescript.unsafe_any](/docs/reference/rules/typescript/unsafe-any/)

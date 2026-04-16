@@ -1,0 +1,64 @@
+---
+title: "typescript.bare_catch"
+description: Detects catch blocks that catch all errors without type checking.
+slug: docs/reference/rules/typescript/bare-catch
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects catch blocks that blindly catch all errors without proper type checking.
+
+## Why It Matters
+
+Bare catch blocks:
+
+- **Swallow important errors** - Can't distinguish error types
+- **Mask bugs** - Programming errors caught as expected errors
+- **Poor recovery** - Wrong error handling logic applied
+
+## Example
+
+```typescript
+// ❌ Before (bare catch)
+try {
+  await fetchData();
+} catch (e) {
+  console.log("Failed to fetch"); // What if 'e' is a TypeError?
+}
+```
+
+```typescript
+// ✅ After (typed error handling)
+import { isAxiosError } from 'axios';
+
+try {
+  await fetchData();
+} catch (error) {
+  if (isAxiosError(error)) {
+    if (error.response?.status === 404) {
+      return null;
+    }
+    logger.error('API error', { status: error.response?.status });
+  } else if (error instanceof Error) {
+    logger.error('Unexpected error', { message: error.message });
+  }
+  throw error;
+}
+```
+
+## What Unfault Detects
+
+- catch(e) without type narrowing
+- Missing instanceof checks
+- No error classification logic
+
+## Auto-Fix
+
+Unfault can add error type guards and proper handling structure.
+
+## Related Rules
+
+- [typescript.empty_catch](/docs/reference/rules/typescript/empty-catch/)
+- [go.bare_recover](/docs/reference/rules/go/bare-recover/)

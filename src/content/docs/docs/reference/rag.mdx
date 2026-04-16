@@ -1,0 +1,22 @@
+---
+title: RAG Query Reference
+description: Reference for the Unfault RAG query system.
+slug: docs/reference/rag
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="caution">
+This page describes functionality that is not yet available in the current open-source CLI release.
+</Aside>
+
+RAG-based query capabilities (natural language questions over your codebase) are planned for a future release. This page will be updated when the feature ships.
+
+In the meantime, for exploring your codebase:
+
+- Use `unfault graph impact <file>` to understand blast radius
+- Use `unfault graph critical` to find hub files
+- Use `unfault graph library <name>` to find where a dependency is used
+- Use `unfault graph deps <file>` to see what a file depends on
+
+See the [CLI Reference](/docs/reference/cli/#graph) for the full graph command reference.

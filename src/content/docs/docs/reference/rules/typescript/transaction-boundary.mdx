@@ -1,0 +1,63 @@
+---
+title: "typescript.transaction_boundary"
+description: Detects multiple database operations without transactions.
+slug: docs/reference/rules/typescript/transaction-boundary
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects multiple database operations that should be wrapped in transactions.
+
+## Why It Matters
+
+Missing transactions:
+
+- **Partial updates** - Some ops succeed, others fail
+- **Data corruption** - Inconsistent state
+- **Lost data** - No rollback on failure
+
+## Example
+
+```typescript
+// ❌ Before (no transaction)
+async function transferFunds(from: string, to: string, amount: number) {
+  await db.query('UPDATE accounts SET balance = balance - $1 WHERE id = $2', [amount, from]);
+  await db.query('UPDATE accounts SET balance = balance + $1 WHERE id = $2', [amount, to]);
+  // If second query fails, money vanishes!
+}
+```
+
+```typescript
+// ✅ After (with transaction)
+async function transferFunds(from: string, to: string, amount: number) {
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('UPDATE accounts SET balance = balance - $1 WHERE id = $2', [amount, from]);
+    await client.query('UPDATE accounts SET balance = balance + $1 WHERE id = $2', [amount, to]);
+    await client.query('COMMIT');
+  } catch (e) {
+    await client.query('ROLLBACK');
+    throw e;
+  } finally {
+    client.release();
+  }
+}
+```
+
+## What Unfault Detects
+
+- Multiple INSERT/UPDATE in same function without tx
+- Missing BEGIN/COMMIT pairs
+- Money/inventory operations without atomicity
+
+## Auto-Fix
+
+Unfault can wrap operations in a transaction.
+
+## Related Rules
+
+- [go.transaction_boundary](/docs/reference/rules/go/transaction-boundary/)
+- [rust.sqlx_missing_transaction](/docs/reference/rules/rust/sqlx-missing-transaction/)

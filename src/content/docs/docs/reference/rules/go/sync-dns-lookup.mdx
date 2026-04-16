@@ -1,0 +1,67 @@
+---
+title: "go.sync_dns_lookup"
+description: Detects synchronous DNS lookups that can block goroutines.
+slug: docs/reference/rules/go/sync-dns-lookup
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Performance" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects synchronous DNS lookups that can block for seconds during resolution failures.
+
+## Why It Matters
+
+Synchronous DNS:
+
+- **Blocks goroutines** - DNS can take seconds to timeout
+- **Exhausts workers** - Blocked goroutines can't serve requests
+- **Cascades failures** - DNS issues affect all requests
+
+## Example
+
+```go
+// ❌ Before (synchronous)
+func connect(host string) error {
+    addrs, err := net.LookupHost(host) // Can block for seconds
+    if err != nil {
+        return err
+    }
+    // ...
+}
+```
+
+```go
+// ✅ After (with timeout)
+func connect(ctx context.Context, host string) error {
+    resolver := &net.Resolver{}
+    addrs, err := resolver.LookupHost(ctx, host) // Respects context timeout
+    if err != nil {
+        return err
+    }
+    // ...
+}
+```
+
+## What Unfault Detects
+
+- `net.LookupHost()` without context
+- `net.LookupAddr()` without timeout
+- DNS lookups in critical paths
+
+## Auto-Fix
+
+Unfault adds context-aware DNS resolution:
+
+```go
+ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+defer cancel()
+
+resolver := &net.Resolver{}
+addrs, err := resolver.LookupHost(ctx, host)
+```
+
+## Related Rules
+
+- [go.http_missing_timeout](/docs/reference/rules/go/http-missing-timeout/)
+- [python.sync_dns_lookup](/docs/reference/rules/python/sync-dns-lookup/)

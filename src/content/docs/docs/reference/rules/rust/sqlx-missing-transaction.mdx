@@ -1,0 +1,71 @@
+---
+title: "rust.sqlx.missing_transaction"
+description: Detects multiple related database operations without transactions.
+slug: docs/reference/rules/rust/sqlx-missing-transaction
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects multiple related database operations without transactions.
+
+## Why It Matters
+
+Missing transactions:
+
+- **Partial updates** - Some ops succeed, others fail
+- **Data corruption** - Inconsistent state
+- **Lost data** - No rollback on failure
+
+## Example
+
+```rust
+// ❌ Before (no transaction)
+async fn transfer_funds(
+    pool: &PgPool,
+    from: i64, to: i64, amount: i64
+) -> Result<()> {
+    sqlx::query!("UPDATE accounts SET balance = balance - $1 WHERE id = $2", amount, from)
+        .execute(pool).await?;
+    
+    sqlx::query!("UPDATE accounts SET balance = balance + $1 WHERE id = $2", amount, to)
+        .execute(pool).await?; // If this fails, money vanishes!
+    
+    Ok(())
+}
+```
+
+```rust
+// ✅ After (with transaction)
+async fn transfer_funds(
+    pool: &PgPool,
+    from: i64, to: i64, amount: i64
+) -> Result<()> {
+    let mut tx = pool.begin().await?;
+    
+    sqlx::query!("UPDATE accounts SET balance = balance - $1 WHERE id = $2", amount, from)
+        .execute(&mut *tx).await?;
+    
+    sqlx::query!("UPDATE accounts SET balance = balance + $1 WHERE id = $2", amount, to)
+        .execute(&mut *tx).await?;
+    
+    tx.commit().await?;
+    Ok(())
+}
+```
+
+## What Unfault Detects
+
+- Multiple INSERT/UPDATE in same function without tx
+- Missing begin()/commit() pairs
+- Money/inventory operations without atomicity
+
+## Auto-Fix
+
+Unfault can wrap operations in a transaction.
+
+## Related Rules
+
+- [go.transaction_boundary](/docs/reference/rules/go/transaction-boundary/)
+- [python.transaction_boundary](/docs/reference/rules/python/transaction-boundary/)

@@ -1,0 +1,60 @@
+---
+title: "rust.circuit_breaker"
+description: Detects external service calls without circuit breaker protection.
+slug: docs/reference/rules/rust/circuit-breaker
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects external service calls without circuit breaker protection.
+
+## Why It Matters
+
+Missing circuit breakers:
+
+- **Cascade failures** - One service down takes all down
+- **Resource exhaustion** - Threads blocked on failing calls
+- **No recovery** - System stays broken after transient issues
+
+## Example
+
+```rust
+// ❌ Before (no circuit breaker)
+async fn call_payment_service(payment: &Payment) -> Result<Receipt> {
+    client.post("/charge").json(payment).send().await?
+}
+```
+
+```rust
+// ✅ After (with circuit breaker)
+use failsafe::{Config, CircuitBreaker, Error};
+
+lazy_static! {
+    static ref BREAKER: CircuitBreaker<(), Error> = Config::default()
+        .failure_policy(consecutive_failures(5))
+        .build();
+}
+
+async fn call_payment_service(payment: &Payment) -> Result<Receipt> {
+    BREAKER.call(|| async {
+        client.post("/charge").json(payment).send().await
+    }).await?
+}
+```
+
+## What Unfault Detects
+
+- HTTP clients without circuit breakers
+- gRPC calls without protection
+- Database connections without failover
+
+## Auto-Fix
+
+Unfault can add circuit breaker wrappers using failsafe or similar crates.
+
+## Related Rules
+
+- [rust.unbounded_retry](/docs/reference/rules/rust/unbounded-retry/)
+- [go.circuit_breaker](/docs/reference/rules/go/circuit-breaker/)

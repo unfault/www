@@ -1,0 +1,59 @@
+---
+title: "python.pydantic.arbitrary_types"
+description: Detects Pydantic models with arbitrary_types_allowed without validation.
+slug: docs/reference/rules/python/pydantic-arbitrary-types
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects Pydantic models using arbitrary_types_allowed without proper validation.
+
+## Why It Matters
+
+Arbitrary types without validation:
+
+- **No type checking** - Complex types not validated
+- **Serialization errors** - Can't convert to JSON
+- **Hidden bugs** - Invalid data passes silently
+
+## Example
+
+```python
+# ❌ Before (arbitrary types without validators)
+from pydantic import BaseModel
+
+class MyModel(BaseModel):
+    class Config:
+        arbitrary_types_allowed = True
+    
+    db_connection: Connection  # No validation!
+```
+
+```python
+# ✅ After (with custom validator)
+from pydantic import BaseModel, validator
+
+class MyModel(BaseModel):
+    class Config:
+        arbitrary_types_allowed = True
+    
+    db_connection: Connection
+    
+    @validator('db_connection')
+    def validate_connection(cls, v):
+        if not v.is_connected:
+            raise ValueError('Connection must be active')
+        return v
+```
+
+## What Unfault Detects
+
+- arbitrary_types_allowed without validators
+- Complex types without serialization logic
+- Missing __get_validators__ implementations
+
+## Related Rules
+
+- [python.pydantic.missing_validators](/docs/reference/rules/python/pydantic-missing-validators/)

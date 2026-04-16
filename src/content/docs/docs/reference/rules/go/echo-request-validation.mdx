@@ -1,0 +1,54 @@
+---
+title: "go.echo.request_validation"
+description: Detects Echo handlers without request validation.
+slug: docs/reference/rules/go/echo-request-validation
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects Echo handlers without request validation.
+
+## Why It Matters
+
+Missing validation:
+
+- **Invalid data accepted** - Bad input reaches business logic
+- **Security vulnerabilities** - Unvalidated input exploitable
+- **Runtime errors** - Type mismatches cause panics
+
+## Example
+
+```go
+// ❌ Before (no validation)
+func CreateUser(c echo.Context) error {
+    var req UserRequest
+    c.Bind(&req) // No validation!
+    return createUser(req)
+}
+```
+
+```go
+// ✅ After (with validation)
+func CreateUser(c echo.Context) error {
+    var req UserRequest
+    if err := c.Bind(&req); err != nil {
+        return echo.NewHTTPError(http.StatusBadRequest, err.Error())
+    }
+    if err := c.Validate(&req); err != nil {
+        return echo.NewHTTPError(http.StatusBadRequest, err.Error())
+    }
+    return createUser(req)
+}
+```
+
+## What Unfault Detects
+
+- Bind() without Validate()
+- Missing validation on request body
+- No error handling on bind
+
+## Related Rules
+
+- [go.gin.missing_validation](/docs/reference/rules/go/gin-missing-validation/)

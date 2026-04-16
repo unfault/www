@@ -1,0 +1,61 @@
+---
+title: "typescript.http_retry"
+description: Detects HTTP calls without retry logic for transient failures.
+slug: docs/reference/rules/typescript/http-retry
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects HTTP calls without retry logic for transient failures.
+
+## Why It Matters
+
+Missing retry logic:
+
+- **Single-point failures** - One network blip breaks everything
+- **Poor reliability** - Transient errors not recovered
+- **User frustration** - Failed requests that would succeed on retry
+
+## Example
+
+```typescript
+// ❌ Before (no retry)
+async function fetchData(): Promise<Data> {
+  return axios.get('/api/data').then(r => r.data);
+}
+```
+
+```typescript
+// ✅ After (with retry logic)
+import axiosRetry from 'axios-retry';
+
+axiosRetry(axios, {
+  retries: 3,
+  retryDelay: axiosRetry.exponentialDelay,
+  retryCondition: (error) => {
+    return axiosRetry.isNetworkOrIdempotentRequestError(error)
+      || error.response?.status === 429;
+  },
+});
+
+async function fetchData(): Promise<Data> {
+  return axios.get('/api/data').then(r => r.data);
+}
+```
+
+## What Unfault Detects
+
+- HTTP clients without retry configuration
+- Missing exponential backoff
+- No retry condition logic
+
+## Auto-Fix
+
+Unfault can add axios-retry or similar retry wrapper.
+
+## Related Rules
+
+- [typescript.circuit_breaker](/docs/reference/rules/typescript/circuit-breaker/)
+- [go.http_retry](/docs/reference/rules/go/http-retry/)

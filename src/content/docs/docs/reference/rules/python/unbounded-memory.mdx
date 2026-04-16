@@ -1,0 +1,107 @@
+---
+title: "python.unbounded_memory"
+description: Detects operations that can consume unbounded memory.
+slug: docs/reference/rules/python/unbounded-memory
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects operations that can consume unbounded memory, leading to out-of-memory errors and service crashes.
+
+## Why It Matters
+
+Unbounded memory operations can:
+
+- **Crash your service** - OOM killer terminates the process
+- **Degrade performance** - Memory pressure causes GC thrashing
+- **Affect neighbors** - Other services on the same node suffer
+- **Enable DoS attacks** - Malicious input triggers memory exhaustion
+
+## Example
+
+```python
+# ❌ Before (unbounded memory)
+def process_file(file_path):
+    with open(file_path) as f:
+        lines = f.readlines()  # Loads entire file into memory
+    return process_lines(lines)
+
+def fetch_all_users():
+    return list(User.query.all())  # Loads all users into memory
+```
+
+```python
+# ✅ After (bounded/streaming)
+def process_file(file_path):
+    with open(file_path) as f:
+        for line in f:  # Streams line by line
+            yield process_line(line)
+
+def fetch_users_batch(batch_size=1000):
+    offset = 0
+    while True:
+        batch = User.query.offset(offset).limit(batch_size).all()
+        if not batch:
+            break
+        yield from batch
+        offset += batch_size
+```
+
+## What Unfault Detects
+
+- `file.readlines()` without size limits
+- `file.read()` without size parameter
+- ORM queries that load all records (`query.all()`, `list(query)`)
+- Unbounded list comprehensions with external data
+- Growing collections without bounds
+
+## Auto-Fix
+
+Unfault generates patches that add streaming and pagination:
+
+```python
+# Streaming file reads
+def read_large_file(path, chunk_size=8192):
+    with open(path, 'rb') as f:
+        while chunk := f.read(chunk_size):
+            yield chunk
+
+# Paginated database queries
+def iter_all_items(session, model, batch_size=1000):
+    offset = 0
+    while True:
+        batch = session.query(model).limit(batch_size).offset(offset).all()
+        if not batch:
+            return
+        yield from batch
+        offset += batch_size
+```
+
+<Aside type="tip">
+Use generators and iterators instead of lists when processing large datasets. This keeps memory usage constant regardless of data size.
+</Aside>
+
+## Memory-Safe Patterns
+
+```python
+# Bounded collections
+from collections import deque
+
+# Fixed-size buffer
+buffer = deque(maxlen=1000)
+
+# Memory-mapped files for large data
+import mmap
+
+with open('large_file.bin', 'rb') as f:
+    mm = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+    # Process without loading entire file
+```
+
+## Related Rules
+
+- [python.large_response_memory](/docs/reference/rules/python/large-response-memory/)
+- [python.unbounded_cache](/docs/reference/rules/python/unbounded-cache/)
+- [go.unbounded_memory](/docs/reference/rules/go/unbounded-memory/)

@@ -1,0 +1,445 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const title = "unfault";
+const description = "Static analysis CLI for production reliability. Finds missing timeouts, silent error paths, and retry storms before they page you at 3am.";
+---
+
+<BaseLayout title={title} description={description} activeNav="home">
+  <div class="bg-white">
+    <div class="relative overflow-hidden">
+      <!-- Vibrant gradient background -->
+      <div class="absolute inset-0 bg-[linear-gradient(70deg,hsl(174deg_100%_21%)_0%,hsl(167deg_100%_26%)_5%,hsl(150deg_57%_39%)_9%,hsl(120deg_38%_52%)_14%,hsl(89deg_55%_53%)_18%,hsl(69deg_71%_52%)_23%,hsl(55deg_100%_50%)_27%,hsl(54deg_100%_65%)_33%,hsl(54deg_100%_73%)_42%,hsl(53deg_100%_80%)_55%,hsl(53deg_100%_87%)_70%,hsl(53deg_100%_93%)_85%,hsl(0deg_0%_100%)_100%)] pointer-events-none"></div>
+      <div class="absolute inset-0 bg-accent-grid opacity-[0.10] pointer-events-none"></div>
+
+      <!-- Hero -->
+      <section class="relative min-h-[50vh]">
+        <div class="relative w-full px-4 sm:px-6 py-14 sm:py-20 lg:py-34">
+          <div class="mx-auto max-w-5xl">
+            <h1 class="text-4xl sm:text-6xl lg:text-8xl font-normal tracking-tight text-ink leading-[1.08]" data-hero-title>
+              <span class="hero-chunk" data-from="left">See what</span> <span class="hero-chunk" data-from="up">your code</span> <span class="hero-chunk" data-from="down">does to</span> <span class="hero-chunk" data-from="right">your users.</span>
+            </h1>
+            <p class="mt-4 text-lg sm:text-2xl font-light text-ink/70 max-w-2xl">
+              Unfault brings user and system-level context to your code as you write it, the same way a linter flags a typo, but for the things that actually affect people.
+            </p>
+            <p class="mt-4 text-lg sm:text-2xl font-light text-ink/70 max-w-2xl">
+              Python, Go, Rust, TypeScript. Runs locally. MIT licensed.
+            </p>
+
+              <div class="mt-6 sm:mt-16 lg:mt-28">
+              <div class="relative max-w-3xl">
+                <!-- Hero terminal -->
+               <div class="rounded-2xl bg-white shadow-xl ring-1 ring-ink/8 overflow-hidden" data-uf-hero-card>
+                 <div class="flex items-center gap-2 px-4 py-3 bg-ink/[0.03] border-b border-ink/8">
+                   <div class="flex gap-1.5">
+                     <div class="w-2.5 h-2.5 rounded-full bg-ink/10"></div>
+                     <div class="w-2.5 h-2.5 rounded-full bg-ink/10"></div>
+                     <div class="w-2.5 h-2.5 rounded-full bg-ink/10"></div>
+                   </div>
+                   <span class="hero-mono text-[11px] text-ink/30 ml-2">~/projects/api</span>
+                 </div>
+                 <div class="p-4 sm:p-6 font-mono text-[11px] sm:text-[13px]">
+                   <div class="text-teal font-medium" data-uf-prompt>❯ unfault review</div>
+
+                   <div class="mt-3 space-y-5" data-uf-output>
+
+                     <div class="text-ink/40 text-[10px] sm:text-[11px] uppercase tracking-wider">Worth looking out for</div>
+
+                     <div data-uf-finding-1>
+                       <div class="flex items-baseline gap-2">
+                         <span>🟡</span>
+                         <span class="text-ink/40">main.py:12</span>
+                         <span class="text-ink font-medium">· The Slow Death</span>
+                       </div>
+                       <div class="pl-6 mt-0.5 text-ink/70">FastAPI app <span class="text-ink">`app`</span> has no request timeout middleware</div>
+                       <div class="pl-6 text-ink/50 leading-relaxed">A downstream dependency slows down and your service holds threads/connections until it saturates and dies.</div>
+                       <div class="pl-6 mt-1.5 text-ink/35">Tradeoff</div>
+                       <div class="pl-6 text-ink/55"><span class="text-ink/40">↳ Simplicity &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>no timeout means less code and fewer configuration decisions.</div>
+                       <div class="pl-6 text-ink/55"><span class="text-ink/40">↳ Systemic Availability &nbsp;</span>a single slow dependency can exhaust the thread pool and take down the entire service.</div>
+                     </div>
+
+                     <div data-uf-finding-2>
+                       <div class="flex items-baseline gap-2">
+                         <span>🟡</span>
+                         <span class="text-ink/40">main.py:36</span>
+                         <span class="text-ink font-medium">· The Retry Storm</span>
+                       </div>
+                       <div class="pl-6 mt-0.5 text-ink/70">HTTP call via <span class="text-ink">`httpx.AsyncClient`</span> has no retry policy</div>
+                       <div class="pl-6 text-ink/50 leading-relaxed">During an outage your service retries failures instantly, preventing the downstream service from ever recovering.</div>
+                       <div class="pl-6 mt-1.5 text-ink/35">Tradeoff</div>
+                       <div class="pl-6 text-ink/55"><span class="text-ink/40">↳ Local Availability &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>retries transparently mask transient failures from the caller.</div>
+                       <div class="pl-6 text-ink/55"><span class="text-ink/40">↳ Systemic Metastability </span>synchronized retries with no backoff create thunderstorms that prevent downstream recovery.</div>
+                     </div>
+
+                     <div class="pt-2 border-t border-ink/8 text-ink/30 text-[10px] sm:text-[11px]" data-uf-footer>
+                       app-a &nbsp;·&nbsp; python &nbsp;·&nbsp; fastapi &nbsp;·&nbsp; 1 file &nbsp;&nbsp;[ parse 5ms &nbsp;engine 0ms &nbsp;fetch 7849ms ]
+                     </div>
+                   </div>
+                 </div>
+               </div>
+
+             <!-- Quick links -->
+              <div class="mt-8 flex flex-wrap items-center gap-2 sm:gap-3 text-sm">
+                <a href="/docs/installation" class="inline-flex items-center justify-center rounded-full bg-ink text-white px-4 sm:px-5 py-2 sm:py-2.5 text-[15px] sm:text-base hover:bg-ink/90 transition-colors">Install</a>
+                <a href="/docs" class="inline-flex items-center justify-center rounded-full bg-white ring-1 ring-ink/10 px-4 sm:px-5 py-2 sm:py-2.5 text-[15px] sm:text-base text-ink hover:bg-white/80 transition-colors">Docs</a>
+                <a href="https://github.com/unfault/unfault" class="text-ink/70 hover:text-ink underline underline-offset-4">GitHub</a>
+              </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- What it does -->
+    <section class="py-16 sm:py-28 lg:py-36 px-4 sm:px-6 bg-white relative min-h-screen md:min-h-0 flex items-center section-reveal">
+      <div class="absolute inset-0 bg-white -z-10"></div>
+      <div class="mx-auto max-w-6xl relative">
+        <div class="min-h-[85vh] md:min-h-0 flex flex-col justify-center py-8 md:py-0">
+          <h2 class="text-[2.5rem] leading-[1] tracking-tight text-ink md:text-4xl lg:text-5xl font-normal">The gap between your code and its effect on users is usually invisible.</h2>
+          <p class="mt-6 sm:mt-5 text-lg sm:text-xl lg:text-2xl text-ink-subtle max-w-3xl leading-relaxed">
+            A missing timeout. A retry with no backoff. An error handler that swallows the exception. None of these look wrong in a diff. Unfault reads your code the way your users experience it and tells you where the two don't match.
+          </p>
+        </div>
+
+        <div class="mt-12 sm:mt-20 space-y-6 sm:space-y-0 sm:-mx-6 lg:-mx-12 xl:-mx-24 px-0 sm:px-0">
+
+          <!-- Chapter 1: review -->
+          <section class="bg-teal text-white py-12 sm:py-24 lg:py-32 relative overflow-hidden section-reveal rounded-2xl sm:rounded-none ring-1 ring-ink/10 sm:ring-0 px-5 sm:px-0">
+            <div class="absolute top-0 right-0 w-1/3 h-full bg-teal/30 blur-3xl pointer-events-none"></div>
+            <div class="mx-auto max-w-6xl px-0 sm:px-6 relative">
+              <div class="flex flex-col lg:flex-row gap-8 sm:gap-12 lg:gap-16 items-start">
+                <div class="flex-1 lg:sticky lg:top-24 reveal-left">
+                  <span class="inline-block px-3 sm:px-4 py-1 bg-white/20 rounded-full text-xs sm:text-sm font-mono mb-4 sm:mb-6">unfault review</span>
+                  <h3 class="text-3xl sm:text-5xl lg:text-7xl font-normal leading-[0.9] tracking-tight">
+                    Named.<br/>Located.<br/>Explained.
+                  </h3>
+                  <p class="mt-4 sm:mt-6 lg:mt-8 text-base sm:text-xl lg:text-2xl text-white/80 leading-relaxed">
+                    Every finding has a name ("The Retry Storm"), a file and line, and the tradeoff spelled out: what you gain by leaving it as-is, and what your users risk if you do.
+                  </p>
+                </div>
+                <div class="flex-1 lg:max-w-xl w-full reveal-right">
+                   <div class="relative bg-[#0a0a0a] rounded-lg shadow-xl overflow-hidden border border-white/10">
+                     <div class="px-4 sm:px-5 py-3 bg-[#111] border-b border-white/10 font-mono text-xs text-white/40">
+                       ~/services/payments
+                     </div>
+                     <div class="p-4 sm:p-6 font-mono text-xs sm:text-sm space-y-3">
+                       <div class="text-teal">❯ unfault review</div>
+                       <div class="text-white/30 text-xs">Worth looking out for</div>
+                       <div class="space-y-0.5">
+                         <div class="text-yellow-400">🟡 &nbsp;payments.py:88 · The Retry Storm</div>
+                         <div class="pl-5 text-white/60 text-xs">HTTP call via `httpx.AsyncClient` has no retry policy</div>
+                         <div class="pl-5 text-teal/70 text-xs">↳ puts  Payment Success Rate SLO  at risk  (99.5%)</div>
+                         <div class="pl-5 text-white/50 text-xs leading-relaxed">During an outage your service retries failures instantly,<br/>preventing the downstream service from ever recovering.</div>
+                         <div class="pl-5 text-white/30 text-xs pt-1">Tradeoff</div>
+                         <div class="pl-5 text-white/50 text-xs"><span class="text-white/30">↳ Local Availability &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>retries mask transient failures</div>
+                         <div class="pl-5 text-white/50 text-xs"><span class="text-white/30">↳ Systemic Metastability </span>no backoff creates thunderstorms</div>
+                       </div>
+                       <div class="pt-2 border-t border-white/10 text-white/25 text-xs">
+                         payments &nbsp;·&nbsp; python &nbsp;·&nbsp; fastapi &nbsp;·&nbsp; 3 files &nbsp;&nbsp;[ parse 12ms &nbsp;engine 0ms ]
+                       </div>
+                     </div>
+                   </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Chapter 2: lint + graph -->
+          <section class="bg-ink text-white py-12 sm:py-24 lg:py-32 relative overflow-hidden section-reveal rounded-2xl sm:rounded-none ring-1 ring-ink/10 sm:ring-0 px-5 sm:px-0">
+            <div class="absolute bottom-0 left-0 w-1/3 h-full bg-ink/30 blur-3xl pointer-events-none"></div>
+            <div class="mx-auto max-w-6xl px-0 sm:px-6 relative">
+              <div class="flex flex-col lg:flex-row-reverse gap-8 sm:gap-12 lg:gap-16 items-start">
+                <div class="flex-1 lg:sticky lg:top-24 reveal-right">
+                  <div class="flex lg:justify-end">
+                    <span class="inline-block px-3 sm:px-4 py-1 bg-white/10 rounded-full text-xs sm:text-sm font-mono mb-4 sm:mb-6">unfault graph</span>
+                  </div>
+                  <h3 class="text-3xl sm:text-5xl lg:text-7xl font-normal leading-[0.9] tracking-tight lg:text-right">
+                    See who<br/>else uses<br/>what you're<br/>changing.
+                  </h3>
+                  <p class="mt-4 sm:mt-6 lg:mt-8 text-base sm:text-xl lg:text-2xl text-white/60 leading-relaxed lg:text-right lg:ml-auto max-w-md">
+                    <code class="text-sm font-mono bg-white/10 px-1.5 py-0.5 rounded">unfault graph impact &lt;file&gt;</code> walks the actual dependency graph, direct and transitive. Before you change something central, you know what else is leaning on it.
+                  </p>
+                </div>
+                <div class="flex-1 lg:max-w-xl w-full reveal-left">
+                  <div class="relative bg-[#1a1a1a] rounded-lg shadow-xl overflow-hidden border border-white/15">
+                     <div class="px-4 sm:px-5 py-3 bg-[#242424] border-b border-white/10 font-mono text-xs text-white/50">
+                       ~/services/api
+                     </div>
+                     <div class="p-4 sm:p-6 font-mono text-xs sm:text-sm space-y-5">
+                       <div>
+                         <div class="text-white font-medium">❯ unfault graph impact src/db/connection.py</div>
+                         <div class="mt-2 text-white/55 text-xs">Analyzing impact of src/db/connection.py...</div>
+                         <div class="mt-2 space-y-1 text-xs">
+                           <div><span class="text-white/50">Direct &nbsp;&nbsp;&nbsp;(4)</span> <span class="text-white/90">&nbsp;src/models/user.py</span></div>
+                           <div><span class="text-white/50"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <span class="text-white/90">&nbsp;src/models/order.py</span></div>
+                           <div><span class="text-white/50"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <span class="text-white/90">&nbsp;src/models/payment.py</span></div>
+                           <div><span class="text-white/50"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <span class="text-white/90">&nbsp;src/session.py</span></div>
+                           <div class="mt-1"><span class="text-white/50">Transitive (11)</span> <span class="text-white/90">&nbsp;src/api/routes/...</span></div>
+                         </div>
+                       </div>
+                       <div>
+                         <div class="text-white font-medium">❯ unfault graph critical --limit 3</div>
+                         <div class="mt-2 space-y-1 text-xs">
+                           <div><span class="text-yellow-300">1.</span> <span class="text-white/90">src/db/connection.py</span> &nbsp;&nbsp;&nbsp;<span class="text-white/50">15 dependents</span></div>
+                           <div><span class="text-yellow-300">2.</span> <span class="text-white/90">src/auth/tokens.py</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-white/50">12 dependents</span></div>
+                           <div><span class="text-yellow-300">3.</span> <span class="text-white/90">src/config.py</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-white/50">9 dependents</span></div>
+                         </div>
+                       </div>
+                     </div>
+                   </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Chapter 3: CI / agents -->
+          <section class="py-12 sm:py-24 lg:py-32 relative overflow-hidden bg-yellow/20 section-reveal rounded-2xl sm:rounded-none ring-1 ring-ink/10 sm:ring-0 px-5 sm:px-0">
+            <div class="mx-auto max-w-7xl px-0 sm:px-6 relative">
+              <div class="flex flex-col lg:flex-row lg:items-center gap-8 sm:gap-10 lg:gap-12">
+                <div class="lg:w-[340px] lg:flex-shrink-0 reveal-left">
+                  <span class="inline-block px-3 sm:px-4 py-1 bg-yellow/30 text-ink rounded-full text-xs sm:text-sm font-mono mb-4 sm:mb-6">CI/CD · AI agents</span>
+                  <h3 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-normal text-ink leading-[0.9] tracking-tight">
+                    Pipes well.<br/>Exits clean.
+                  </h3>
+                  <p class="mt-4 sm:mt-6 lg:mt-8 text-base sm:text-xl lg:text-2xl text-ink-subtle leading-relaxed">
+                    Exit 0 means clean. Exit 5 means findings. SARIF for GitHub Code Scanning. JSON for agents. Wire it wherever you like.
+                  </p>
+                </div>
+
+                <div class="flex-1 min-w-0 reveal-right">
+                  <div class="space-y-4">
+                    <!-- CI snippet -->
+                    <div class="relative bg-[#1a1a1a] rounded-lg overflow-hidden border border-white/15">
+                      <div class="px-4 py-2 bg-[#242424] border-b border-white/10 font-mono text-[10px] text-white/50">.github/workflows/review.yml</div>
+                      <div class="p-4 font-mono text-xs space-y-1">
+                        <div><span class="text-white/50">- name:</span> <span class="text-white/90">Review</span></div>
+                        <div class="pl-2"><span class="text-white/50">run:</span> <span class="text-white font-medium">unfault review --output sarif &gt; results.sarif</span></div>
+                        <div><span class="text-white/50">- uses:</span> <span class="text-white/90">github/codeql-action/upload-sarif@v3</span></div>
+                      </div>
+                    </div>
+                    <!-- Agent snippet -->
+                    <div class="relative bg-[#1a1a1a] rounded-lg overflow-hidden border border-white/15">
+                      <div class="px-4 py-2 bg-[#242424] border-b border-white/10 font-mono text-[10px] text-white/50">AGENTS.md</div>
+                      <div class="p-4 font-mono text-xs space-y-1">
+                        <div class="text-white/50"># Before committing:</div>
+                        <div class="text-white font-medium">unfault review --output json</div>
+                        <div class="text-white/50"># Address high-severity findings first.</div>
+                        <div class="mt-2 text-white/50"># Before touching a file:</div>
+                        <div class="text-white font-medium">unfault graph impact &lt;file&gt;</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Visual spacer -->
+          <div class="hidden sm:block bg-white h-24 lg:h-32 -mx-4 sm:-mx-6 lg:-mx-12 xl:-mx-24"></div>
+
+          <!-- Final CTA -->
+          <section class="bg-teal text-white py-12 sm:py-20 lg:py-32 relative overflow-hidden -mx-4 sm:-mx-6 lg:-mx-12 xl:-mx-24 section-reveal">
+            <div class="absolute top-0 right-0 w-1/3 h-full bg-teal/30 blur-3xl pointer-events-none"></div>
+            <div class="mx-auto max-w-6xl px-6 sm:px-8 lg:px-6 relative">
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-12 items-start">
+                <div class="lg:pr-6">
+                  <div class="flex items-center gap-3">
+                    <img
+                      src="https://avatars.githubusercontent.com/u/769982?u=a219a10540446b1518e9135ec3c62b381ef779db&v=4&size=64"
+                      alt=""
+                      width="32"
+                      height="32"
+                      loading="lazy"
+                      decoding="async"
+                      class="w-8 h-8 rounded-full ring-1 ring-white/25 opacity-90"
+                    />
+                    <div class="text-xs font-mono uppercase tracking-wider text-white/70">A Note from the Builder</div>
+                  </div>
+                  <blockquote class="mt-4 text-base sm:text-lg leading-relaxed text-white/85">
+                    I've shipped code that took down production because of a missing timeout. The kind of thing that's obvious in hindsight and invisible on the day. I built Unfault so that particular class of obvious mistake stops making it through review. It won't catch everything. It catches the things that have a name.
+                    <footer class="mt-3 text-sm text-white/60">— Sylvain</footer>
+                  </blockquote>
+                </div>
+
+                <div class="lg:col-span-2 lg:border-l lg:border-white/20 lg:pl-10">
+                  <div class="max-w-3xl">
+                    <span class="inline-block px-3 py-1 bg-white/20 text-white rounded-full text-xs font-mono mb-4 sm:mb-6">Privacy</span>
+
+                    <h3 class="text-[1.75rem] sm:text-4xl lg:text-6xl xl:text-7xl font-normal leading-[0.95] tracking-tight">
+                      Local.<br/>Auditable.<br/>MIT.
+                    </h3>
+                    <p class="mt-4 sm:mt-6 text-sm sm:text-lg lg:text-xl text-white/80 leading-relaxed max-w-xl">
+                      Parsing, analysis, graph traversal: all on your machine. Source code never leaves. The rules are in the repo. You can read exactly what it checks and why.
+                    </p>
+
+                    <div class="mt-8 sm:mt-10">
+                      <a
+                        href="/docs/installation"
+                        class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white text-teal px-8 sm:px-10 py-4 sm:py-4.5 text-base sm:text-lg font-medium hover:bg-white/90 transition-all shadow-xl shadow-ink/10 hover:shadow-ink/20 hover:-translate-y-0.5"
+                      >
+                        Run unfault on your code
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                        </svg>
+                      </a>
+                    </div>
+
+                    <a
+                      href="/docs"
+                      class="inline-block mt-4 text-white/70 hover:text-white text-sm transition-colors underline decoration-white/30 underline-offset-4"
+                    >
+                      Read docs
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <style>
+      .hero-mono {
+        font-family: "Courier New", Courier, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      }
+
+      .hero-chunk {
+        display: inline-block;
+        will-change: transform, opacity;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+         .hero-chunk {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      }
+
+      .section-reveal {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+        transition: opacity 0.6s cubic-bezier(0.2, 0, 0.2, 1),
+                    transform 0.6s cubic-bezier(0.2, 0, 0.2, 1);
+        will-change: opacity, transform;
+      }
+
+      .reveal-left {
+        transform: translateY(20px) translateX(-30px) scale(0.98);
+        transition: transform 0.6s cubic-bezier(0.2, 0, 0.2, 1);
+        will-change: transform;
+      }
+
+      .reveal-right {
+        transform: translateY(20px) translateX(30px) scale(0.98);
+        transition: transform 0.6s cubic-bezier(0.2, 0, 0.2, 1);
+        will-change: transform;
+      }
+
+      .section-reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0) translateX(0) scale(1);
+      }
+
+      .section-reveal.is-visible .reveal-left,
+      .section-reveal.is-visible .reveal-right {
+        transform: translateY(0) translateX(0) scale(1);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .section-reveal {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+
+        .reveal-left,
+        .reveal-right {
+          transform: none;
+          transition: none;
+        }
+      }
+
+      .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
+
+    <script>
+      import gsap from 'gsap';
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Hero headline reveal
+        const heroTitle = document.querySelector<HTMLElement>('[data-hero-title]');
+        let headlineDurationSec = 0;
+
+        if (!prefersReducedMotion && heroTitle) {
+          const chunks = Array.from(heroTitle.querySelectorAll<HTMLElement>('.hero-chunk'));
+
+          const fromFor = (dir: string | null) => {
+            switch (dir) {
+              case 'left':  return { x: -160, y: 0 };
+              case 'right': return { x: 160, y: 0 };
+              case 'up':    return { x: 0, y: -120 };
+              case 'down':  return { x: 0, y: 120 };
+              default:      return { x: 0, y: 18 };
+            }
+          };
+
+          const tweens: gsap.core.Tween[] = [];
+          for (const el of chunks) {
+            const dir = el.getAttribute('data-from');
+            tweens.push(
+              gsap.fromTo(el, { ...fromFor(dir), opacity: 0 }, {
+                x: 0, y: 0, opacity: 1, duration: 1.1, ease: 'power3.out', delay: 0.08,
+              })
+            );
+          }
+
+          const headlineEnd = Math.max(...tweens.map((t) => (t.delay() ?? 0) + (t.duration() ?? 0)));
+          headlineDurationSec = Number.isFinite(headlineEnd) ? headlineEnd : 0;
+        }
+
+        // Hero terminal reveal
+        const heroCard = document.querySelector<HTMLElement>('[data-uf-hero-card]');
+        if (!prefersReducedMotion && heroCard) {
+          const cardDelaySec = headlineDurationSec > 0 ? headlineDurationSec + 0.2 : 0;
+
+          const prompt  = heroCard.querySelector<HTMLElement>('[data-uf-prompt]');
+          const output  = heroCard.querySelector<HTMLElement>('[data-uf-output]');
+          const finding1 = heroCard.querySelector<HTMLElement>('[data-uf-finding-1]');
+          const finding2 = heroCard.querySelector<HTMLElement>('[data-uf-finding-2]');
+          const footer  = heroCard.querySelector<HTMLElement>('[data-uf-footer]');
+
+          gsap.set([output, finding1, finding2, footer], { opacity: 0 });
+
+          const tl = gsap.timeline({ defaults: { ease: 'power2.out' }, delay: cardDelaySec });
+          tl.fromTo(prompt,   { opacity: 0 }, { opacity: 1, duration: 0.3 })
+            .fromTo(output,   { opacity: 0 }, { opacity: 1, duration: 0.2 }, '+=0.2')
+            .fromTo(finding1, { y: 6, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, '-=0.05')
+            .fromTo(finding2, { y: 6, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, '+=0.1')
+            .fromTo(footer,   { opacity: 0 }, { opacity: 1, duration: 0.3 }, '+=0.15');
+        }
+
+        // Section reveal on scroll
+        const revealObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) entry.target.classList.add('is-visible');
+            }
+          },
+          { threshold: 0.15, rootMargin: '0px 0px -50px 0px' }
+        );
+
+        for (const section of document.querySelectorAll<HTMLElement>('.section-reveal')) {
+          revealObserver.observe(section);
+        }
+      });
+    </script>
+  </div>
+</BaseLayout>

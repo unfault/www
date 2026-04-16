@@ -1,0 +1,51 @@
+---
+title: "python.flask.session_timeout"
+description: Detects Flask apps without session timeout configuration.
+slug: docs/reference/rules/python/flask-session-timeout
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Security" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects Flask apps without session timeout configuration.
+
+## Why It Matters
+
+No session timeout:
+
+- **Session hijacking** - Stolen sessions valid forever
+- **Compliance issues** - Many regulations require timeout
+- **Resource waste** - Old sessions consume memory
+
+## Example
+
+```python
+# ❌ Before (no timeout)
+app = Flask(__name__)
+app.secret_key = 'secret'
+# Sessions never expire!
+```
+
+```python
+# ✅ After (with session timeout)
+from datetime import timedelta
+
+app = Flask(__name__)
+app.secret_key = os.environ['FLASK_SECRET_KEY']
+app.permanent_session_lifetime = timedelta(hours=1)
+
+@app.before_request
+def make_session_permanent():
+    session.permanent = True
+```
+
+## What Unfault Detects
+
+- Missing permanent_session_lifetime
+- Very long session lifetimes
+- No session expiration logic
+
+## Related Rules
+
+- [python.django.session_settings](/docs/reference/rules/python/django-session-settings/)

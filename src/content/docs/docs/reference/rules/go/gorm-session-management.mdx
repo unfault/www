@@ -1,0 +1,61 @@
+---
+title: "go.gorm.session_management"
+description: Detects improper GORM session management patterns.
+slug: docs/reference/rules/go/gorm-session-management
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects improper GORM session management patterns.
+
+## Why It Matters
+
+Improper session management:
+
+- **Connection leaks** - Sessions not closed properly
+- **Stale data** - Reusing cached session state
+- **Race conditions** - Sharing sessions across goroutines
+
+## Example
+
+```go
+// ❌ Before (reusing global db instance unsafely)
+var db *gorm.DB
+
+func GetUser(id uint) User {
+    var user User
+    db.First(&user, id) // May have stale session state
+    return user
+}
+```
+
+```go
+// ✅ After (using fresh session)
+var db *gorm.DB
+
+func GetUser(id uint) User {
+    var user User
+    db.Session(&gorm.Session{}).First(&user, id)
+    return user
+}
+
+// Or with context
+func GetUserWithContext(ctx context.Context, id uint) User {
+    var user User
+    db.WithContext(ctx).First(&user, id)
+    return user
+}
+```
+
+## What Unfault Detects
+
+- Sharing DB instances across goroutines without session isolation
+- Missing WithContext in request handlers
+- Stale session reuse patterns
+
+## Related Rules
+
+- [go.gorm.connection_pool](/docs/reference/rules/go/gorm-connection-pool/)
+- [go.transaction_boundary](/docs/reference/rules/go/transaction-boundary/)

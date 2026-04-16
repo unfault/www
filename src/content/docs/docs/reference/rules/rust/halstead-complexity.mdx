@@ -1,0 +1,104 @@
+---
+title: "rust.halstead_complexity"
+description: Analyzes Halstead complexity metrics to identify hard-to-maintain functions.
+slug: docs/reference/rules/rust/halstead-complexity
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Maintainability" variant="note" /> <Badge text="Low" variant="tip" />
+
+Analyzes Halstead complexity metrics to identify hard-to-maintain functions.
+
+## Why It Matters
+
+Complex code has real costs:
+
+- **Bug density** - Complexity correlates with defects
+- **Onboarding time** - New developers struggle with complex code
+- **Review burden** - Reviewers miss issues in complex functions
+- **Refactoring risk** - Complex code is dangerous to change
+
+Halstead metrics quantify what "complex" means objectively.
+
+## Example
+
+```rust
+// ❌ Before (high complexity)
+fn process_order(
+    order: &mut Order,
+    user: &User,
+    inventory: &mut HashMap<String, u32>,
+    payments: &PaymentService,
+) -> Result<(), Error> {
+    if order.status != Status::Pending {
+        return Err(Error::InvalidStatus);
+    }
+    if !user.verified {
+        return Err(Error::UserNotVerified);
+    }
+    if user.balance < order.total {
+        return Err(Error::InsufficientBalance);
+    }
+    for item in &order.items {
+        match inventory.get_mut(&item.id) {
+            Some(stock) if *stock >= item.qty => {
+                *stock -= item.qty;
+                if *stock < 10 {
+                    notify_restock(&item.id);
+                }
+            }
+            _ => return Err(Error::OutOfStock(item.id.clone())),
+        }
+    }
+    payments.charge(user.id, order.total)?;
+    order.status = Status::Complete;
+    Ok(())
+}
+```
+
+```rust
+// ✅ After (decomposed)
+fn process_order(ctx: &mut OrderContext) -> Result<(), Error> {
+    validate_order(&ctx.order, &ctx.user)?;
+    let reservations = reserve_inventory(&ctx.order, &mut ctx.inventory)?;
+    
+    if let Err(e) = ctx.payments.charge(ctx.user.id, ctx.order.total) {
+        release_inventory(reservations, &mut ctx.inventory);
+        return Err(e.into());
+    }
+    
+    ctx.order.status = Status::Complete;
+    Ok(())
+}
+
+fn validate_order(order: &Order, user: &User) -> Result<(), Error> {
+    if order.status != Status::Pending {
+        return Err(Error::InvalidStatus);
+    }
+    if !user.verified {
+        return Err(Error::UserNotVerified);
+    }
+    if user.balance < order.total {
+        return Err(Error::InsufficientBalance);
+    }
+    Ok(())
+}
+```
+
+## What Unfault Detects
+
+- Functions with difficulty above threshold
+- High cyclomatic complexity
+- Deeply nested control flow
+- Long parameter lists
+
+## Auto-Fix
+
+Unfault flags complex functions, but refactoring is manual.
+
+## Related Rules
+
+- [python.halstead_complexity](/docs/reference/rules/python/halstead-complexity/)
+- [go.halstead_complexity](/docs/reference/rules/go/halstead-complexity/)
+- [typescript.halstead_complexity](/docs/reference/rules/typescript/halstead-complexity/)

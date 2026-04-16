@@ -1,0 +1,101 @@
+---
+title: Go Rules
+description: All Unfault detection rules for Go code.
+slug: docs/reference/rules/go
+---
+
+import { Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Unfault includes **55 rules** for Go, covering core language patterns, goroutine safety, and popular frameworks like Gin, GORM, Echo, gRPC, and Redis.
+
+## Core Rules (43 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [unchecked_error](/docs/reference/rules/go/unchecked-error/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [defer_in_loop](/docs/reference/rules/go/defer-in-loop/) | Performance | <Badge text="Medium" variant="note" /> |
+| [goroutine_leak](/docs/reference/rules/go/goroutine-leak/) | Stability | <Badge text="High" variant="caution" /> |
+| [sql_injection](/docs/reference/rules/go/sql-injection/) | Security | <Badge text="Critical" variant="danger" /> |
+| [http_missing_timeout](/docs/reference/rules/go/http-missing-timeout/) | Stability | <Badge text="High" variant="caution" /> |
+| [missing_structured_logging](/docs/reference/rules/go/missing-structured-logging/) | Observability | <Badge text="Low" variant="tip" /> |
+| [unbounded_goroutines](/docs/reference/rules/go/unbounded-goroutines/) | Scalability | <Badge text="High" variant="caution" /> |
+| [race_condition](/docs/reference/rules/go/race-condition/) | Correctness | <Badge text="High" variant="caution" /> |
+| [hardcoded_secrets](/docs/reference/rules/go/hardcoded-secrets/) | Security | <Badge text="Critical" variant="danger" /> |
+| [type_assertion_no_ok](/docs/reference/rules/go/type-assertion-no-ok/) | Stability | <Badge text="Medium" variant="note" /> |
+| [context_background](/docs/reference/rules/go/context-background/) | Stability | <Badge text="Medium" variant="note" /> |
+| [halstead_complexity](/docs/reference/rules/go/halstead-complexity/) | Maintainability | <Badge text="Low" variant="tip" /> |
+| [bare_recover](/docs/reference/rules/go/bare-recover/) | Stability | <Badge text="Medium" variant="note" /> |
+| [channel_never_closed](/docs/reference/rules/go/channel-never-closed/) | Stability | <Badge text="High" variant="caution" /> |
+| [circuit_breaker](/docs/reference/rules/go/circuit-breaker/) | Stability | <Badge text="Medium" variant="note" /> |
+| [concurrent_map_access](/docs/reference/rules/go/concurrent-map-access/) | Correctness | <Badge text="High" variant="caution" /> |
+| [cpu_in_hot_path](/docs/reference/rules/go/cpu-in-hot-path/) | Performance | <Badge text="Medium" variant="note" /> |
+| [empty_critical_section](/docs/reference/rules/go/empty-critical-section/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [ephemeral_filesystem_write](/docs/reference/rules/go/ephemeral-filesystem-write/) | Stability | <Badge text="Medium" variant="note" /> |
+| [error_type_assertion](/docs/reference/rules/go/error-type-assertion/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [global_mutable_state](/docs/reference/rules/go/global-mutable-state/) | Correctness | <Badge text="High" variant="caution" /> |
+| [graceful_shutdown](/docs/reference/rules/go/graceful-shutdown/) | Stability | <Badge text="High" variant="caution" /> |
+| [http_retry](/docs/reference/rules/go/http-retry/) | Stability | <Badge text="Medium" variant="note" /> |
+| [idempotency_key](/docs/reference/rules/go/idempotency-key/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [large_response_memory](/docs/reference/rules/go/large-response-memory/) | Scalability | <Badge text="High" variant="caution" /> |
+| [map_without_size_hint](/docs/reference/rules/go/map-without-size-hint/) | Performance | <Badge text="Low" variant="tip" /> |
+| [missing_correlation_id](/docs/reference/rules/go/missing-correlation-id/) | Observability | <Badge text="Medium" variant="note" /> |
+| [missing_tracing](/docs/reference/rules/go/missing-tracing/) | Observability | <Badge text="Low" variant="tip" /> |
+| [panic_in_library](/docs/reference/rules/go/panic-in-library/) | Stability | <Badge text="High" variant="caution" /> |
+| [rate_limiting](/docs/reference/rules/go/rate-limiting/) | Scalability | <Badge text="Medium" variant="note" /> |
+| [reflect_in_hot_path](/docs/reference/rules/go/reflect-in-hot-path/) | Performance | <Badge text="Medium" variant="note" /> |
+| [regex_compile](/docs/reference/rules/go/regex-compile/) | Performance | <Badge text="Low" variant="tip" /> |
+| [sentinel_error_comparison](/docs/reference/rules/go/sentinel-error-comparison/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [slice_append_in_loop](/docs/reference/rules/go/slice-append-in-loop/) | Performance | <Badge text="Medium" variant="note" /> |
+| [slice_memory_leak](/docs/reference/rules/go/slice-memory-leak/) | Stability | <Badge text="High" variant="caution" /> |
+| [sync_dns_lookup](/docs/reference/rules/go/sync-dns-lookup/) | Performance | <Badge text="Medium" variant="note" /> |
+| [transaction_boundary](/docs/reference/rules/go/transaction-boundary/) | Correctness | <Badge text="High" variant="caution" /> |
+| [unbounded_cache](/docs/reference/rules/go/unbounded-cache/) | Scalability | <Badge text="High" variant="caution" /> |
+| [unbounded_memory](/docs/reference/rules/go/unbounded-memory/) | Scalability | <Badge text="High" variant="caution" /> |
+| [unbounded_retry](/docs/reference/rules/go/unbounded-retry/) | Stability | <Badge text="High" variant="caution" /> |
+| [uncancelled_context](/docs/reference/rules/go/uncancelled-context/) | Stability | <Badge text="Medium" variant="note" /> |
+| [unhandled_error_goroutine](/docs/reference/rules/go/unhandled-error-goroutine/) | Stability | <Badge text="High" variant="caution" /> |
+| [unsafe_template](/docs/reference/rules/go/unsafe-template/) | Security | <Badge text="High" variant="caution" /> |
+
+## Framework Rules
+
+### Gin (2 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [missing_validation](/docs/reference/rules/go/gin-missing-validation/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [request_validation](/docs/reference/rules/go/gin-request-validation/) | Correctness | <Badge text="High" variant="caution" /> |
+
+### Echo (2 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [request_validation](/docs/reference/rules/go/echo-request-validation/) | Correctness | <Badge text="High" variant="caution" /> |
+| [missing_middleware](/docs/reference/rules/go/echo-missing-middleware/) | Stability | <Badge text="Medium" variant="note" /> |
+
+### GORM (4 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [n_plus_one](/docs/reference/rules/go/gorm-n-plus-one/) | Performance | <Badge text="High" variant="caution" /> |
+| [session_management](/docs/reference/rules/go/gorm-session-management/) | Stability | <Badge text="High" variant="caution" /> |
+| [connection_pool](/docs/reference/rules/go/gorm-connection-pool/) | Scalability | <Badge text="High" variant="caution" /> |
+| [query_timeout](/docs/reference/rules/go/gorm-query-timeout/) | Stability | <Badge text="High" variant="caution" /> |
+
+### gRPC (1 rule)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [missing_deadline](/docs/reference/rules/go/grpc-missing-deadline/) | Stability | <Badge text="High" variant="caution" /> |
+
+### Redis (2 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [missing_ttl](/docs/reference/rules/go/redis-missing-ttl/) | Scalability | <Badge text="High" variant="caution" /> |
+| [connection_pool](/docs/reference/rules/go/redis-connection-pool/) | Scalability | <Badge text="High" variant="caution" /> |
+
+### net/http (1 rule)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [missing_timeout](/docs/reference/rules/go/nethttp-missing-timeout/) | Stability | <Badge text="Critical" variant="danger" /> |

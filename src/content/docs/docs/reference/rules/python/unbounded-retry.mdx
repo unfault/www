@@ -1,0 +1,66 @@
+---
+title: "python.unbounded_retry"
+description: Detects retry patterns without proper bounds.
+slug: docs/reference/rules/python/unbounded-retry
+---
+
+import { Badge, Aside } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="caution" /> <Badge text="Causes Production Outages" variant="danger" />
+
+Detects retry patterns (tenacity, backoff, custom loops) that don't have proper bounds, which can cause infinite loops on permanent failures.
+
+## Why It Matters
+
+Unbounded retries create two serious problems:
+
+- **Infinite loops** - When a downstream service is permanently down, retries loop forever
+- **Cascade failures** - Retries pile up, exhausting your resources and DoS-ing the already-struggling downstream
+
+During an outage, unbounded retries make recovery harder. The system needs breathing room, not more pressure.
+
+## Example
+
+```python
+# ❌ Before (unbounded)
+from tenacity import retry
+
+@retry()
+def fetch_data():
+    return requests.get(url)
+```
+
+This will retry forever if `url` is permanently unreachable.
+
+```python
+# ✅ After (bounded)
+from tenacity import retry, stop_after_attempt, wait_exponential
+
+@retry(
+    stop=stop_after_attempt(3),
+    wait=wait_exponential(multiplier=1, min=1, max=10)
+)
+def fetch_data():
+    return requests.get(url)
+```
+
+Three attempts with exponential backoff. Fails fast after that.
+
+## What Unfault Detects
+
+- `@retry()` without `stop` parameter
+- `@retry` without `stop_after_attempt` or `stop_after_delay`
+- `@backoff.on_exception()` without `max_tries`
+- `while True` retry loops without break conditions
+
+## Auto-Fix
+
+Unfault can add `stop=stop_after_attempt(3)` and `wait=wait_exponential()` to retry decorators when the pattern is recognized.
+
+<Aside type="note">
+Unfault recognizes tenacity, backoff, and common retry loop patterns. Custom retry implementations may require manual review.
+</Aside>
+
+## Related Rules
+
+- [go.unbounded_retry](/docs/reference/rules/go/unbounded-retry/)

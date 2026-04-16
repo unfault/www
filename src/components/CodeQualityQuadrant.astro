@@ -1,0 +1,348 @@
+---
+// CodeQualityQuadrant.astro - 2x2 grid showing all 4 Code Quality features
+---
+
+<section class="quadrant-section">
+  <div class="quadrant-container">
+    <!-- Section Header -->
+    <div class="section-header">
+      <p class="section-label">Made With Love For Developers</p>
+      <h2 class="section-title">Keep writing code</h2>
+    </div>
+    
+    <!-- 2x2 Quadrant Grid -->
+    <div class="quadrant-grid">
+      <!-- Quadrant 1: Sound Patterns -->
+      <div class="quadrant-cell patterns">
+        <div class="cell-content">
+          <div class="cell-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+          </div>
+          <h3 class="cell-title">Sound Patterns</h3>
+          <p class="cell-desc">50+ production-readiness patterns for your code covering 4 major languages and their most popular frameworks</p>
+          <div class="cell-tags">
+            <span class="tag">Python</span>
+            <span class="tag">Go</span>
+            <span class="tag">Rust</span>
+            <span class="tag">TypeScript</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Quadrant 2: Thoughtful Fixes -->
+      <div class="quadrant-cell fixes">
+        <div class="cell-content">
+          <div class="cell-icon pink">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="6" x2="6" y1="3" y2="15"></line>
+              <circle cx="18" cy="6" r="3"></circle>
+              <circle cx="6" cy="18" r="3"></circle>
+              <path d="M18 9a9 9 0 0 1-9 9"></path>
+            </svg>
+          </div>
+          <h3 class="cell-title">Thoughtful Fixes</h3>
+          <div class="check-list">
+            <div class="check-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+              <span>Precise proposed code fixes</span>
+            </div>
+            <div class="check-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+              <span>Rationale for each fix</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Quadrant 3: Works Everywhere -->
+      <div class="quadrant-cell everywhere">
+        <div class="cell-content">
+          <div class="cell-icon cyan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="8" height="8" x="3" y="3" rx="2"></rect>
+              <path d="M7 11v4a2 2 0 0 0 2 2h4"></path>
+              <rect width="8" height="8" x="13" y="13" rx="2"></rect>
+            </svg>
+          </div>
+          <h3 class="cell-title">Works Everywhere</h3>
+          <div class="integration-list">
+            <div class="integration-item">
+              <span class="int-label">VS Code</span>
+              <span class="int-desc">fixes as you code</span>
+            </div>
+            <div class="integration-item">
+              <span class="int-label">CLI</span>
+              <span class="int-desc">full project review, pre-commits & CI/CD checks</span>
+            </div>
+            <div class="integration-item">
+              <span class="int-label">AI Agents</span>
+              <span class="int-desc">production-readiness context engineering</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Quadrant 4: Fast Scans -->
+      <div class="quadrant-cell scans">
+        <div class="cell-content">
+          <div class="cell-icon yellow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            </svg>
+          </div>
+          <h3 class="cell-title">Ultra-Fast Reviews</h3>
+          <div class="speed-metric">
+            <span class="speed-value">~10</span>
+            <span class="speed-unit">ms</span>
+            <span class="speed-label">per file on average</span>
+          </div>
+          <p class="cell-desc small">Near real-time to stay out of your way</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .quadrant-section {
+    padding: 6rem 1.5rem;
+    background: linear-gradient(180deg, #ffffff 0%, #fafafa 50%, #ffffff 100%);
+  }
+
+  .quadrant-container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .section-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #006b61;
+    margin: 0 0 1rem 0;
+  }
+
+  .section-title {
+    font-size: 2.5rem;
+    font-weight: 400;
+    color: #1a1a1a;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  @media (min-width: 768px) {
+    .section-title {
+      font-size: 3rem;
+    }
+  }
+
+  /* Quadrant Grid */
+  .quadrant-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    background: #e5e7eb;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  }
+
+  @media (min-width: 768px) {
+    .quadrant-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* Quadrant Cells */
+  .quadrant-cell {
+    background: white;
+    padding: 2rem;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.2s ease;
+  }
+
+  @media (min-width: 768px) {
+    .quadrant-cell {
+      padding: 2.5rem;
+    }
+  }
+
+  .quadrant-cell:hover {
+    background: #fafafa;
+  }
+
+  .cell-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  /* Cell Icon */
+  .cell-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #006b6115 0%, #006b610a 100%);
+    border: 1.5px solid #006b6125;
+    border-radius: 14px;
+    margin-bottom: 1.25rem;
+  }
+
+  .cell-icon svg {
+    width: 24px;
+    height: 24px;
+    color: #006b61;
+  }
+
+  .cell-icon.cyan {
+    background: linear-gradient(135deg, #00d9ff15 0%, #00d9ff0a 100%);
+    border-color: #00d9ff25;
+  }
+  .cell-icon.cyan svg { color: #00b8d9; }
+
+  .cell-icon.pink {
+    background: linear-gradient(135deg, #ff4db015 0%, #ff4db00a 100%);
+    border-color: #ff4db025;
+  }
+  .cell-icon.pink svg { color: #ff4db0; }
+
+  .cell-icon.yellow {
+    background: linear-gradient(135deg, #facc2e15 0%, #facc2e0a 100%);
+    border-color: #facc2e35;
+  }
+  .cell-icon.yellow svg { color: #b8860b; }
+
+  /* Cell Title */
+  .cell-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin: 0 0 0.75rem 0;
+    letter-spacing: -0.3px;
+  }
+
+  /* Cell Description */
+  .cell-desc {
+    font-size: 0.9375rem;
+    color: #666;
+    line-height: 1.6;
+    margin: 0;
+    flex: 1;
+  }
+
+  .cell-desc.small {
+    font-size: 0.875rem;
+    flex: 0;
+  }
+
+  /* Tags */
+  .cell-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+
+  .tag {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: #006b61;
+    background: #006b610f;
+    padding: 5px 10px;
+    border-radius: 100px;
+  }
+
+  /* Integration List */
+  .integration-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  .integration-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+  }
+
+  .int-label {
+    font-weight: 600;
+    color: #1a1a1a;
+    min-width: 70px;
+  }
+
+  .int-desc {
+    color: #666;
+  }
+
+  /* Check List */
+  .check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9375rem;
+    color: #444;
+  }
+
+  .check-item svg {
+    width: 18px;
+    height: 18px;
+    color: #ff4db0;
+    flex-shrink: 0;
+  }
+
+  /* Speed Metric */
+  .speed-metric {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    margin-bottom: 0.75rem;
+  }
+
+  .speed-value {
+    font-size: 2.75rem;
+    font-weight: 300;
+    color: #1a1a1a;
+    font-family: 'Geist Mono', monospace;
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+
+  .speed-unit {
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: #b8860b;
+  }
+
+  .speed-label {
+    font-size: 0.8125rem;
+    color: #888;
+    margin-left: 6px;
+  }
+</style>

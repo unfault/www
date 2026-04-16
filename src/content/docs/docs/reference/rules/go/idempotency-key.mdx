@@ -1,0 +1,78 @@
+---
+title: "go.idempotency_key"
+description: Detects POST/PUT endpoints lacking idempotency key handling.
+slug: docs/reference/rules/go/idempotency-key
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects state-modifying HTTP endpoints without idempotency key handling.
+
+## Why It Matters
+
+Without idempotency keys:
+
+- **Duplicate operations** - Retries create duplicate records
+- **Double charges** - Payment retries charge multiple times  
+- **Data inconsistency** - Same request processed multiple times
+
+## Example
+
+```go
+// ❌ Before (no idempotency)
+func createOrder(w http.ResponseWriter, r *http.Request) {
+    order := parseOrder(r)
+    db.Create(&order) // Duplicate on retry!
+}
+```
+
+```go
+// ✅ After (with idempotency key)
+func createOrder(w http.ResponseWriter, r *http.Request) {
+    idempotencyKey := r.Header.Get("Idempotency-Key")
+    if idempotencyKey == "" {
+        http.Error(w, "Idempotency-Key required", 400)
+        return
+    }
+    
+    // Check if already processed
+    if result, ok := cache.Get(idempotencyKey); ok {
+        json.NewEncoder(w).Encode(result)
+        return
+    }
+    
+    order := parseOrder(r)
+    db.Create(&order)
+    
+    cache.Set(idempotencyKey, order, 24*time.Hour)
+    json.NewEncoder(w).Encode(order)
+}
+```
+
+## What Unfault Detects
+
+- POST/PUT handlers without idempotency key checks
+- Payment processing without idempotency
+- Order creation without duplicate protection
+
+## Auto-Fix
+
+Unfault generates idempotency middleware:
+
+```go
+func IdempotencyMiddleware(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        if r.Method == "POST" || r.Method == "PUT" {
+            key := r.Header.Get("Idempotency-Key")
+            // Check/store key...
+        }
+        next.ServeHTTP(w, r)
+    })
+}
+```
+
+## Related Rules
+
+- [python.idempotency_key](/docs/reference/rules/python/idempotency-key/)

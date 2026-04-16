@@ -1,0 +1,85 @@
+---
+title: "go.global_mutable_state"
+description: Detects global mutable variables that can cause race conditions.
+slug: docs/reference/rules/go/global-mutable-state
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects global mutable state that can cause race conditions in concurrent code.
+
+## Why It Matters
+
+Global mutable state causes:
+
+- **Race conditions** - Concurrent access without synchronization
+- **Testing difficulties** - Tests affect each other
+- **Hidden dependencies** - Functions have implicit state
+- **Unpredictable behavior** - State changes unexpectedly
+
+## Example
+
+```go
+// ❌ Before (unsafe global state)
+var cache = make(map[string]interface{})
+
+func Get(key string) interface{} {
+    return cache[key] // Race condition!
+}
+
+func Set(key string, value interface{}) {
+    cache[key] = value // Race condition!
+}
+```
+
+```go
+// ✅ After (thread-safe)
+var cache sync.Map
+
+func Get(key string) (interface{}, bool) {
+    return cache.Load(key)
+}
+
+func Set(key string, value interface{}) {
+    cache.Store(key, value)
+}
+```
+
+## What Unfault Detects
+
+- Package-level `var` with mutable types (maps, slices)
+- Global variables accessed from multiple goroutines
+- Missing mutex protection on shared state
+
+## Auto-Fix
+
+Unfault generates thread-safe alternatives:
+
+```go
+// Option 1: sync.Map for concurrent maps
+var cache sync.Map
+
+// Option 2: Mutex-protected struct
+type SafeCache struct {
+    mu    sync.RWMutex
+    data  map[string]interface{}
+}
+
+func (c *SafeCache) Get(key string) interface{} {
+    c.mu.RLock()
+    defer c.mu.RUnlock()
+    return c.data[key]
+}
+```
+
+<Aside type="tip">
+Prefer dependency injection over global state. Pass state explicitly to make dependencies clear and testing easier.
+</Aside>
+
+## Related Rules
+
+- [go.race_condition](/docs/reference/rules/go/race-condition/)
+- [go.concurrent_map_access](/docs/reference/rules/go/concurrent-map-access/)
+- [python.global_mutable_state](/docs/reference/rules/python/global-mutable-state/)

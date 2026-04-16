@@ -1,0 +1,53 @@
+---
+title: "python.fastapi.input_validation"
+description: Detects FastAPI endpoints without proper input validation.
+slug: docs/reference/rules/python/fastapi-input-validation
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects FastAPI endpoints without proper input validation.
+
+## Why It Matters
+
+Missing input validation:
+
+- **SQL injection** - Unvalidated input reaches database
+- **Data corruption** - Invalid data stored
+- **Security vulnerabilities** - Unescaped user input
+
+## Example
+
+```python
+# ❌ Before (no validation)
+@app.post("/users")
+async def create_user(data: dict):
+    # Raw dict, no validation!
+    return await db.insert(data)
+```
+
+```python
+# ✅ After (with Pydantic validation)
+from pydantic import BaseModel, EmailStr, constr
+
+class CreateUser(BaseModel):
+    name: constr(min_length=1, max_length=100)
+    email: EmailStr
+    age: int = Field(ge=0, le=150)
+
+@app.post("/users")
+async def create_user(data: CreateUser):
+    return await db.insert(data.model_dump())
+```
+
+## What Unfault Detects
+
+- dict type hints in endpoint parameters
+- Any type in request bodies
+- Missing Field constraints
+
+## Related Rules
+
+- [python.sql_injection](/docs/reference/rules/python/sql-injection/)

@@ -1,0 +1,55 @@
+---
+title: "go.redis.connection_pool"
+description: Detects missing or misconfigured Redis connection pool settings.
+slug: docs/reference/rules/go/redis-connection-pool
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Scalability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects missing or misconfigured Redis connection pool settings.
+
+## Why It Matters
+
+Missing connection pool configuration:
+
+- **Connection exhaustion** - Too many connections overwhelm Redis
+- **Resource waste** - Idle connections consume memory
+- **Timeouts** - No pool limits lead to starvation
+
+## Example
+
+```go
+// ❌ Before (no pool configuration)
+client := redis.NewClient(&redis.Options{
+    Addr: "localhost:6379",
+})
+```
+
+```go
+// ✅ After (with connection pool settings)
+client := redis.NewClient(&redis.Options{
+    Addr:         "localhost:6379",
+    PoolSize:     100,
+    MinIdleConns: 10,
+    PoolTimeout:  30 * time.Second,
+    MaxRetries:   3,
+})
+```
+
+## What Unfault Detects
+
+- Missing PoolSize configuration
+- Missing MinIdleConns
+- Missing PoolTimeout
+- Unreasonable pool size values
+
+## Auto-Fix
+
+Unfault can add appropriate connection pool configuration based on common best practices.
+
+## Related Rules
+
+- [go.redis.missing_ttl](/docs/reference/rules/go/redis-missing-ttl/)
+- [go.unbounded_cache](/docs/reference/rules/go/unbounded-cache/)

@@ -1,0 +1,61 @@
+---
+title: "python.sql_injection"
+description: Detects SQL queries using string interpolation instead of parameterized queries.
+slug: docs/reference/rules/python/sql-injection
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="Critical" variant="danger" /> <Badge text="Common in Incidents" variant="caution" />
+
+Detects SQL queries that use string interpolation (f-strings, `.format()`, `%`) instead of parameterized queries, which can lead to SQL injection vulnerabilities.
+
+## Why It Matters
+
+SQL injection is one of the most dangerous vulnerabilities. An attacker can:
+
+- **Steal data** - Dump entire database contents
+- **Modify data** - Update or delete records
+- **Bypass authentication** - Log in as any user
+- **Execute commands** - In some configurations, run system commands
+
+A single unescaped input can compromise your entire system.
+
+## Example
+
+```python
+# ❌ Before (vulnerable)
+query = f"SELECT * FROM users WHERE id = {user_id}"
+cursor.execute(query)
+```
+
+If `user_id` is `"1; DROP TABLE users; --"`, you've just lost your users table.
+
+```python
+# ✅ After (safe)
+query = "SELECT * FROM users WHERE id = %s"
+cursor.execute(query, (user_id,))
+```
+
+Parameterized queries escape inputs automatically. The database treats them as data, not code.
+
+## What Unfault Detects
+
+- f-strings containing SQL keywords (`SELECT`, `INSERT`, `UPDATE`, `DELETE`)
+- `.format()` calls in SQL query strings
+- `%` string formatting in query strings
+- String concatenation (`+`) building SQL queries
+
+## Auto-Fix
+
+Unfault can generate patches that convert interpolated queries to parameterized form, extracting variables into the parameter tuple when the transformation is unambiguous.
+
+<Aside type="note">
+Unfault avoids flagging constant-only queries and known-safe query builders like SQLAlchemy's ORM methods.
+</Aside>
+
+## Related Rules
+
+- [go.sql_injection](/docs/reference/rules/go/sql-injection/)
+- [rust.sql_injection](/docs/reference/rules/rust/sql-injection/)
+- [typescript.sql_injection](/docs/reference/rules/typescript/sql-injection/)

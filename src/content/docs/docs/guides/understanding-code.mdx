@@ -1,0 +1,196 @@
+---
+title: Understanding Unfamiliar Code
+description: Use Unfault to navigate and understand codebases you didn't write.
+slug: docs/guides/understanding-code
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+You're working in a codebase you didn't write. Maybe you just joined the team, or you're fixing a bug in a service you've never touched. You need to understand how things connect before you start changing them.
+
+Unfault's code graph helps with this.
+
+## Finding What Depends on a File
+
+Before changing a file, see what else depends on it:
+
+```bash
+unfault graph impact src/api/auth.py
+```
+
+Output:
+
+```
+Impact analysis for src/api/auth.py:
+
+Direct dependents (3):
+  → api/routes/users.py (imports validate_token)
+  → api/routes/admin.py (imports validate_token, get_permissions)
+  → tests/test_auth.py (imports validate_token)
+
+Transitive impact (7 files total)
+```
+
+This tells you the blast radius. If you change `validate_token`, those three files are directly affected. Seven files total might see different behavior.
+
+## Finding What Depends on a Function
+
+For more precision, check a specific function:
+
+```bash
+unfault graph function-impact src/api/auth.py:validate_token
+```
+
+This shows only what depends on that function, not everything in the file.
+
+## Finding the Most Important Files
+
+When you're new to a codebase, start with the most connected files:
+
+```bash
+unfault graph critical
+```
+
+Output:
+
+```
+Most critical files (by dependents):
+
+  1. src/core/models.py          (47 dependents)
+  2. src/utils/helpers.py        (31 dependents)
+  3. src/api/auth.py             (23 dependents)
+  4. src/db/connection.py        (19 dependents)
+  5. src/config/settings.py      (18 dependents)
+```
+
+These are the files where changes have the most impact. They're also often the best starting point for understanding how the system fits together.
+
+## Finding What a File Depends On
+
+To see what external libraries or internal modules a file uses:
+
+```bash
+unfault graph deps src/api/client.py
+```
+
+Output:
+
+```
+Dependencies for src/api/client.py:
+
+External:
+  · requests
+  · tenacity
+  · structlog
+
+Internal:
+  · src/config/settings.py
+  · src/utils/retry.py
+```
+
+This tells you what you need to understand to work on this file.
+
+## Finding Files That Use a Library
+
+To see everywhere a library is used:
+
+```bash
+unfault graph library requests
+```
+
+Output:
+
+```
+Files using 'requests':
+
+  · src/api/client.py:12
+  · src/integrations/billing.py:8
+  · src/integrations/notifications.py:15
+  · scripts/health_check.py:3
+```
+
+Useful when you're updating a dependency or changing how it's used across the codebase.
+
+## Querying Patterns
+
+For understanding how something is handled across a codebase, combine review and graph commands:
+
+```bash
+# See where a library is used to understand conventions
+unfault graph library requests
+
+# Find files with stability issues to see what's been addressed elsewhere
+unfault review --dimension stability --output json | jq '.contexts[].findings[] | .file_path' | sort -u
+```
+
+Run a full review first to understand the overall picture:
+
+```bash
+unfault review
+```
+
+## Before Making Changes
+
+A practical workflow for changing unfamiliar code:
+
+1. **Check impact first**
+   
+   ```bash
+   unfault graph impact path/to/file.py
+   ```
+
+2. **Understand what the file depends on**
+   
+   ```bash
+   unfault graph deps path/to/file.py
+   ```
+
+3. **Find how similar things are done**
+   
+   ```bash
+   unfault graph library <library-used-in-the-file>
+   ```
+
+4. **Make your changes**
+
+5. **Review before committing**
+   
+   ```bash
+   unfault review
+   ```
+
+## With AI Agents
+
+If you're using an AI assistant to modify unfamiliar code, add to your AGENTS.md:
+
+```text
+Before modifying code in unfamiliar areas:
+
+1. Run: unfault graph impact <file>
+2. If impact is large (>10 files), mention this before proceeding
+3. Run: unfault graph deps <file> to understand what it relies on
+4. After changes, run: unfault review
+```
+
+This gives the agent structural context it wouldn't otherwise have.
+
+## Next Steps
+
+<CardGrid>
+  <Card title="Code Graph Reference" icon="random">
+    All graph commands and options.
+    [Read more](/docs/guides/code-graph/)
+  </Card>
+  <Card title="Pre-commit Review" icon="approve-check">
+    Review your changes before committing.
+    [Read more](/docs/guides/pre-commit-review/)
+  </Card>
+  <Card title="Querying the Codebase" icon="magnifier">
+    Graph and review commands for exploration.
+    [Read more](/docs/guides/asking-questions/)
+  </Card>
+  <Card title="Use with AI Agents" icon="seti:robot">
+    Integrate with AI coding assistants.
+    [Read more](/docs/guides/agents/)
+  </Card>
+</CardGrid>

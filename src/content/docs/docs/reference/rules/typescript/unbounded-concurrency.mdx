@@ -1,0 +1,86 @@
+---
+title: "typescript.unbounded_concurrency"
+description: Detects Promise.all() with unbounded arrays.
+slug: docs/reference/rules/typescript/unbounded-concurrency
+---
+
+import { Badge, Aside } from '@astrojs/starlight/components';
+
+<Badge text="Scalability" variant="note" /> <Badge text="High" variant="caution" /> <Badge text="Causes Production Outages" variant="danger" />
+
+Detects `Promise.all()` with unbounded arrays.
+
+## Why It Matters
+
+Unbounded concurrency exhausts resources:
+
+- **Memory exhaustion** - All promises held in memory
+- **Connection limits** - Hundreds of simultaneous requests
+- **Rate limiting** - APIs reject excessive requests
+- **Downstream collapse** - Overwhelming databases/services
+
+## Example
+
+```typescript
+// ❌ Before
+await Promise.all(items.map(item => process(item)));
+```
+
+10,000 items = 10,000 simultaneous operations.
+
+```typescript
+// ✅ After
+import pLimit from 'p-limit';
+
+const limit = pLimit(10);
+await Promise.all(items.map(item => limit(() => process(item))));
+```
+
+Now maximum 10 concurrent operations.
+
+## What Unfault Detects
+
+- `Promise.all()` with mapped arrays
+- Unbounded array of promises
+- Missing concurrency limits
+
+## Auto-Fix
+
+Unfault can add p-limit based concurrency control when the Promise.all pattern is recognized.
+
+<Aside type="note">
+Unfault detects `Promise.all()` with mapped arrays. Small, fixed-size arrays are not flagged.
+</Aside>
+
+## Concurrency Libraries
+
+```typescript
+// p-limit
+import pLimit from 'p-limit';
+const limit = pLimit(10);
+const results = await Promise.all(urls.map(url => limit(() => fetch(url))));
+
+// p-map (higher level)
+import pMap from 'p-map';
+const results = await pMap(urls, url => fetch(url), { concurrency: 10 });
+
+// Manual batching
+async function batchProcess<T, R>(
+    items: T[],
+    fn: (item: T) => Promise<R>,
+    batchSize: number
+): Promise<R[]> {
+    const results: R[] = [];
+    for (let i = 0; i < items.length; i += batchSize) {
+        const batch = items.slice(i, i + batchSize);
+        const batchResults = await Promise.all(batch.map(fn));
+        results.push(...batchResults);
+    }
+    return results;
+}
+```
+
+## Related Rules
+
+- [python.unbounded_concurrency](/docs/reference/rules/python/unbounded-concurrency/)
+- [go.unbounded_goroutines](/docs/reference/rules/go/unbounded-goroutines/)

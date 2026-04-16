@@ -1,0 +1,56 @@
+---
+title: "rust.io_in_hot_path"
+description: Detects I/O operations in performance-critical code paths.
+slug: docs/reference/rules/rust/io-in-hot-path
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Performance" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects I/O operations in performance-critical code paths that block execution.
+
+## Why It Matters
+
+I/O in hot paths:
+
+- **Blocks threads** - Sync I/O stalls execution
+- **Increases latency** - Disk/network ops are slow
+- **Reduces throughput** - Can't process other requests
+
+## Example
+
+```rust
+// ❌ Before (file I/O in hot path)
+fn process_items(items: &[Item]) -> Vec<Result> {
+    items.iter().map(|item| {
+        let config = std::fs::read_to_string("config.json")?; // I/O per item!
+        process_with_config(item, &config)
+    }).collect()
+}
+```
+
+```rust
+// ✅ After (load once, use many)
+fn process_items(items: &[Item]) -> Vec<Result> {
+    let config = std::fs::read_to_string("config.json")?;
+    items.iter().map(|item| {
+        process_with_config(item, &config)
+    }).collect()
+}
+```
+
+## What Unfault Detects
+
+- File reads inside loops
+- Network calls in iterators
+- Database queries per item
+
+## Auto-Fix
+
+Unfault can hoist I/O operations outside loops.
+
+## Related Rules
+
+- [rust.cpu_in_async](/docs/reference/rules/rust/cpu-in-async/)
+- [go.cpu_in_hot_path](/docs/reference/rules/go/cpu-in-hot-path/)

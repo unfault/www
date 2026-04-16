@@ -1,0 +1,67 @@
+---
+title: "typescript.unbounded_memory"
+description: Detects data structures that can grow without bounds.
+slug: docs/reference/rules/typescript/unbounded-memory
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects data structures that can grow without bounds, leading to OOM.
+
+## Why It Matters
+
+Unbounded memory:
+
+- **Causes OOM** - Process crashes
+- **Cascading failures** - Other services impacted
+- **Hard to diagnose** - Gradual memory growth
+
+## Example
+
+```typescript
+// ❌ Before (unbounded array)
+const events: Event[] = [];
+
+socket.on('event', (event) => {
+  events.push(event); // Grows forever!
+});
+```
+
+```typescript
+// ✅ After (with limit)
+import { CircularBuffer } from 'circular-buffer';
+
+const events = new CircularBuffer<Event>(1000);
+
+socket.on('event', (event) => {
+  events.push(event); // Old events evicted
+});
+
+// Or with manual limit:
+const MAX_EVENTS = 1000;
+const events: Event[] = [];
+
+socket.on('event', (event) => {
+  if (events.length >= MAX_EVENTS) {
+    events.shift();
+  }
+  events.push(event);
+});
+```
+
+## What Unfault Detects
+
+- Arrays growing in event handlers
+- Maps/Sets accepting unbounded input
+- Queues without size limits
+
+## Auto-Fix
+
+Unfault adds capacity limits and bounds checks.
+
+## Related Rules
+
+- [typescript.unbounded_cache](/docs/reference/rules/typescript/unbounded-cache/)
+- [go.unbounded_memory](/docs/reference/rules/go/unbounded-memory/)

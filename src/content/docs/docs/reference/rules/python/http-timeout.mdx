@@ -1,0 +1,54 @@
+---
+title: "python.http_timeout"
+description: Detects HTTP requests without timeout configuration.
+slug: docs/reference/rules/python/http-timeout
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects HTTP requests without timeout configuration.
+
+## Why It Matters
+
+Missing HTTP timeouts:
+
+- **Requests hang forever** - No timeout means indefinite wait
+- **Resource exhaustion** - Connections never released
+- **Cascading failures** - One slow service blocks everything
+
+## Example
+
+```python
+# ❌ Before (no timeout)
+import httpx
+
+async def fetch_data():
+    async with httpx.AsyncClient() as client:
+        return await client.get(url)  # No timeout!
+```
+
+```python
+# ✅ After (with timeout)
+import httpx
+
+async def fetch_data():
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        return await client.get(url)
+
+# Or per-request timeout:
+async def fetch_data():
+    async with httpx.AsyncClient() as client:
+        return await client.get(url, timeout=httpx.Timeout(30.0))
+```
+
+## What Unfault Detects
+
+- HTTP clients without timeout parameter
+- Per-request calls without timeout
+- Very long timeout values
+
+## Related Rules
+
+- [python.db_timeout](/docs/reference/rules/python/db-timeout/)

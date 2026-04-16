@@ -1,0 +1,488 @@
+---
+title: CLI Commands
+description: Complete reference for the Unfault command-line interface.
+slug: docs/reference/cli
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Complete reference for all Unfault CLI commands.
+
+## Commands
+
+| Command | Purpose |
+|---------|---------|
+| [`review`](#review) | Analyze code for production-readiness |
+| [`lint`](#lint) | Show all findings grouped by severity and rule |
+| [`graph`](#graph) | Explore code dependencies and impact |
+| [`info`](#info) | Look up SRE glossary entries |
+| [`config`](#config) | Manage CLI settings |
+| [`lsp`](#lsp) | Start the language server for IDE integration |
+
+---
+
+## `review`
+
+Analyze code and get recommendations. Runs entirely locally.
+
+```bash
+unfault review [OPTIONS]
+```
+
+### Options
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `--output <FORMAT>` | Output format: `basic`, `concise`, `full`, `json`, `sarif` | `basic` |
+| `-v, --verbose` | Enable verbose output | Disabled |
+| `--profile <PROFILE>` | Override the detected profile (e.g., `python_fastapi_backend`) | Auto-detected |
+| `-d, --dimension <DIM>` | Dimensions to analyze (repeatable). Options: `stability`, `correctness`, `performance`, `scalability` | All from profile |
+| `--fix` | Auto-apply all suggested fixes | Disabled |
+| `--dry-run` | Show fixes without applying them | Disabled |
+| `--all` | Show all findings in full (equivalent to `unfault lint`) | Disabled |
+| `--refresh-cache` | Discard enrichment cache and re-fetch SLOs and traces | Disabled |
+| `--offline` | Skip SLO and trace fetching entirely (useful in CI) | Disabled |
+
+### File Discovery and Ignores
+
+Unfault respects common ignore conventions:
+
+- `.gitignore` (including global gitignore and `.git/info/exclude`)
+- `.ignore`
+- `.dockerignore`
+
+It also skips common dependency/build directories (`node_modules`, `target`, `dist`, `build`, `.venv`) even if they are not explicitly ignored.
+
+### Output Formats
+
+| Format | Use Case |
+|--------|----------|
+| `basic` | Default. Header, summary, and guidance on next steps. |
+| `concise` | Brief statistics only. Good for dashboards. |
+| `full` | Detailed findings with file locations and suggested fixes. |
+| `json` | Machine-readable. Use for CI/CD parsing or custom tooling. |
+| `sarif` | GitHub Code Scanning and IDE integration. |
+
+### Examples
+
+```bash
+# Standard review
+unfault review
+
+# Focus on stability issues only
+unfault review --dimension stability
+
+# Full details with suggested fixes
+unfault review --output full
+
+# JSON for CI parsing
+unfault review --output json
+
+# Skip observability enrichment
+unfault review --offline
+
+# Preview fixes without applying
+unfault review --dry-run
+```
+
+---
+
+## `lint`
+
+Show all findings grouped by severity and rule, the detailed linter view.
+
+```bash
+unfault lint [OPTIONS]
+```
+
+### Options
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `--output <FORMAT>` | Output format: `basic`, `json` | `basic` |
+| `-v, --verbose` | Enable verbose output | Disabled |
+| `--profile <PROFILE>` | Override detected profile | Auto-detected |
+| `-d, --dimension <DIM>` | Dimensions to analyze (repeatable) | All from profile |
+| `--fix` | Auto-apply all suggested fixes | Disabled |
+| `--dry-run` | Show fixes without applying them | Disabled |
+
+---
+
+## `graph`
+
+Query the code graph for dependencies, impact analysis, and critical files. Runs locally.
+
+```bash
+unfault graph <SUBCOMMAND>
+```
+
+### Subcommands
+
+| Subcommand | Purpose |
+|------------|---------|
+| [`impact`](#graph-impact) | What breaks if I change this file? |
+| [`function-impact`](#graph-function-impact) | What breaks if I change this function? |
+| [`library`](#graph-library) | Which files use a specific library? |
+| [`deps`](#graph-deps) | What does this file depend on? |
+| [`critical`](#graph-critical) | Which files are most critical? |
+| [`stats`](#graph-stats) | Code graph statistics |
+| [`dump`](#graph-dump) | Dump graph for debugging |
+
+---
+
+### `graph impact`
+
+Analyze what depends on a file. Useful before refactoring.
+
+```bash
+unfault graph impact [OPTIONS] <FILE>
+```
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `<FILE>` | File path to analyze | Required |
+| `-w, --workspace <PATH>` | Workspace path | Current directory |
+| `--max-depth <N>` | Transitive analysis depth (1-10) | 5 |
+| `--json` | Output as JSON | Disabled |
+| `-v, --verbose` | Verbose output | Disabled |
+
+```bash
+unfault graph impact src/api/auth.py
+unfault graph impact --max-depth 3 src/core/models.py
+```
+
+---
+
+### `graph function-impact`
+
+Analyze what depends on a specific function.
+
+```bash
+unfault graph function-impact [OPTIONS] <FUNCTION>
+```
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `<FUNCTION>` | Function in format `file:function` | Required |
+| `-w, --workspace <PATH>` | Workspace path | Current directory |
+| `--max-depth <N>` | Transitive analysis depth (1-10) | 5 |
+| `--json` | Output as JSON | Disabled |
+
+```bash
+unfault graph function-impact src/api/auth.py:validate_token
+```
+
+---
+
+### `graph library`
+
+Find files that use a specific library.
+
+```bash
+unfault graph library [OPTIONS] <LIBRARY>
+```
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `<LIBRARY>` | Library name (e.g., `requests`, `fastapi`) | Required |
+| `-w, --workspace <PATH>` | Workspace path | Current directory |
+| `--json` | Output as JSON | Disabled |
+
+```bash
+unfault graph library requests
+unfault graph library sqlalchemy --json
+```
+
+---
+
+### `graph deps`
+
+Find external dependencies of a file.
+
+```bash
+unfault graph deps [OPTIONS] <FILE>
+```
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `<FILE>` | File path to analyze | Required |
+| `-w, --workspace <PATH>` | Workspace path | Current directory |
+| `--json` | Output as JSON | Disabled |
+
+```bash
+unfault graph deps src/api/routes.py
+```
+
+---
+
+### `graph critical`
+
+Find the most critical files in the codebase (high connectivity, many dependents).
+
+```bash
+unfault graph critical [OPTIONS]
+```
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `-n, --limit <N>` | Number of files to return (1-50) | 10 |
+| `--sort-by <METRIC>` | Sort metric (see below) | `in-degree` |
+| `-w, --workspace <PATH>` | Workspace path | Current directory |
+| `--json` | Output as JSON | Disabled |
+
+**Sort metrics:**
+
+| Metric | Meaning |
+|--------|---------|
+| `in-degree` | Files most imported by others |
+| `out-degree` | Files that import the most |
+| `total-degree` | Total connectivity |
+| `library-usage` | External libraries used |
+| `importance-score` | Weighted importance |
+
+```bash
+unfault graph critical
+unfault graph critical --limit 20 --sort-by total-degree
+```
+
+---
+
+### `graph stats`
+
+Get code graph statistics.
+
+```bash
+unfault graph stats [OPTIONS]
+```
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `-w, --workspace <PATH>` | Workspace path | Current directory |
+| `--json` | Output as JSON | Disabled |
+
+---
+
+### `graph dump`
+
+Dump the local code graph for debugging.
+
+```bash
+unfault graph dump [OPTIONS]
+```
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `-w, --workspace <PATH>` | Workspace path | Current directory |
+| `--calls-only` | Output only call edges | Disabled |
+| `--file <FILE>` | Dump only specific file | All files |
+
+---
+
+## `info`
+
+Look up SRE glossary entries for failure modes.
+
+```bash
+unfault info <ID>
+```
+
+Available IDs: `SLO-001` through `SLO-006`.
+
+```bash
+unfault info SLO-001   # Slow Death
+unfault info SLO-002   # Retry Storm
+unfault info SLO-003   # Zombie Process
+unfault info SLO-004   # Thundering Herd
+unfault info SLO-005   # Blackhole
+unfault info SLO-006   # Cascade
+```
+
+---
+
+## `config`
+
+Manage CLI configuration.
+
+```bash
+unfault config <SUBCOMMAND>
+```
+
+### Subcommands
+
+| Subcommand | Purpose |
+|------------|---------|
+| `show` | Display current configuration |
+| `llm` | Manage LLM provider configuration |
+| `integrations` | Inspect and verify observability integrations |
+| `agent` | Generate agent skill files for Claude Code or OpenCode |
+
+---
+
+### `config show`
+
+Display current configuration (secrets masked by default).
+
+```bash
+unfault config show [--show-secrets]
+```
+
+---
+
+### `config llm`
+
+Configure an LLM provider for AI-powered review summaries.
+
+```bash
+unfault config llm <PROVIDER>
+```
+
+#### OpenAI
+
+```bash
+unfault config llm openai [OPTIONS]
+```
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `-m, --model <MODEL>` | Model name | `gpt-4` |
+| `-k, --api-key <KEY>` | API key (prefers `OPENAI_API_KEY` env var) | From env |
+
+```bash
+unfault config llm openai --model gpt-4o
+```
+
+#### Anthropic
+
+```bash
+unfault config llm anthropic [OPTIONS]
+```
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `-m, --model <MODEL>` | Model name | `claude-3-5-sonnet-latest` |
+| `-k, --api-key <KEY>` | API key (prefers `ANTHROPIC_API_KEY` env var) | From env |
+
+```bash
+unfault config llm anthropic --model claude-sonnet-4-5
+```
+
+#### Ollama
+
+```bash
+unfault config llm ollama [OPTIONS]
+```
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `-e, --endpoint <URL>` | Ollama API endpoint | `http://localhost:11434` |
+| `-m, --model <MODEL>` | Model name | `llama3.2` |
+
+```bash
+unfault config llm ollama --model mistral
+```
+
+#### Custom (OpenAI-compatible)
+
+```bash
+unfault config llm custom --endpoint <URL> --model <MODEL> [OPTIONS]
+```
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `-e, --endpoint <URL>` | API endpoint | Required |
+| `-m, --model <MODEL>` | Model name | Required |
+| `-k, --api-key <KEY>` | API key | None |
+
+#### Other LLM commands
+
+```bash
+unfault config llm show           # Show current LLM config
+unfault config llm show --show-secrets
+unfault config llm remove         # Remove LLM config
+```
+
+---
+
+### `config integrations`
+
+Inspect and verify observability provider credentials.
+
+```bash
+unfault config integrations show    # Show detected integrations (no network calls)
+unfault config integrations verify  # Verify by making live API calls
+```
+
+Supported providers: GCP Cloud Monitoring, Datadog, Dynatrace.
+
+---
+
+### `config agent`
+
+Generate agent skill files so Claude Code or OpenCode can use Unfault as a structured tool.
+
+```bash
+unfault config agent claude [--global] [--dry-run]
+unfault config agent opencode [--global] [--dry-run]
+```
+
+| Option | Description |
+|--------|-------------|
+| `--global` | Write to `~/.claude/skills/` or `~/.config/opencode/skills/` instead of the project directory |
+| `--dry-run` | Print what would be created without writing files |
+
+---
+
+## `lsp`
+
+Start the Language Server Protocol server for IDE integration (stdio transport).
+
+```bash
+unfault lsp [OPTIONS]
+```
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `-v, --verbose` | Enable verbose logging to stderr | Disabled |
+
+<Aside type="note">
+The LSP server is intended to be started by a compatible editor, not invoked directly. It communicates over stdio.
+</Aside>
+
+---
+
+## Exit Codes
+
+| Code | Meaning | Action |
+|------|---------|--------|
+| 0 | Success, no findings | Proceed |
+| 1 | General error | Check error message |
+| 2 | Configuration error | Check config |
+| 4 | Network error | Check connectivity |
+| 5 | Findings detected | Review findings |
+| 6 | Invalid input | Check arguments |
+
+<Aside type="tip">
+Exit code 5 indicates findings were detected. This is not an error. Use it in CI to gate deployments.
+</Aside>
+
+---
+
+## Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `OPENAI_API_KEY` | OpenAI API key for LLM features |
+| `ANTHROPIC_API_KEY` | Anthropic API key for LLM features |
+| `DD_API_KEY` / `DD_APP_KEY` | Datadog credentials for SLO enrichment |
+| `DT_API_TOKEN` / `DT_ENVIRONMENT_URL` | Dynatrace credentials for SLO enrichment |
+
+---
+
+## Configuration File
+
+The CLI stores configuration at:
+
+| Platform | Location |
+|----------|----------|
+| Linux / macOS | `~/.config/unfault/config.json` |
+| Windows | `%USERPROFILE%\.config\unfault\config.json` |

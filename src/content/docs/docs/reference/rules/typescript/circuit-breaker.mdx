@@ -1,0 +1,61 @@
+---
+title: "typescript.circuit_breaker"
+description: Detects external service calls without circuit breaker protection.
+slug: docs/reference/rules/typescript/circuit-breaker
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects external service calls without circuit breaker protection.
+
+## Why It Matters
+
+Missing circuit breakers:
+
+- **Cascade failures** - One service down brings everything down
+- **Resource exhaustion** - Threads blocked waiting
+- **No recovery** - System stays broken after transient issues
+
+## Example
+
+```typescript
+// ❌ Before (no circuit breaker)
+async function callPaymentService(payment: Payment): Promise<Receipt> {
+  return axios.post('/api/payments', payment);
+}
+```
+
+```typescript
+// ✅ After (with circuit breaker)
+import CircuitBreaker from 'opossum';
+
+const breaker = new CircuitBreaker(
+  async (payment: Payment) => axios.post('/api/payments', payment),
+  {
+    timeout: 3000,
+    errorThresholdPercentage: 50,
+    resetTimeout: 30000,
+  }
+);
+
+async function callPaymentService(payment: Payment): Promise<Receipt> {
+  return breaker.fire(payment);
+}
+```
+
+## What Unfault Detects
+
+- HTTP clients without circuit breakers
+- gRPC calls without protection
+- Database calls without failover
+
+## Auto-Fix
+
+Unfault can add opossum circuit breaker wrapper.
+
+## Related Rules
+
+- [typescript.unbounded_retry](/docs/reference/rules/typescript/unbounded-retry/)
+- [go.circuit_breaker](/docs/reference/rules/go/circuit-breaker/)

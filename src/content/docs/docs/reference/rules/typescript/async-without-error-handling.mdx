@@ -1,0 +1,64 @@
+---
+title: "typescript.async_without_error_handling"
+description: Detects async functions without try-catch or .catch() handling.
+slug: docs/reference/rules/typescript/async-without-error-handling
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects async functions without proper error handling that can cause unhandled rejections.
+
+## Why It Matters
+
+Unhandled async errors:
+
+- **Silent failures** - Errors swallowed without logging
+- **Process crash** - Unhandled rejections terminate Node.js
+- **Debugging nightmare** - No stack trace, no context
+
+## Example
+
+```typescript
+// ❌ Before (no error handling)
+async function fetchUser(id: string): Promise<User> {
+  const response = await fetch(`/users/${id}`);
+  return response.json();
+}
+
+// Called without catch
+fetchUser("123").then(user => console.log(user));
+```
+
+```typescript
+// ✅ After (with error handling)
+async function fetchUser(id: string): Promise<User> {
+  try {
+    const response = await fetch(`/users/${id}`);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    return response.json();
+  } catch (error) {
+    logger.error('Failed to fetch user', { id, error });
+    throw error;
+  }
+}
+
+// Or handle at call site
+fetchUser("123")
+  .then(user => console.log(user))
+  .catch(error => logger.error('Fetch failed', error));
+```
+
+## What Unfault Detects
+
+- Async functions without try-catch
+- Promise chains without .catch()
+- Fire-and-forget async calls
+
+## Related Rules
+
+- [typescript.promise_no_catch](/docs/reference/rules/typescript/promise-no-catch/)
+- [typescript.empty_catch](/docs/reference/rules/typescript/empty-catch/)

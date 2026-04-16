@@ -1,0 +1,64 @@
+---
+title: Rules Reference
+description: Complete reference for all Unfault detection rules organized by language.
+slug: docs/reference/rules
+---
+
+import { Card, CardGrid, LinkCard, Badge } from '@astrojs/starlight/components';
+
+Unfault analyzes your code across **195 production-readiness rules** in Python, Go, Rust, and TypeScript. Each rule targets patterns that cause real incidents in production systems.
+
+## Rules by Language
+
+<CardGrid>
+  <LinkCard
+    title="Python Rules"
+    description="60 rules covering stability, correctness, performance, and more."
+    href="/docs/reference/rules/python/"
+  />
+  <LinkCard
+    title="Go Rules"
+    description="56 rules for goroutine safety, error handling, and production patterns."
+    href="/docs/reference/rules/go/"
+  />
+  <LinkCard
+    title="Rust Rules"
+    description="44 rules for memory safety, async correctness, and panic prevention."
+    href="/docs/reference/rules/rust/"
+  />
+  <LinkCard
+    title="TypeScript Rules"
+    description="35 rules for promise handling, type safety, and Node.js patterns."
+    href="/docs/reference/rules/typescript/"
+  />
+</CardGrid>
+
+## Rules by Dimension
+
+Unfault organizes rules into seven dimensions that map to the qualities that keep systems running reliably:
+
+| Dimension | Focus | Example Rules |
+|-----------|-------|---------------|
+| **Stability** | Preventing crashes and service degradation | Timeouts, graceful shutdown, bounded retries |
+| **Correctness** | Preventing bugs and data corruption | SQL injection, error handling, type safety |
+| **Performance** | Preventing slowdowns | N+1 queries, blocking in async, CPU in event loop |
+| **Scalability** | Ensuring systems handle growth | Bounded concurrency, resource limits |
+| **Observability** | Improving monitoring and debugging | Structured logging, correlation IDs, tracing |
+| **Security** | Preventing vulnerabilities | Hardcoded secrets, unsafe eval, input validation |
+| **Maintainability** | Ensuring code quality | Halstead complexity, code duplication |
+
+## Severity Levels
+
+Each rule is assigned a severity based on its potential impact:
+
+- <Badge text="Critical" variant="danger" /> - Security vulnerabilities or data corruption risks
+- <Badge text="High" variant="caution" /> - Can cause outages or significant bugs
+- <Badge text="Medium" variant="note" /> - May cause issues under load or edge cases
+- <Badge text="Low" variant="tip" /> - Best practices and code quality
+
+## Auto-Fix Support
+
+Most Unfault rules include auto-fix patches. When Unfault detects a violation, it can generate a diff showing exactly how to fix the issue. Apply patches with:
+
+```bash
+unfault review --fix

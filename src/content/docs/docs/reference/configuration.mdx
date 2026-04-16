@@ -1,0 +1,254 @@
+---
+title: Configuration
+description: Configuration options for Unfault CLI and workspaces.
+slug: docs/reference/configuration
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+Unfault can be configured at the user level and per-workspace.
+
+## User Configuration
+
+The configuration file location depends on your operating system:
+
+| Platform | Location |
+|----------|----------|
+| **Linux** | `~/.config/unfault/config.json` or `$XDG_CONFIG_HOME/unfault/config.json` |
+| **macOS** | `~/.config/unfault/config.json` or `$XDG_CONFIG_HOME/unfault/config.json` |
+| **Windows** | `%USERPROFILE%\.config\unfault\config.json` |
+
+<Aside type="note">
+  All platforms use the same `.config` directory pattern for consistency, rather than platform-specific locations like `~/Library/Application Support` (macOS) or `%APPDATA%` (Windows).
+</Aside>
+
+Example configuration:
+
+```json
+{
+  "llm": {
+    "provider": "openai",
+    "model": "gpt-4o",
+    "api_key": "sk-..."
+  }
+}
+```
+
+### LLM Configuration
+
+To enable AI-powered review summaries, configure an LLM provider:
+
+<Tabs>
+  <TabItem label="OpenAI">
+    ```bash
+    unfault config llm openai --model gpt-5.1
+    ```
+  </TabItem>
+  <TabItem label="Anthropic">
+    ```bash
+    unfault config llm anthropic --model claude-4-5-sonnet-latest
+    ```
+  </TabItem>
+  <TabItem label="Ollama">
+    ```bash
+    unfault config llm ollama --model llama3.2
+    ```
+  </TabItem>
+</Tabs>
+
+## Workspace Configuration
+
+Unfault reads configuration from your project's manifest file, avoiding the need for a dedicated config file. The configuration location depends on your language:
+
+<Tabs>
+  <TabItem label="Python (pyproject.toml)">
+    ```toml
+    [tool.unfault]
+    # Override auto-detected profile
+    profile = "python_fastapi_backend"
+
+    # Limit analysis to specific dimensions
+    dimensions = ["stability", "correctness", "performance"]
+
+    [tool.unfault.rules]
+    # Rules to exclude (supports glob patterns)
+    exclude = [
+        "python.missing_structured_logging",  # We use custom logging
+        "python.http.*",                       # All HTTP rules
+    ]
+
+    # Additional rules to include
+    include = ["python.security.*"]
+
+    # Severity overrides
+    [tool.unfault.rules.severity]
+    "python.bare_except" = "low"
+    ```
+  </TabItem>
+  <TabItem label="Rust (Cargo.toml)">
+    ```toml
+    [package.metadata.unfault]
+    profile = "rust_axum_service"
+    dimensions = ["stability", "correctness"]
+
+    [package.metadata.unfault.rules]
+    exclude = ["rust.println_in_lib"]
+
+    [package.metadata.unfault.rules.severity]
+    "rust.unsafe_unwrap" = "critical"
+    ```
+  </TabItem>
+  <TabItem label="JavaScript/TypeScript (package.json)">
+    ```json
+    {
+      "name": "my-app",
+      "unfault": {
+        "profile": "typescript_express_backend",
+        "dimensions": ["stability", "security"],
+        "rules": {
+          "exclude": ["typescript.console_in_production"],
+          "include": ["typescript.security.*"],
+          "severity": {
+            "typescript.empty_catch": "critical"
+          }
+        }
+      }
+    }
+    ```
+  </TabItem>
+  <TabItem label="Standalone (.unfault.toml)">
+    ```toml
+    # For Go projects, multi-language repos, or any project
+    # where you prefer a dedicated config file
+    
+    # Override auto-detected profile (optional)
+    profile = "go_gin_service"
+
+    # Limit analysis to specific dimensions (optional)
+    # Available: stability, correctness, performance, scalability, security, maintainability
+    dimensions = ["stability", "performance"]
+
+    [rules]
+    # Rules to exclude - supports exact IDs and glob patterns
+    exclude = [
+        "go.missing_structured_logging",
+        "go.http.*",  # All HTTP-related rules
+    ]
+
+    # Additional rules to include beyond profile defaults
+    include = ["go.security.*"]
+
+    # Severity overrides: low, medium, high, critical
+    [rules.severity]
+    "go.unchecked_error" = "critical"
+    "go.defer_in_loop" = "low"
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="tip">
+  Use `.unfault.toml` when your project doesn't have a `pyproject.toml`, `Cargo.toml`, or `package.json`, or when you prefer to keep Unfault configuration separate from your package manifest.
+</Aside>
+
+### Configuration Priority
+
+When multiple configuration sources exist:
+1. **Manifest files are checked first** - `pyproject.toml`, `Cargo.toml`, then `package.json`
+2. **`.unfault.toml` is the fallback** - Used when no manifest contains unfault configuration
+3. **No merging** - Only one source is used per project (the first one found with unfault config)
+
+### Rule Patterns
+
+Patterns for `exclude` and `include` use glob syntax:
+
+| Pattern | Matches | Does Not Match |
+|---------|---------|----------------|
+| `python.http.missing_timeout` | Exact match only | Any other rule |
+| `python.http.*` | `python.http.missing_timeout`, `python.http.missing_retry` | `python.http.client.timeout` |
+| `*.missing_timeout` | `python.missing_timeout`, `go.missing_timeout` | `python.http.missing_timeout` |
+| `python.**` | All rules starting with `python.` | Rules from other languages |
+
+### Disabling Rules
+
+To disable a rule project-wide, add it to the `exclude` list in your config.
+
+You can also disable rules inline in your code:
+
+<Tabs>
+  <TabItem label="Go">
+    ```go
+    // unfault:disable http_client_missing_timeout
+    client := http.Client{}
+    ```
+  </TabItem>
+  <TabItem label="Python">
+    ```python
+    # unfault:disable-next-line n_plus_one_query
+    for user in users:
+        orders = get_orders(user.id)
+    ```
+  </TabItem>
+</Tabs>
+
+## Environment Variables
+
+### LLM Providers
+
+Used by the AI-powered review summary feature:
+
+| Variable | Description |
+|----------|-------------|
+| `OPENAI_API_KEY` | OpenAI API key. Required when using `unfault config llm openai`. |
+| `ANTHROPIC_API_KEY` | Anthropic API key. Required when using `unfault config llm anthropic`. |
+
+### SLO Discovery (GCP)
+
+Used when running `unfault review` with GCP credentials configured:
+
+| Variable | Description |
+|----------|-------------|
+| `GOOGLE_APPLICATION_CREDENTIALS` | Path to service account JSON file. Takes precedence over ADC. |
+| `GOOGLE_CLOUD_PROJECT` | GCP project ID. Overrides auto-detection from credentials. |
+| `GCP_PROJECT` | Alternative to `GOOGLE_CLOUD_PROJECT`. |
+| `GCLOUD_PROJECT` | Alternative to `GOOGLE_CLOUD_PROJECT`. |
+
+<Aside type="tip">
+For local development, run `gcloud auth application-default login` instead of setting credentials manually. Unfault reads Application Default Credentials from `~/.config/gcloud/application_default_credentials.json`.
+</Aside>
+
+### SLO Discovery (Datadog)
+
+Used when Datadog credentials are present:
+
+| Variable | Description |
+|----------|-------------|
+| `DD_API_KEY` | Datadog API key. Required for Datadog integration. |
+| `DD_APP_KEY` | Datadog application key. Required for Datadog integration. |
+| `DD_SITE` | Datadog site (e.g., `datadoghq.eu` for EU). Defaults to `datadoghq.com`. |
+
+### SLO Discovery (Dynatrace)
+
+Used when Dynatrace credentials are present:
+
+| Variable | Description |
+|----------|-------------|
+| `DT_API_TOKEN` | Dynatrace API token with SLO read permissions. |
+| `DT_ENVIRONMENT_URL` | Dynatrace environment URL (e.g., `https://abc12345.live.dynatrace.com`). |
+
+### Configuration Paths
+
+| Variable | Description |
+|----------|-------------|
+| `XDG_CONFIG_HOME` | Override config directory. Defaults to `~/.config`. |
+| `HOME` | User home directory (Linux/macOS). Used to locate `~/.config/unfault/`. |
+| `USERPROFILE` | User home directory (Windows). Used to locate `.config\unfault\`. |
+
+## Configuration Precedence
+
+Settings are applied in this order (later overrides earlier):
+
+1. Default values
+2. User config (see [User Configuration](#user-configuration) for platform-specific paths)
+3. Workspace config (`pyproject.toml`, `Cargo.toml`, `package.json`, or `.unfault.toml`)
+4. Environment variables
+5. Command-line flags

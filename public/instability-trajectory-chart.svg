@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#fafafa;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#f5f5f5;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="curveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#22c55e" />
+      <stop offset="40%" style="stop-color:#eab308" />
+      <stop offset="70%" style="stop-color:#ff4db0" />
+      <stop offset="100%" style="stop-color:#ef4444" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#22c55e"/>
+    </marker>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="900" height="520" fill="url(#bgGrad)"/>
+  
+  <!-- Title -->
+  <text x="450" y="40" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="600" fill="#1a1a1a">The Shape of a Spiral</text>
+  <text x="450" y="65" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#666">How instability builds — and how intervention bends it back</text>
+  
+  <!-- Chart area -->
+  <g transform="translate(100, 100)">
+    <!-- Grid lines (subtle) -->
+    <line x1="0" y1="300" x2="700" y2="300" stroke="#e5e5e5" stroke-width="1"/>
+    <line x1="0" y1="225" x2="700" y2="225" stroke="#e5e5e5" stroke-width="1" stroke-dasharray="4,4"/>
+    <line x1="0" y1="150" x2="700" y2="150" stroke="#e5e5e5" stroke-width="1" stroke-dasharray="4,4"/>
+    <line x1="0" y1="75" x2="700" y2="75" stroke="#e5e5e5" stroke-width="1" stroke-dasharray="4,4"/>
+    
+    <!-- Y-axis -->
+    <line x1="0" y1="0" x2="0" y2="300" stroke="#333" stroke-width="2"/>
+    <text x="-15" y="305" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#666">0</text>
+    <text x="-15" y="230" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#666">Low</text>
+    <text x="-15" y="155" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#666">Med</text>
+    <text x="-15" y="80" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#666">High</text>
+    
+    <!-- Y-axis label -->
+    <text x="-60" y="150" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#333" transform="rotate(-90, -60, 150)">Instability Intensity</text>
+    
+    <!-- X-axis -->
+    <line x1="0" y1="300" x2="700" y2="300" stroke="#333" stroke-width="2"/>
+    <polygon points="700,300 690,295 690,305" fill="#333"/>
+    
+    <!-- X-axis label -->
+    <text x="350" y="340" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#333">Turns</text>
+    
+    <!-- Basin zone labels (top) -->
+    <text x="100" y="-15" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#22c55e">STABLE</text>
+    <text x="290" y="-15" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#eab308">LOOP</text>
+    <text x="460" y="-15" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#ff4db0">SPEC</text>
+    <text x="620" y="-15" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#ef4444">DRIFT</text>
+    
+    <!-- Basin zones (background shading) -->
+    <rect x="0" y="0" width="200" height="300" fill="#22c55e" fill-opacity="0.05"/>
+    <rect x="200" y="0" width="180" height="300" fill="#eab308" fill-opacity="0.06"/>
+    <rect x="380" y="0" width="160" height="300" fill="#ff4db0" fill-opacity="0.07"/>
+    <rect x="540" y="0" width="160" height="300" fill="#ef4444" fill-opacity="0.08"/>
+    
+    <!-- User quotes at each basin -->
+    <text x="100" y="285" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-style="italic" fill="#22c55e" opacity="0.8">"Looking good"</text>
+    
+    <text x="290" y="240" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-style="italic" fill="#92400e" opacity="0.9">"Wait, you did that already"</text>
+    
+    <text x="460" y="140" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-style="italic" fill="#9d174d" opacity="0.9">"I said NOT to do that"</text>
+    
+    <text x="620" y="80" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-style="italic" fill="#991b1b" opacity="0.9">"WTF is this?!"</text>
+    
+    <!-- WITHOUT UNLOST: The spiral curve -->
+    <path d="M 0,280 
+             C 50,278 100,275 150,268
+             C 200,258 230,240 280,210
+             C 330,175 360,145 420,105
+             C 480,65 520,45 580,30
+             C 620,20 660,15 700,12" 
+          fill="none" stroke="#555" stroke-width="3" stroke-linecap="round" stroke-dasharray="8,6"/>
+    
+    <!-- WITHOUT label -->
+    <text x="650" y="25" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#555">Without Unlost</text>
+    
+    <!-- WITH UNLOST: Curve that bends back after interventions -->
+    <path d="M 0,280 
+             C 50,278 100,275 150,268
+             C 200,258 230,240 280,210
+             C 320,185 350,170 380,175
+             C 430,185 480,210 530,230
+             C 580,245 640,255 700,258" 
+          fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round" filter="url(#glow)"/>
+    
+    <!-- WITH label -->
+    <text x="650" y="275" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" fill="#22c55e">With Unlost</text>
+    
+    <!-- Intervention point: where curve starts bending -->
+    <circle cx="350" cy="172" r="8" fill="#22c55e" stroke="white" stroke-width="2"/>
+    <path d="M 350,142 L 350,162" fill="none" stroke="#22c55e" stroke-width="2" marker-end="url(#arrowGreen)"/>
+    <text x="350" y="135" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" fill="#22c55e">Intervene</text>
+    
+    <!-- Frustration threshold line -->
+    <line x1="0" y1="50" x2="700" y2="50" stroke="#ef4444" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
+    <text x="705" y="54" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#ef4444">Frustration threshold</text>
+    
+  </g>
+  
+  <!-- Legend -->
+  <g transform="translate(100, 470)">
+    <line x1="0" y1="0" x2="30" y2="0" stroke="#555" stroke-width="3" stroke-dasharray="8,6"/>
+    <text x="40" y="4" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#555">Without intervention (spiral continues)</text>
+    
+    <line x1="300" y1="0" x2="330" y2="0" stroke="#22c55e" stroke-width="4"/>
+    <text x="340" y="4" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#666">With Unlost (trajectory corrected)</text>
+  </g>
+  
+  <!-- Footer -->
+  <text x="450" y="505" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#999">unlost.unfault.dev</text>
+</svg>

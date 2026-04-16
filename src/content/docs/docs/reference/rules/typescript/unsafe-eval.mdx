@@ -1,0 +1,59 @@
+---
+title: "typescript.unsafe_eval"
+description: Detects usage of eval() and other dynamic code execution.
+slug: docs/reference/rules/typescript/unsafe-eval
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Security" variant="note" /> <Badge text="Critical" variant="danger" />
+
+Detects usage of eval() and other dynamic code execution patterns.
+
+## Why It Matters
+
+Using eval:
+
+- **Code injection** - Attackers can execute arbitrary code
+- **XSS attacks** - User input becomes executable
+- **CSP violations** - Breaks Content Security Policy
+
+## Example
+
+```typescript
+// ❌ Before (unsafe eval)
+function calculate(expression: string): number {
+  return eval(expression); // User controls expression!
+}
+
+// Or with Function constructor:
+const fn = new Function('x', 'return x * 2');
+```
+
+```typescript
+// ✅ After (safe alternatives)
+import { evaluate } from 'mathjs';
+
+function calculate(expression: string): number {
+  // Use a safe math parser
+  return evaluate(expression);
+}
+
+// For dynamic functions, use well-typed alternatives:
+const double = (x: number): number => x * 2;
+```
+
+## What Unfault Detects
+
+- Direct eval() calls
+- new Function() constructor
+- setTimeout/setInterval with string args
+
+## Auto-Fix
+
+Unfault suggests safe alternatives like math parsers or template systems.
+
+## Related Rules
+
+- [typescript.sql_injection](/docs/reference/rules/typescript/sql-injection/)
+- [go.hardcoded_secrets](/docs/reference/rules/go/hardcoded-secrets/)

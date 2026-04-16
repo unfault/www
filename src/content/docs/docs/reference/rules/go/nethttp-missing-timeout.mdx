@@ -1,0 +1,70 @@
+---
+title: "go.nethttp.missing_timeout"
+description: Detects net/http clients and servers without timeout configuration.
+slug: docs/reference/rules/go/nethttp-missing-timeout
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Critical" variant="danger" />
+
+Detects net/http clients and servers without timeout configuration.
+
+## Why It Matters
+
+Missing HTTP timeouts:
+
+- **Resource exhaustion** - Hanging connections consume resources
+- **Slowloris attacks** - Servers vulnerable to slow clients
+- **Cascading failures** - Slow dependencies block callers
+
+## Example
+
+```go
+// ❌ Before (no timeout - client)
+client := &http.Client{}
+resp, err := client.Get("https://api.example.com/data")
+
+// ❌ Before (no timeout - server)
+server := &http.Server{
+    Addr: ":8080",
+}
+```
+
+```go
+// ✅ After (with timeout - client)
+client := &http.Client{
+    Timeout: 30 * time.Second,
+    Transport: &http.Transport{
+        DialContext: (&net.Dialer{
+            Timeout: 5 * time.Second,
+        }).DialContext,
+        ResponseHeaderTimeout: 10 * time.Second,
+        IdleConnTimeout:       90 * time.Second,
+    },
+}
+
+// ✅ After (with timeout - server)
+server := &http.Server{
+    Addr:         ":8080",
+    ReadTimeout:  15 * time.Second,
+    WriteTimeout: 15 * time.Second,
+    IdleTimeout:  60 * time.Second,
+}
+```
+
+## What Unfault Detects
+
+- http.Client without Timeout
+- http.Server without ReadTimeout/WriteTimeout
+- http.Transport without timeouts
+- Use of http.DefaultClient
+
+## Auto-Fix
+
+Unfault can add appropriate timeout configuration to HTTP clients and servers.
+
+## Related Rules
+
+- [go.http_timeout](/docs/reference/rules/go/http-timeout/)
+- [go.graceful_shutdown](/docs/reference/rules/go/graceful-shutdown/)

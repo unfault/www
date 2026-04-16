@@ -1,0 +1,54 @@
+---
+title: "rust.unbounded_concurrency"
+description: Detects spawning tasks without concurrency limits.
+slug: docs/reference/rules/rust/unbounded-concurrency
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Scalability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects spawning tasks without concurrency limits that can exhaust system resources.
+
+## Why It Matters
+
+Unbounded concurrency:
+
+- **Exhausts memory** - Too many tasks consume RAM
+- **Starves CPU** - Excessive context switching
+- **Causes cascading failures** - System-wide instability
+
+## Example
+
+```rust
+// ❌ Before (unbounded task spawning)
+for item in items {
+    tokio::spawn(process(item));
+}
+```
+
+```rust
+// ✅ After (with concurrency limit)
+use futures::stream::StreamExt;
+
+futures::stream::iter(items)
+    .map(|item| tokio::spawn(process(item)))
+    .buffer_unordered(100) // Limit concurrent tasks
+    .collect::<Vec<_>>()
+    .await;
+```
+
+## What Unfault Detects
+
+- Unbounded task spawning in loops
+- Missing semaphore guards
+- No concurrency limits on parallel work
+
+## Auto-Fix
+
+Unfault can add concurrency limiting with buffer_unordered or semaphores.
+
+## Related Rules
+
+- [rust.unbounded_memory](/docs/reference/rules/rust/unbounded-memory/)
+- [go.unbounded_goroutines](/docs/reference/rules/go/unbounded-goroutines/)

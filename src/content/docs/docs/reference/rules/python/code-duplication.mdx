@@ -1,0 +1,111 @@
+---
+title: "python.code_duplication"
+description: Detects duplicated code blocks that should be refactored.
+slug: docs/reference/rules/python/code-duplication
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Maintainability" variant="note" /> <Badge text="Low" variant="tip" />
+
+Detects duplicated code blocks that should be extracted into reusable functions or classes.
+
+## Why It Matters
+
+Code duplication causes:
+
+- **Maintenance burden** - Fixes must be applied multiple times
+- **Inconsistent behavior** - Copies drift apart over time
+- **Increased bug risk** - Bugs in duplicated code multiply
+- **Harder refactoring** - Changes require finding all copies
+
+## Example
+
+```python
+# ❌ Before (duplicated validation logic)
+def create_user(data):
+    if not data.get('email'):
+        raise ValueError("Email required")
+    if '@' not in data['email']:
+        raise ValueError("Invalid email format")
+    # ... create user
+
+def update_user(user_id, data):
+    if not data.get('email'):
+        raise ValueError("Email required")
+    if '@' not in data['email']:
+        raise ValueError("Invalid email format")
+    # ... update user
+```
+
+```python
+# ✅ After (extracted helper)
+def validate_email(email: str) -> None:
+    if not email:
+        raise ValueError("Email required")
+    if '@' not in email:
+        raise ValueError("Invalid email format")
+
+def create_user(data):
+    validate_email(data.get('email', ''))
+    # ... create user
+
+def update_user(user_id, data):
+    validate_email(data.get('email', ''))
+    # ... update user
+```
+
+## What Unfault Detects
+
+- Identical or near-identical code blocks (3+ lines)
+- Similar function bodies with minor variations
+- Copy-pasted exception handling
+- Repeated validation logic
+
+## Auto-Fix
+
+Unfault suggests extracting duplicated code into helper functions:
+
+```python
+# Suggested extraction
+def _common_setup():
+    """Extracted from multiple locations."""
+    config = load_config()
+    client = create_client(config)
+    return client
+```
+
+<Aside type="tip">
+Not all duplication is bad. Sometimes explicit code is clearer than forced abstraction. Use judgment-rule of three suggests extracting after the third duplicate.
+</Aside>
+
+## Refactoring Patterns
+
+```python
+# Strategy pattern for similar functions with differences
+from abc import ABC, abstractmethod
+
+class Processor(ABC):
+    def process(self, data):
+        self.validate(data)
+        result = self.transform(data)
+        self.save(result)
+        return result
+    
+    @abstractmethod
+    def transform(self, data):
+        pass
+
+class UserProcessor(Processor):
+    def transform(self, data):
+        return User(**data)
+
+class OrderProcessor(Processor):
+    def transform(self, data):
+        return Order(**data)
+```
+
+## Related Rules
+
+- [python.halstead_complexity](/docs/reference/rules/python/halstead-complexity/)
+- [go.halstead_complexity](/docs/reference/rules/go/halstead-complexity/)

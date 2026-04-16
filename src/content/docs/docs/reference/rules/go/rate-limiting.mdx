@@ -1,0 +1,93 @@
+---
+title: "go.rate_limiting"
+description: Detects API endpoints without rate limiting protection.
+slug: docs/reference/rules/go/rate-limiting
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Scalability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects HTTP endpoints without rate limiting, which can be abused or overwhelmed.
+
+## Why It Matters
+
+Without rate limiting:
+
+- **DoS vulnerability** - Anyone can overwhelm your service
+- **Resource exhaustion** - Uncontrolled traffic consumes all capacity
+- **Unfair access** - One client can starve others
+- **Cost explosion** - Cloud costs spike with traffic bursts
+
+## Example
+
+```go
+// ❌ Before (no rate limiting)
+func handler(w http.ResponseWriter, r *http.Request) {
+    // Any client can call this unlimited times
+    processRequest(w, r)
+}
+```
+
+```go
+// ✅ After (with rate limiting)
+import "golang.org/x/time/rate"
+
+var limiter = rate.NewLimiter(100, 10) // 100 req/sec, burst 10
+
+func handler(w http.ResponseWriter, r *http.Request) {
+    if !limiter.Allow() {
+        http.Error(w, "Rate limit exceeded", http.StatusTooManyRequests)
+        return
+    }
+    processRequest(w, r)
+}
+```
+
+## What Unfault Detects
+
+- HTTP handlers without rate limit middleware
+- Missing per-client rate limiting
+- Expensive operations without throttling
+
+## Auto-Fix
+
+Unfault generates rate limiting middleware:
+
+```go
+import "golang.org/x/time/rate"
+
+// Per-client rate limiting
+type ClientLimiter struct {
+    limiters map[string]*rate.Limiter
+    mu       sync.RWMutex
+    rate     rate.Limit
+    burst    int
+}
+
+func (cl *ClientLimiter) GetLimiter(clientID string) *rate.Limiter {
+    cl.mu.RLock()
+    limiter, exists := cl.limiters[clientID]
+    cl.mu.RUnlock()
+    
+    if exists {
+        return limiter
+    }
+    
+    cl.mu.Lock()
+    limiter = rate.NewLimiter(cl.rate, cl.burst)
+    cl.limiters[clientID] = limiter
+    cl.mu.Unlock()
+    
+    return limiter
+}
+```
+
+<Aside type="tip">
+Use Redis-based rate limiting for distributed systems where multiple instances share rate limit state.
+</Aside>
+
+## Related Rules
+
+- [go.unbounded_goroutines](/docs/reference/rules/go/unbounded-goroutines/)
+- [typescript.rate_limiting](/docs/reference/rules/typescript/rate-limiting/)

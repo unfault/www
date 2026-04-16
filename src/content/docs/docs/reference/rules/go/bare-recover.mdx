@@ -1,0 +1,99 @@
+---
+title: "go.bare_recover"
+description: Detects bare recover() calls that swallow all panics without logging.
+slug: docs/reference/rules/go/bare-recover
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects `recover()` calls that catch panics without logging or re-panicking, silently hiding errors.
+
+## Why It Matters
+
+Bare recover calls:
+
+- **Hide bugs** - Panics indicate serious problems that need attention
+- **Lose context** - No logs means no way to debug issues
+- **Mask failures** - Operations silently fail without notification
+- **Delay fixes** - Problems go unnoticed until they cascade
+
+## Example
+
+```go
+// ❌ Before (swallows panic)
+func handler() {
+    defer func() {
+        recover() // Panic is silently ignored
+    }()
+    riskyOperation()
+}
+```
+
+```go
+// ✅ After (logs and handles)
+func handler() {
+    defer func() {
+        if r := recover(); r != nil {
+            log.Error("panic recovered",
+                "error", r,
+                "stack", string(debug.Stack()))
+            // Optionally re-panic or return error
+        }
+    }()
+    riskyOperation()
+}
+```
+
+## What Unfault Detects
+
+- `recover()` without checking return value
+- `recover()` without logging
+- Naked `defer recover()` patterns
+- Silent panic suppression
+
+## Auto-Fix
+
+Unfault generates patches that add proper panic handling:
+
+```go
+defer func() {
+    if r := recover(); r != nil {
+        // Log with stack trace
+        log.Error("panic recovered",
+            "error", r,
+            "stack", string(debug.Stack()))
+        
+        // Convert to error if possible
+        err = fmt.Errorf("panic: %v", r)
+    }
+}()
+```
+
+<Aside type="caution">
+Recovering from panics should be rare. Most panics indicate bugs that should be fixed, not suppressed. Use recover only at API boundaries.
+</Aside>
+
+## When to Recover
+
+```go
+// HTTP handler - prevent one bad request from crashing server
+func panicMiddleware(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        defer func() {
+            if r := recover(); r != nil {
+                log.Error("HTTP handler panic", "path", r.URL.Path, "error", r)
+                http.Error(w, "Internal Server Error", 500)
+            }
+        }()
+        next.ServeHTTP(w, r)
+    })
+}
+```
+
+## Related Rules
+
+- [go.unchecked_error](/docs/reference/rules/go/unchecked-error/)
+- [go.panic_in_library](/docs/reference/rules/go/panic-in-library/)
+- [rust.panic_in_library](/docs/reference/rules/rust/panic-in-library/)

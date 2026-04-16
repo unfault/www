@@ -1,0 +1,48 @@
+---
+title: "rust.cpu_in_async"
+description: Detects CPU-intensive operations in async functions.
+slug: docs/reference/rules/rust/cpu-in-async
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Performance" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects CPU-intensive operations in async functions that block the tokio runtime.
+
+## Why It Matters
+
+CPU work in async:
+
+- **Blocks runtime threads** - All other tasks stall
+- **Destroys concurrency** - Async benefits lost
+- **Causes timeouts** - Other operations delayed
+
+## Example
+
+```rust
+// ❌ Before (blocking async runtime)
+async fn process() {
+    let result = expensive_computation(); // Blocks runtime!
+}
+```
+
+```rust
+// ✅ After (offload to blocking thread)
+async fn process() {
+    let result = tokio::task::spawn_blocking(|| {
+        expensive_computation()
+    }).await?;
+}
+```
+
+## What Unfault Detects
+
+- Heavy computations in async fns
+- Loops without yield points in async
+- Cryptographic operations in async
+
+## Related Rules
+
+- [rust.blocking_in_async](/docs/reference/rules/rust/blocking-in-async/)
+- [python.cpu_in_event_loop](/docs/reference/rules/python/cpu-in-event-loop/)

@@ -1,0 +1,54 @@
+---
+title: "go.large_response_memory"
+description: Detects unbounded response body reads that can exhaust memory.
+slug: docs/reference/rules/go/large-response-memory
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects HTTP response body reads without size limits, which can exhaust memory.
+
+## Why It Matters
+
+Unbounded response reads cause:
+
+- **OOM crashes** - Malicious or broken servers return huge responses
+- **DoS vulnerability** - Attackers control response size
+- **Resource exhaustion** - Memory spikes affect other requests
+
+## Example
+
+```go
+// ❌ Before (unbounded)
+resp, _ := http.Get(url)
+body, _ := io.ReadAll(resp.Body) // Could be gigabytes!
+```
+
+```go
+// ✅ After (bounded)
+resp, _ := http.Get(url)
+body, _ := io.ReadAll(io.LimitReader(resp.Body, 10*1024*1024)) // 10MB max
+```
+
+## What Unfault Detects
+
+- `io.ReadAll(resp.Body)` without limits
+- `ioutil.ReadAll()` without Content-Length check
+- JSON decoding without size limits
+
+## Auto-Fix
+
+Unfault adds `io.LimitReader`:
+
+```go
+const maxResponseSize = 10 * 1024 * 1024 // 10MB
+
+body, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseSize))
+```
+
+## Related Rules
+
+- [go.unbounded_memory](/docs/reference/rules/go/unbounded-memory/)
+- [python.large_response_memory](/docs/reference/rules/python/large-response-memory/)

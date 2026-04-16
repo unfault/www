@@ -1,0 +1,68 @@
+---
+title: "rust.tokio.missing_runtime_config"
+description: Detects Tokio runtime without proper configuration.
+slug: docs/reference/rules/rust/tokio-missing-runtime-config
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Performance" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects Tokio runtime without proper configuration for production workloads.
+
+## Why It Matters
+
+Unconfigured runtime:
+
+- **Default thread count** - May not match workload
+- **No thread naming** - Harder to debug
+- **Missing tuning** - Suboptimal performance
+
+## Example
+
+```rust
+// ❌ Before (default runtime)
+#[tokio::main]
+async fn main() {
+    run_server().await;
+}
+```
+
+```rust
+// ✅ After (configured runtime)
+use tokio::runtime::Builder;
+
+fn main() {
+    let runtime = Builder::new_multi_thread()
+        .worker_threads(4)
+        .thread_name("api-worker")
+        .enable_all()
+        .build()
+        .unwrap();
+    
+    runtime.block_on(async {
+        run_server().await;
+    });
+}
+
+// Or with macro configuration:
+#[tokio::main(flavor = "multi_thread", worker_threads = 4)]
+async fn main() {
+    run_server().await;
+}
+```
+
+## What Unfault Detects
+
+- Default #[tokio::main] without configuration
+- Missing worker_threads specification
+- No thread naming for debugging
+
+## Auto-Fix
+
+Unfault can add explicit runtime configuration.
+
+## Related Rules
+
+- [rust.cpu_in_async](/docs/reference/rules/rust/cpu-in-async/)
+- [rust.unbounded_concurrency](/docs/reference/rules/rust/unbounded-concurrency/)

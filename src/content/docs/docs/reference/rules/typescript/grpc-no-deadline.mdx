@@ -1,0 +1,54 @@
+---
+title: "typescript.grpc_no_deadline"
+description: Detects gRPC calls without deadline/timeout configuration.
+slug: docs/reference/rules/typescript/grpc-no-deadline
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects gRPC calls without deadline/timeout configuration.
+
+## Why It Matters
+
+Missing gRPC deadlines:
+
+- **Requests hang forever** - Indefinite wait on slow services
+- **Resource exhaustion** - Connections never released
+- **Cascading failures** - One slow service blocks others
+
+## Example
+
+```typescript
+// ❌ Before (no deadline)
+const user = await client.getUser({ id: userId });
+```
+
+```typescript
+// ✅ After (with deadline)
+import { Metadata } from '@grpc/grpc-js';
+
+const deadline = new Date();
+deadline.setSeconds(deadline.getSeconds() + 5);
+
+const user = await client.getUser(
+  { id: userId },
+  { deadline }
+);
+```
+
+## What Unfault Detects
+
+- gRPC client calls without deadline option
+- Missing timeout in call options
+- Streams without timeout configuration
+
+## Auto-Fix
+
+Unfault can add deadline configuration to gRPC calls.
+
+## Related Rules
+
+- [typescript.http_missing_timeout](/docs/reference/rules/typescript/http-missing-timeout/)
+- [go.http_timeout](/docs/reference/rules/go/http-timeout/)

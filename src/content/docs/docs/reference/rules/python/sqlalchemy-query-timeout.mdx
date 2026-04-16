@@ -1,0 +1,53 @@
+---
+title: "python.sqlalchemy.query_timeout"
+description: Detects SQLAlchemy queries without timeout configuration.
+slug: docs/reference/rules/python/sqlalchemy-query-timeout
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects SQLAlchemy queries without timeout configuration.
+
+## Why It Matters
+
+Queries without timeout:
+
+- **Connection pool exhaustion** - Slow queries hold connections
+- **Cascading failures** - One slow query blocks others
+- **Resource starvation** - Workers stuck waiting
+
+## Example
+
+```python
+# ❌ Before (no timeout)
+result = session.execute(text("SELECT * FROM large_table"))
+```
+
+```python
+# ✅ After (with timeout)
+from sqlalchemy import text
+
+# Set statement timeout per query
+result = session.execute(
+    text("SELECT * FROM large_table"),
+    execution_options={"timeout": 30}
+)
+
+# Or set globally on engine
+engine = create_engine(
+    'postgresql://...',
+    connect_args={"options": "-c statement_timeout=30000"}
+)
+```
+
+## What Unfault Detects
+
+- Queries without timeout configuration
+- Missing statement_timeout at engine level
+- Long-running queries without guards
+
+## Related Rules
+
+- [python.db_timeout](/docs/reference/rules/python/db-timeout/)

@@ -1,0 +1,55 @@
+---
+title: "go.missing_correlation_id"
+description: Detects HTTP handlers without correlation ID propagation.
+slug: docs/reference/rules/go/missing-correlation-id
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Observability" variant="note" /> <Badge text="Low" variant="tip" />
+
+Detects HTTP handlers that don't propagate correlation IDs for distributed tracing.
+
+## Why It Matters
+
+Without correlation IDs:
+
+- **Can't trace requests** - Logs across services can't be correlated
+- **Debugging nightmare** - Finding related events is manual work
+- **Slow incident response** - More time spent correlating logs
+
+## Example
+
+```go
+// ❌ Before (no correlation ID)
+func handler(w http.ResponseWriter, r *http.Request) {
+    log.Println("Processing request")
+}
+```
+
+```go
+// ✅ After (with correlation ID)
+func handler(w http.ResponseWriter, r *http.Request) {
+    correlationID := r.Header.Get("X-Correlation-ID")
+    if correlationID == "" {
+        correlationID = uuid.New().String()
+    }
+    
+    ctx := context.WithValue(r.Context(), "correlation_id", correlationID)
+    log.Printf("Processing request correlation_id=%s", correlationID)
+    
+    w.Header().Set("X-Correlation-ID", correlationID)
+}
+```
+
+## What Unfault Detects
+
+- HTTP handlers without correlation ID extraction
+- Log statements without correlation IDs
+- Outgoing requests without ID forwarding
+
+## Related Rules
+
+- [go.missing_structured_logging](/docs/reference/rules/go/missing-structured-logging/)
+- [go.missing_tracing](/docs/reference/rules/go/missing-tracing/)
+- [python.missing_correlation_id](/docs/reference/rules/python/missing-correlation-id/)

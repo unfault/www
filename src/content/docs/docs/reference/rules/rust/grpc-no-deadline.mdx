@@ -1,0 +1,56 @@
+---
+title: "rust.grpc_no_deadline"
+description: Detects gRPC calls without deadline/timeout configuration.
+slug: docs/reference/rules/rust/grpc-no-deadline
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects gRPC calls without deadline/timeout configuration.
+
+## Why It Matters
+
+Missing gRPC deadlines:
+
+- **Requests hang forever** - No timeout means indefinite wait
+- **Resource exhaustion** - Connections never released
+- **Cascading failures** - Slow services block callers
+
+## Example
+
+```rust
+// ❌ Before (no deadline)
+async fn get_user(client: &UserServiceClient) -> User {
+    client.get_user(GetUserRequest { id: 123 }).await?
+}
+```
+
+```rust
+// ✅ After (with deadline)
+use tonic::Request;
+use std::time::Duration;
+
+async fn get_user(client: &UserServiceClient) -> User {
+    let mut request = Request::new(GetUserRequest { id: 123 });
+    request.set_timeout(Duration::from_secs(5));
+    
+    client.get_user(request).await?
+}
+```
+
+## What Unfault Detects
+
+- Tonic client calls without set_timeout
+- Missing deadline propagation
+- gRPC streams without timeout
+
+## Auto-Fix
+
+Unfault can add timeout configuration to gRPC requests.
+
+## Related Rules
+
+- [rust.missing_async_timeout](/docs/reference/rules/rust/missing-async-timeout/)
+- [go.http_timeout](/docs/reference/rules/go/http-timeout/)

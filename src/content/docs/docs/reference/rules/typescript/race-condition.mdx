@@ -1,0 +1,61 @@
+---
+title: "typescript.race_condition"
+description: Detects potential race conditions in async code.
+slug: docs/reference/rules/typescript/race-condition
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects potential race conditions in asynchronous code.
+
+## Why It Matters
+
+Race conditions:
+
+- **Data corruption** - Concurrent updates overwrite each other
+- **Inconsistent state** - Operations interleave unpredictably
+- **Hard to reproduce** - Bugs appear randomly
+
+## Example
+
+```typescript
+// ❌ Before (race condition)
+let balance = 0;
+
+async function withdraw(amount: number): Promise<void> {
+  if (balance >= amount) {
+    await delay(10); // Simulates async DB call
+    balance -= amount; // Another call might have changed balance!
+  }
+}
+```
+
+```typescript
+// ✅ After (with mutex/lock)
+import { Mutex } from 'async-mutex';
+
+const balanceMutex = new Mutex();
+let balance = 0;
+
+async function withdraw(amount: number): Promise<void> {
+  await balanceMutex.runExclusive(async () => {
+    if (balance >= amount) {
+      await delay(10);
+      balance -= amount;
+    }
+  });
+}
+```
+
+## What Unfault Detects
+
+- Shared state modified in async functions
+- Check-then-act patterns without locks
+- Concurrent array/object mutations
+
+## Related Rules
+
+- [typescript.global_mutable_state](/docs/reference/rules/typescript/global-mutable-state/)
+- [go.race_condition](/docs/reference/rules/go/race-condition/)

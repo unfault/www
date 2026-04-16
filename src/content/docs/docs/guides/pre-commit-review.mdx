@@ -1,0 +1,191 @@
+---
+title: Pre-commit Code Review
+description: Review code for production readiness before you commit.
+slug: docs/guides/pre-commit-review
+---
+
+import { Aside, Steps, Card, CardGrid } from '@astrojs/starlight/components';
+
+You've written code. Before you commit, you want to know if it has patterns that cause problems in production. This guide shows you how to use Unfault for that check.
+
+## The Quick Version
+
+```bash
+unfault review
+```
+
+For detailed output with suggested fixes:
+
+```bash
+unfault review --output full
+```
+
+## What Unfault Looks For
+
+Unfault doesn't check syntax or style. It looks for operational patterns:
+
+- **Missing safeguards**: HTTP calls without timeouts, retries without limits, caches without bounds
+- **Error handling gaps**: Empty catch blocks, swallowed exceptions, missing error propagation
+- **Resource issues**: Unbounded concurrency, connection leaks, blocking calls in async code
+- **Observability gaps**: Missing correlation IDs, no structured logging, absent tracing
+
+These are the patterns that work fine in development and cause incidents in production.
+
+## Reading the Output
+
+The default output gives you a summary:
+
+```
+Looks good overall, with a couple spots that deserve a closer look.
+
+At a glance
+  · 2 calls without timeouts - could hang if a service is slow
+  · 1 empty catch block - errors might vanish silently
+
+────────────────────────────────────────────────────────────────────────────────
+847ms - python / fastapi - 3 files
+Tip: use --output full to drill into hotspots.
+```
+
+Use `--output full` to see exactly where the issues are and what to do about them:
+
+```bash
+unfault review --output full
+```
+
+This shows each finding with:
+- File and line number
+- What was detected
+- Why it matters
+- A suggested fix (when applicable)
+
+## Focusing Your Review
+
+### By Dimension
+
+If you're working on a specific concern:
+
+```bash
+# Only stability issues (timeouts, retries, error handling)
+unfault review --dimension stability
+
+# Only performance issues (blocking calls, resource usage)
+unfault review --dimension performance
+
+# Multiple dimensions
+unfault review --dimension stability --dimension correctness
+```
+
+### By Severity
+
+When there are many findings, focus on high severity first. The summary groups findings by severity, and `--output full` shows severity for each finding.
+
+## Making Decisions
+
+Not every finding needs action. Here's a framework:
+
+<Steps>
+1. **High severity in code you just wrote**
+
+   Worth addressing before commit. These are patterns with real production impact.
+
+2. **Medium severity in code you wrote**
+
+   Consider the context. If the code is on a critical path, address it. If it's a script or tool, maybe not.
+
+3. **Low severity**
+
+   Informational. Good to know, rarely blocking.
+
+4. **Findings in files you didn't change**
+
+   Existing patterns. Note them if relevant, but they're not your responsibility in this PR.
+</Steps>
+
+## Integrating with Your Workflow
+
+### Git Hook
+
+Add a pre-commit hook that runs Unfault:
+
+```bash
+#!/bin/sh
+# .git/hooks/pre-commit
+
+unfault review --output concise --offline
+EXIT_CODE=$?
+
+if [ $EXIT_CODE -eq 5 ]; then
+  echo ""
+  echo "Unfault found patterns worth reviewing."
+  echo "Run 'unfault review --output full' for details."
+  echo "Commit anyway with --no-verify if this is intentional."
+  exit 1
+fi
+
+exit 0
+```
+
+Make it executable:
+
+```bash
+chmod +x .git/hooks/pre-commit
+```
+
+### With AI Agents
+
+If you're using an AI coding assistant, add to your `AGENTS.md`:
+
+```text
+Before committing changes that involve external services, error handling,
+or resource management, run:
+
+    unfault review --dimension stability --output json
+
+Address high-severity findings before committing.
+```
+
+See [Use with AI Agents](/docs/guides/agents/) for more detail.
+
+See [Use with AI Agents](/docs/guides/agents/) for more detail.
+
+## Common Patterns
+
+### "I know this is fine"
+
+Sometimes Unfault flags something that's intentional. A few options:
+
+1. **Add a suppression comment** (see [Suppressing Rules](/docs/guides/suppressing-rules/))
+2. **Just commit.** Unfault is advisory, not mandatory.
+
+### "There are too many findings"
+
+If Unfault reports many findings:
+
+```bash
+# Focus on one dimension at a time
+unfault review --dimension stability
+```
+
+The goal is actionable feedback, not comprehensive audits.
+
+### "I want to fix everything"
+
+Resist the urge. Pre-commit review is for catching issues in *your changes*. Broader cleanup belongs in dedicated refactoring work.
+
+## Next Steps
+
+<CardGrid>
+  <Card title="CI/CD Integration" icon="github">
+    Automate reviews in your pipeline.
+    [Read more](/docs/guides/cicd/)
+  </Card>
+  <Card title="Configuration" icon="setting">
+    Customize rules and thresholds.
+    [Read more](/docs/reference/configuration/)
+  </Card>
+  <Card title="Rules Catalog" icon="list-format">
+    Browse what Unfault detects.
+    [Read more](/docs/reference/rules/)
+  </Card>
+</CardGrid>

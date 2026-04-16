@@ -1,0 +1,205 @@
+---
+import "../styles/globals.css";
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  activeNav?: "home" | "docs" | "blog";
+}
+
+const { title, description, image = "/og-image.png", activeNav } = Astro.props;
+
+const navItems = [
+  { href: "https://github.com/unfault/cli", label: "GitHub", key: "github" as const },
+  { href: "/blog", label: "Blog", key: "blog" as const },
+  { href: "/docs", label: "Docs", key: "docs" as const },
+];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, Astro.url)} />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content={Astro.url} />
+    <meta property="twitter:title" content={title} />
+    <meta property="twitter:description" content={description} />
+    <meta property="twitter:image" content={new URL(image, Astro.url)} />
+    
+    <!-- Google Fonts preconnect for optimal loading -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    
+    <!-- Google Fonts - Lexend, Lexend Exa & Lexend Giga -->
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Lexend+Exa:wght@400;500;600;700&family=Lexend+Giga:wght@300;400;500&display=swap" rel="stylesheet" />
+    
+    <link
+      rel="icon"
+      href="/unfault-logo-light.svg"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link
+      rel="icon"
+      href="/unfault-logo-dark.svg"
+      media="(prefers-color-scheme: light)"
+    />
+
+    <!-- Schema.org SoftwareApplication -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Unfault",
+        "applicationCategory": "DeveloperTool",
+        "operatingSystem": "macOS, Linux, Windows",
+        "description": "CLI and editor tool for understanding how code affects behavior.",
+        "softwareVersion": "0.x",
+        "url": "https://unfault.dev"
+      }
+    </script>
+
+
+  </head>
+  <body class="font-sans antialiased">
+    <main class="min-h-screen bg-white">
+      <!-- Navigation Header -->
+      <header
+        class="sticky top-0 z-50 w-full border-b border-ink/10 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80"
+      >
+        <nav
+          class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:p-6 lg:px-8"
+          aria-label="Global"
+        >
+          <div class="flex lg:flex-1">
+            <a class="-m-1.5 p-1.5 flex items-center gap-1.5 sm:gap-2" href="/">
+              <img
+                alt="unfault logo"
+                loading="lazy"
+                width="32"
+                height="32"
+                class="w-7 h-7 sm:w-8 sm:h-8 translate-y-0.5"
+                src="/unfault-logo-light.svg"
+              />
+              <span class="text-xl sm:text-2xl font-product-name text-ink leading-none">unfault</span>
+            </a>
+          </div>
+
+          <div class="flex lg:hidden">
+            <button
+              type="button"
+              class="mobile-menu-button -m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-ink"
+              aria-expanded="false"
+              aria-controls="mobile-menu"
+            >
+              <span class="sr-only">Open main menu</span>
+              <svg
+                class="h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <div class="hidden lg:flex lg:flex-1 lg:justify-end lg:items-center lg:gap-x-6">
+            {navItems.map((item) => (
+              <a
+                class={`text-[15px] font-medium leading-6 ${activeNav === item.key ? 'text-teal' : 'text-ink hover:text-ink-subtle'}`}
+                href={item.href}
+              >
+                {item.label}
+              </a>
+            ))}
+            <a
+              href="/docs/installation"
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-white hover:bg-ink/90 transition-colors"
+            >
+              Get Started
+            </a>
+          </div>
+        </nav>
+
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden lg:hidden">
+          <div class="space-y-1 px-4 sm:px-6 pb-4 sm:pb-6 pt-2">
+            {navItems.map((item) => (
+              <a
+                class={`block rounded-lg px-3 py-2 text-base font-medium ${activeNav === item.key ? 'bg-soft text-teal' : 'text-ink hover:bg-soft hover:text-ink-subtle'}`}
+                href={item.href}
+              >
+                {item.label}
+              </a>
+            ))}
+            <a
+              class="mt-2 block rounded-full bg-ink px-4 py-2 text-center text-base font-medium text-white hover:bg-ink/90"
+              href="/docs/installation"
+            >
+              Get Started
+            </a>
+
+          </div>
+        </div>
+      </header>
+
+      <slot />
+
+      <!-- Footer -->
+      <footer class="bg-soft border-t border-ink/5">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 py-10 sm:py-16 lg:py-20 lg:px-8">
+          <div class="flex flex-col items-center gap-6 sm:gap-8">
+            <div class="flex items-center gap-2 sm:gap-3">
+              <img alt="unfault logo" loading="lazy" width="24" height="24" class="w-5 h-5 sm:w-6 sm:h-6" src="/unfault-logo-light.svg" />
+              <span class="text-lg sm:text-xl font-product-name text-ink">unfault</span>
+            </div>
+            
+            <div class="flex flex-wrap justify-center items-center gap-x-5 sm:gap-x-8 gap-y-3 sm:gap-y-4 text-xs sm:text-sm text-ink-subtle">
+              <a href="/blog" class="hover:text-ink transition-colors">Blog</a>
+              <a href="/docs" class="hover:text-ink transition-colors">Docs</a>
+              <a href="https://github.com/unfault/unfault" class="hover:text-ink transition-colors">GitHub</a>
+            </div>
+          </div>
+          
+          <div class="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-ink/5 text-center text-[10px] sm:text-xs text-ink/40">
+            © 2025 Unfault. Built for developers.
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      // Mobile menu toggle
+      const mobileMenuButton = document.querySelector('.mobile-menu-button');
+      const mobileMenu = document.getElementById('mobile-menu');
+
+      if (mobileMenuButton && mobileMenu) {
+        mobileMenuButton.addEventListener('click', () => {
+          const isOpen = mobileMenu.classList.contains('hidden');
+          mobileMenu.classList.toggle('hidden');
+          mobileMenuButton.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      }
+
+
+    </script>
+  </body>
+</html>

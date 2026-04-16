@@ -1,0 +1,77 @@
+---
+title: "rust.axum.missing_timeout"
+description: Detects Axum handlers without request timeout middleware.
+slug: docs/reference/rules/rust/axum-missing-timeout
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="note" />
+
+Detects Axum handlers without request timeout middleware.
+
+## Why It Matters
+
+Without request timeouts:
+
+- **Resource exhaustion** - Slow requests hold connections
+- **Cascading failures** - Backed up requests overwhelm the service
+- **No SLA enforcement** - Can't guarantee response times
+- **Memory growth** - Pending requests accumulate
+
+Timeouts are essential for resilient services.
+
+## Example
+
+```rust
+// ❌ Before
+use axum::{routing::get, Router};
+
+let app = Router::new()
+    .route("/api/data", get(get_data));
+```
+
+```rust
+// ✅ After
+use axum::{routing::get, Router};
+use tower_http::timeout::TimeoutLayer;
+use std::time::Duration;
+
+let app = Router::new()
+    .route("/api/data", get(get_data))
+    .layer(TimeoutLayer::new(Duration::from_secs(30)));
+```
+
+## What Unfault Detects
+
+- Axum Router without TimeoutLayer
+- Missing timeout on specific routes
+
+## Auto-Fix
+
+Unfault adds a 30-second timeout layer.
+
+## Route-Specific Timeouts
+
+```rust
+use axum::{routing::get, Router};
+use tower_http::timeout::TimeoutLayer;
+
+// Different timeouts for different routes
+let fast_routes = Router::new()
+    .route("/health", get(health))
+    .layer(TimeoutLayer::new(Duration::from_secs(5)));
+
+let slow_routes = Router::new()
+    .route("/report", get(generate_report))
+    .layer(TimeoutLayer::new(Duration::from_secs(60)));
+
+let app = Router::new()
+    .merge(fast_routes)
+    .merge(slow_routes);
+```
+
+## Related Rules
+
+- [go.http_missing_timeout](/docs/reference/rules/go/http-missing-timeout/)
+- [typescript.http_missing_timeout](/docs/reference/rules/typescript/http-missing-timeout/)

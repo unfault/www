@@ -1,0 +1,109 @@
+---
+title: "rust.unsafe_unwrap"
+description: Detects .unwrap() calls on Result/Option that could panic in production.
+slug: docs/reference/rules/rust/unsafe-unwrap
+---
+
+import { Badge, Aside } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="caution" /> <Badge text="Common in Incidents" variant="caution" />
+
+Detects `.unwrap()` calls on Result/Option that could panic in production, with smart pattern detection for idiomatic fixes.
+
+## Why It Matters
+
+`.unwrap()` panics when the value is `Err` or `None`:
+
+- **Production crashes** - Panics bring down the entire thread or task
+- **Async runtime crashes** - In Tokio, panics in tasks can crash workers
+- **No error context** - Panic message doesn't explain what went wrong
+- **Hidden assumptions** - Assumes infallibility without documenting why
+
+Rust's type system exists to prevent these errors. Use it.
+
+## Example
+
+```rust
+// ❌ Before
+fn process(data: Option<String>) -> String {
+    data.unwrap()  // Will panic if None
+}
+
+fn read_file() -> Config {
+    let content = std::fs::read_to_string("config.toml").unwrap();
+    toml::from_str(&content).unwrap()
+}
+```
+
+```rust
+// ✅ After
+fn process(data: Option<String>) -> Result<String, Error> {
+    data.ok_or(Error::MissingData)
+}
+
+fn read_file() -> Result<Config, Error> {
+    let content = std::fs::read_to_string("config.toml")
+        .map_err(|e| Error::ConfigRead(e))?;
+    toml::from_str(&content)
+        .map_err(|e| Error::ConfigParse(e))
+}
+```
+
+## What Unfault Detects
+
+- `.unwrap()` on `Result` or `Option`
+- `.expect()` in library code
+- `.unwrap_or_default()` where default might not make sense
+- Chained unwraps like `x.y.unwrap().z.unwrap()`
+
+## Auto-Fix
+
+Unfault can convert `.unwrap()` to `?` operator or `.ok_or()` with appropriate error types when the function signature supports it.
+
+<Aside type="note">
+Unfault distinguishes between library and application code. `.expect()` in tests and main functions is not flagged.
+</Aside>
+
+## When Unwrap Is Acceptable
+
+```rust
+// Tests - panics are expected behavior
+#[test]
+fn test_something() {
+    let result = function().unwrap();
+}
+
+// Static guarantees - compiler can prove it won't panic
+let num: u32 = "42".parse().unwrap();  // But still better to const
+
+// Initialization - fail fast on startup
+lazy_static! {
+    static ref CONFIG: Config = load_config().unwrap();
+}
+```
+
+## Better Alternatives
+
+```rust
+// ? operator - propagate errors
+fn foo() -> Result<T, E> {
+    let x = fallible()?;
+    Ok(x)
+}
+
+// ok_or - convert Option to Result
+let value = option.ok_or(Error::Missing)?;
+
+// unwrap_or - provide default
+let value = option.unwrap_or_else(|| default());
+
+// if let / match - handle explicitly
+if let Some(value) = option {
+    use_value(value);
+}
+```
+
+## Related Rules
+
+- [go.type_assertion_no_ok](/docs/reference/rules/go/type-assertion-no-ok/)
+- [typescript.promise_no_catch](/docs/reference/rules/typescript/promise-no-catch/)

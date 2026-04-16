@@ -1,0 +1,60 @@
+---
+title: "python.sqlalchemy.session_management"
+description: Detects SQLAlchemy sessions without proper lifecycle management.
+slug: docs/reference/rules/python/sqlalchemy-session-management
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects SQLAlchemy sessions without proper lifecycle management.
+
+## Why It Matters
+
+Poor session management:
+
+- **Connection leaks** - Sessions not closed
+- **Stale data** - Long-lived sessions see outdated data
+- **Transaction issues** - Uncommitted changes lost
+
+## Example
+
+```python
+# ❌ Before (manual session, no cleanup)
+def get_user(user_id: int):
+    session = Session()
+    user = session.query(User).get(user_id)
+    return user  # Session never closed!
+```
+
+```python
+# ✅ After (proper lifecycle management)
+from contextlib import contextmanager
+
+@contextmanager
+def get_session():
+    session = Session()
+    try:
+        yield session
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()
+
+def get_user(user_id: int):
+    with get_session() as session:
+        return session.query(User).get(user_id)
+```
+
+## What Unfault Detects
+
+- Sessions without close()
+- Missing context managers
+- Long-lived global sessions
+
+## Related Rules
+
+- [python.transaction_boundary](/docs/reference/rules/python/transaction-boundary/)

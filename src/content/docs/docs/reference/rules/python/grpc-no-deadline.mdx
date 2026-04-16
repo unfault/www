@@ -1,0 +1,74 @@
+---
+title: "python.grpc_no_deadline"
+description: Detects gRPC client calls without timeout parameter.
+slug: docs/reference/rules/python/grpc-no-deadline
+---
+
+import { Badge, Aside } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="caution" /> <Badge text="Common in Incidents" variant="caution" />
+
+Detects gRPC client calls without `timeout` parameter.
+
+## Why It Matters
+
+gRPC calls without deadlines are dangerous:
+
+- **Infinite waits** - If the server is unresponsive, the call waits forever
+- **Resource exhaustion** - Stuck calls hold connections and threads
+- **Cascade failures** - One slow service blocks all callers
+- **No recovery** - Unlike HTTP, gRPC doesn't have browser-style timeouts
+
+Deadlines are a fundamental gRPC best practice. Google's own gRPC documentation emphasizes this heavily.
+
+## Example
+
+```python
+# ❌ Before
+response = stub.GetUser(request)
+```
+
+If the server is slow or dead, this call never returns.
+
+```python
+# ✅ After
+response = stub.GetUser(request, timeout=30.0)
+```
+
+After 30 seconds, the call fails with `DEADLINE_EXCEEDED`.
+
+## What Unfault Detects
+
+- gRPC stub method calls without `timeout` parameter
+- gRPC calls with `timeout=None`
+- Missing deadline in streaming calls
+
+## Auto-Fix
+
+Unfault can add `timeout=30.0` to gRPC calls when the pattern is recognized. Adjust based on your SLOs.
+
+<Aside type="note">
+Unfault detects standard gRPC stub patterns. Custom wrapper methods may still be flagged if they don't visibly propagate deadlines.
+</Aside>
+
+## Best Practices
+
+```python
+# Set appropriate timeouts based on operation type
+# Quick lookups
+user = stub.GetUser(request, timeout=5.0)
+
+# Slower operations
+report = stub.GenerateReport(request, timeout=60.0)
+
+# Use deadline propagation in server handlers
+def GetUser(self, request, context):
+    # Pass the deadline to downstream calls
+    remaining = context.time_remaining()
+    data = downstream_stub.GetData(req, timeout=remaining)
+```
+
+## Related Rules
+
+- [go.grpc.missing_deadline](/docs/reference/rules/go/grpc-missing-deadline/)
+- [python.http.missing_timeout](/docs/reference/rules/python/http-missing-timeout/)

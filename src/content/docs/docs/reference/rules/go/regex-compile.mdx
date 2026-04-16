@@ -1,0 +1,63 @@
+---
+title: "go.regex_compile"
+description: Detects regex patterns compiled inside loops or hot paths.
+slug: docs/reference/rules/go/regex-compile
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Performance" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects regex patterns compiled repeatedly inside loops or frequently-called functions.
+
+## Why It Matters
+
+Compiling regex in hot paths:
+
+- **Wastes CPU** - Regex compilation is expensive
+- **Increases latency** - Each request pays compilation cost
+- **Scales poorly** - Impact grows with traffic
+- **Triggers GC pressure** - Allocates memory repeatedly
+
+## Example
+
+```go
+// ❌ Before (compiled every call)
+func validateEmail(email string) bool {
+    pattern := regexp.MustCompile(`^[\w.-]+@[\w.-]+\.\w+$`)
+    return pattern.MatchString(email)
+}
+```
+
+```go
+// ✅ After (compiled once)
+var emailPattern = regexp.MustCompile(`^[\w.-]+@[\w.-]+\.\w+$`)
+
+func validateEmail(email string) bool {
+    return emailPattern.MatchString(email)
+}
+```
+
+## What Unfault Detects
+
+- `regexp.Compile()` inside functions
+- `regexp.MustCompile()` inside loops
+- Repeated pattern compilation in handlers
+
+## Auto-Fix
+
+Unfault moves regex compilation to package level:
+
+```go
+// Moved to package level
+var _pattern = regexp.MustCompile(`\d{4}-\d{2}-\d{2}`)
+```
+
+<Aside type="tip">
+Use `regexp.MustCompile()` at package level - it panics on invalid patterns, catching errors at startup rather than runtime.
+</Aside>
+
+## Related Rules
+
+- [python.regex_compile](/docs/reference/rules/python/regex-compile/)
+- [rust.regex_compile](/docs/reference/rules/rust/regex-compile/)

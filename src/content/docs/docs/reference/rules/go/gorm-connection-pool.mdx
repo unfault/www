@@ -1,0 +1,60 @@
+---
+title: "go.gorm.connection_pool"
+description: Detects missing or misconfigured GORM connection pool settings.
+slug: docs/reference/rules/go/gorm-connection-pool
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Scalability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects missing or misconfigured GORM connection pool settings.
+
+## Why It Matters
+
+Missing connection pool configuration:
+
+- **Connection exhaustion** - Too many connections overwhelm database
+- **Resource waste** - Idle connections consume memory
+- **Timeouts** - No connection reuse leads to slow queries
+
+## Example
+
+```go
+// ❌ Before (no pool configuration)
+db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+```
+
+```go
+// ✅ After (with connection pool settings)
+db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+if err != nil {
+    log.Fatal(err)
+}
+
+sqlDB, err := db.DB()
+if err != nil {
+    log.Fatal(err)
+}
+
+sqlDB.SetMaxIdleConns(10)
+sqlDB.SetMaxOpenConns(100)
+sqlDB.SetConnMaxLifetime(time.Hour)
+sqlDB.SetConnMaxIdleTime(10 * time.Minute)
+```
+
+## What Unfault Detects
+
+- Missing SetMaxOpenConns
+- Missing SetMaxIdleConns
+- Missing SetConnMaxLifetime
+- Unreasonable pool size values
+
+## Auto-Fix
+
+Unfault can add appropriate connection pool configuration based on common best practices.
+
+## Related Rules
+
+- [go.gorm.session_management](/docs/reference/rules/go/gorm-session-management/)
+- [go.gorm.query_timeout](/docs/reference/rules/go/gorm-query-timeout/)

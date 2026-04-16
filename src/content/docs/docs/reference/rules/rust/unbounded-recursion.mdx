@@ -1,0 +1,60 @@
+---
+title: "rust.unbounded_recursion"
+description: Detects recursive functions without depth limits.
+slug: docs/reference/rules/rust/unbounded-recursion
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects recursive functions without depth limits that can cause stack overflow.
+
+## Why It Matters
+
+Unbounded recursion:
+
+- **Stack overflow** - Program crashes
+- **No recovery** - SIGSEGV is fatal
+- **Hard to debug** - Happens deep in call stack
+
+## Example
+
+```rust
+// ❌ Before (unbounded recursion)
+fn traverse(node: &Node) {
+    process(node);
+    for child in &node.children {
+        traverse(child); // No depth limit!
+    }
+}
+```
+
+```rust
+// ✅ After (with depth limit)
+fn traverse(node: &Node, depth: usize) -> Result<(), Error> {
+    if depth > 100 {
+        return Err(Error::MaxDepthExceeded);
+    }
+    process(node);
+    for child in &node.children {
+        traverse(child, depth + 1)?;
+    }
+    Ok(())
+}
+```
+
+## What Unfault Detects
+
+- Recursive functions without base case
+- Missing depth counters
+- Self-referential data traversal
+
+## Auto-Fix
+
+Unfault adds depth parameters and checks.
+
+## Related Rules
+
+- [python.unbounded_recursion](/docs/reference/rules/python/unbounded-recursion/)
+- [go.unbounded_goroutines](/docs/reference/rules/go/unbounded-goroutines/)

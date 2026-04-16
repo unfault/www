@@ -1,0 +1,63 @@
+---
+title: "rust.global_mutable_state"
+description: Detects mutable global state that causes race conditions.
+slug: docs/reference/rules/rust/global-mutable-state
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects mutable global state that causes race conditions and testing difficulties.
+
+## Why It Matters
+
+Global mutable state:
+
+- **Race conditions** - Concurrent access bugs
+- **Hard to test** - State leaks between tests
+- **Implicit coupling** - Hidden dependencies
+
+## Example
+
+```rust
+// ❌ Before (static mutable)
+static mut COUNTER: i32 = 0;
+
+fn increment() {
+    unsafe {
+        COUNTER += 1; // Data race!
+    }
+}
+```
+
+```rust
+// ✅ After (atomic or explicit state)
+use std::sync::atomic::{AtomicI32, Ordering};
+
+static COUNTER: AtomicI32 = AtomicI32::new(0);
+
+fn increment() {
+    COUNTER.fetch_add(1, Ordering::SeqCst);
+}
+
+// Or pass state explicitly:
+fn increment(counter: &AtomicI32) {
+    counter.fetch_add(1, Ordering::SeqCst);
+}
+```
+
+## What Unfault Detects
+
+- `static mut` declarations
+- Global lazy_static without synchronization
+- Shared state without proper guards
+
+## Auto-Fix
+
+Unfault can suggest atomic types or explicit state passing.
+
+## Related Rules
+
+- [rust.arc_mutex_contention](/docs/reference/rules/rust/arc-mutex-contention/)
+- [go.global_mutable_state](/docs/reference/rules/go/global-mutable-state/)

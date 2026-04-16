@@ -1,0 +1,70 @@
+---
+title: "go.reflect_in_hot_path"
+description: Detects reflection usage in performance-critical code paths.
+slug: docs/reference/rules/go/reflect-in-hot-path
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Performance" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects `reflect` package usage in frequently-called code paths.
+
+## Why It Matters
+
+Reflection in hot paths:
+
+- **10-100x slower** - Reflection bypasses compile-time optimizations
+- **More allocations** - Reflect creates temporary objects
+- **No inlining** - Defeats compiler optimizations
+
+## Example
+
+```go
+// ❌ Before (reflection in loop)
+func processItems(items []interface{}) {
+    for _, item := range items {
+        v := reflect.ValueOf(item)
+        // Reflection on every iteration
+    }
+}
+```
+
+```go
+// ✅ After (type assertion)
+func processItems(items []Item) {
+    for _, item := range items {
+        // Direct field access, no reflection
+        process(item.Name)
+    }
+}
+```
+
+## What Unfault Detects
+
+- `reflect.ValueOf()` in loops
+- `reflect.TypeOf()` in handlers
+- Reflection in hot code paths
+
+## Auto-Fix
+
+Unfault suggests type assertions or interfaces:
+
+```go
+// Use type switch instead of reflection
+switch v := item.(type) {
+case string:
+    processString(v)
+case int:
+    processInt(v)
+}
+```
+
+<Aside type="tip">
+If you need reflection, cache type information outside loops. Use code generation for serialization (e.g., `easyjson`).
+</Aside>
+
+## Related Rules
+
+- [go.cpu_in_hot_path](/docs/reference/rules/go/cpu-in-hot-path/)
+- [go.regex_compile](/docs/reference/rules/go/regex-compile/)

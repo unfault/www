@@ -1,0 +1,70 @@
+---
+title: "go.panic_in_library"
+description: Detects panic() calls in library code that should return errors.
+slug: docs/reference/rules/go/panic-in-library
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects `panic()` calls in library code that should return errors instead.
+
+## Why It Matters
+
+Panics in libraries:
+
+- **Crash calling applications** - Library panic terminates the app
+- **Remove caller control** - Callers can't handle errors gracefully
+- **Violate Go conventions** - Libraries should return errors
+- **Cause production outages** - One bad input crashes everything
+
+## Example
+
+```go
+// ❌ Before (panic in library)
+func Parse(data []byte) Config {
+    if len(data) == 0 {
+        panic("empty data") // Crashes caller!
+    }
+    // ...
+}
+```
+
+```go
+// ✅ After (returns error)
+func Parse(data []byte) (Config, error) {
+    if len(data) == 0 {
+        return Config{}, errors.New("empty data")
+    }
+    // ...
+}
+```
+
+## What Unfault Detects
+
+- `panic()` in exported functions
+- `panic()` in package without `main`
+- `panic()` for recoverable errors
+
+## Auto-Fix
+
+Unfault converts panic to error return:
+
+```go
+func Process(input string) (Result, error) {
+    if input == "" {
+        return Result{}, errors.New("empty input")
+    }
+    // ...
+}
+```
+
+<Aside type="tip">
+Panic is acceptable for truly unrecoverable situations (programmer errors, invariant violations) but not for user input or external data.
+</Aside>
+
+## Related Rules
+
+- [go.bare_recover](/docs/reference/rules/go/bare-recover/)
+- [rust.panic_in_library](/docs/reference/rules/rust/panic-in-library/)

@@ -1,0 +1,80 @@
+---
+title: "go.channel_never_closed"
+description: Detects channels that are created but never closed.
+slug: docs/reference/rules/go/channel-never-closed
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects channels that are created but never closed, causing goroutines waiting on them to leak.
+
+## Why It Matters
+
+Unclosed channels cause:
+
+- **Goroutine leaks** - Receivers block forever waiting
+- **Memory leaks** - Blocked goroutines hold references
+- **Deadlocks** - Range loops never terminate
+- **Resource exhaustion** - Slow accumulation of leaked goroutines
+
+## Example
+
+```go
+// ❌ Before (channel never closed)
+func producer(ch chan int) {
+    for i := 0; i < 10; i++ {
+        ch <- i
+    }
+    // Channel never closed - consumers block forever!
+}
+
+func consumer(ch chan int) {
+    for v := range ch { // Blocks forever after producer done
+        process(v)
+    }
+}
+```
+
+```go
+// ✅ After (channel closed)
+func producer(ch chan int) {
+    defer close(ch)
+    for i := 0; i < 10; i++ {
+        ch <- i
+    }
+}
+
+func consumer(ch chan int) {
+    for v := range ch { // Terminates when channel closed
+        process(v)
+    }
+}
+```
+
+## What Unfault Detects
+
+- `make(chan T)` without corresponding `close()`
+- Channels passed to functions without closing
+- Range loops over channels that are never closed
+
+## Auto-Fix
+
+Unfault adds `defer close(ch)`:
+
+```go
+func produce(ch chan<- int) {
+    defer close(ch)
+    // ... produce values
+}
+```
+
+<Aside type="tip">
+Only close channels from the sender side, never from the receiver. Closing a closed channel panics.
+</Aside>
+
+## Related Rules
+
+- [go.goroutine_leak](/docs/reference/rules/go/goroutine-leak/)
+- [go.unbounded_goroutines](/docs/reference/rules/go/unbounded-goroutines/)

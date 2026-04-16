@@ -1,0 +1,58 @@
+---
+title: "python.bare_except"
+description: Detects except clauses without an exception type.
+slug: docs/reference/rules/python/bare-except
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="Medium" variant="note" />
+
+Detects `except:` without an exception type, which catches all exceptions including `KeyboardInterrupt` and `SystemExit`.
+
+## Why It Matters
+
+Bare `except:` catches **everything**, not just the errors you intended:
+
+- **`KeyboardInterrupt`** - Ctrl+C won't stop your program
+- **`SystemExit`** - `sys.exit()` calls get swallowed
+- **`MemoryError`** - System is out of memory but code continues
+- **Real bugs** - Typos and logic errors get hidden
+
+This makes programs hard to stop and hides real issues that should crash loudly.
+
+## Example
+
+```python
+# ❌ Before
+try:
+    risky_operation()
+except:
+    pass
+```
+
+If `risky_operation` has a bug, you'll never know. If the user presses Ctrl+C, nothing happens.
+
+```python
+# ✅ After
+try:
+    risky_operation()
+except Exception as e:
+    logger.error("Operation failed", exc_info=e)
+```
+
+`Exception` excludes system-level errors like `KeyboardInterrupt`. The error is logged instead of silently swallowed.
+
+## What Unfault Detects
+
+- `except:` without any exception class
+- `except:` followed by `pass` (the worst pattern)
+
+## Auto-Fix
+
+Unfault converts `except:` to `except Exception as e:` and adds logging if the body was empty or just `pass`.
+
+## Related Rules
+
+- [typescript.empty_catch](/docs/reference/rules/typescript/empty-catch/)
+- [go.bare_recover](/docs/reference/rules/go/bare-recover/)

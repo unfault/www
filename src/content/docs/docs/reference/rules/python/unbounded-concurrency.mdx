@@ -1,0 +1,80 @@
+---
+title: "python.unbounded_concurrency"
+description: Detects asyncio.gather with unbounded tasks or thread pools without limits.
+slug: docs/reference/rules/python/unbounded-concurrency
+---
+
+import { Badge, Aside } from '@astrojs/starlight/components';
+
+<Badge text="Scalability" variant="note" /> <Badge text="High" variant="caution" /> <Badge text="Causes Production Outages" variant="danger" />
+
+Detects `asyncio.gather()` with unbounded list or thread pool without max workers.
+
+## Why It Matters
+
+Unbounded concurrency exhausts system resources:
+
+- **File descriptor exhaustion** - Each connection uses a file descriptor
+- **Memory exhaustion** - Each task/thread consumes memory
+- **Downstream overload** - Thousands of simultaneous requests can DoS your database
+- **Cascade failures** - One component failing under load brings down others
+
+The problem scales with input size. Small tests pass; production traffic crashes.
+
+## Example
+
+```python
+# ❌ Before
+async def process_all(items):
+    await asyncio.gather(*[process(item) for item in items])
+```
+
+If `items` has 10,000 elements, you spawn 10,000 concurrent tasks.
+
+```python
+# ✅ After
+async def process_all(items):
+    semaphore = asyncio.Semaphore(100)
+    
+    async def limited_process(item):
+        async with semaphore:
+            return await process(item)
+    
+    await asyncio.gather(*[limited_process(item) for item in items])
+```
+
+Now maximum 100 tasks run concurrently.
+
+## What Unfault Detects
+
+- `asyncio.gather(*[...])` patterns
+- `asyncio.gather(*tasks)` where `tasks` comes from unbounded iteration
+- `ThreadPoolExecutor()` without `max_workers`
+- `ProcessPoolExecutor()` without `max_workers`
+
+## Auto-Fix
+
+Unfault can wrap the gather pattern with a semaphore-based limiter when the transformation is unambiguous.
+
+<Aside type="note">
+Unfault looks for loops that spawn tasks without visible concurrency limits. If you're using a custom pool or executor with built-in bounds, it may still flag for review.
+</Aside>
+
+## Best Practices
+
+```python
+# Use asyncio.Semaphore for async code
+semaphore = asyncio.Semaphore(100)
+
+# Use bounded executors for thread/process pools
+executor = ThreadPoolExecutor(max_workers=10)
+
+# Or use libraries with built-in limiting
+import aiohttp
+connector = aiohttp.TCPConnector(limit=100)
+```
+
+## Related Rules
+
+- [go.unbounded_goroutines](/docs/reference/rules/go/unbounded-goroutines/)
+- [typescript.unbounded_concurrency](/docs/reference/rules/typescript/unbounded-concurrency/)

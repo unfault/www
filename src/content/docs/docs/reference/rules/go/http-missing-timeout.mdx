@@ -1,0 +1,96 @@
+---
+title: "go.http_missing_timeout"
+description: Detects HTTP client usage without timeout configuration.
+slug: docs/reference/rules/go/http-missing-timeout
+---
+
+import { Badge, Aside } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="caution" /> <Badge text="Common in Incidents" variant="caution" />
+
+Detects HTTP client usage without explicit timeout configuration.
+
+## Why It Matters
+
+HTTP requests without timeouts can hang indefinitely:
+
+- **Connection pool exhaustion** - Stuck requests hold connections
+- **Goroutine leaks** - Waiting goroutines accumulate
+- **Cascade failures** - One slow upstream brings down your service
+- **Unresponsive service** - All workers blocked waiting
+
+The default `http.Client` has no timeout. This is a dangerous default.
+
+## Example
+
+```go
+// ❌ Before
+client := &http.Client{}
+resp, err := client.Get(url)
+
+// Also bad: using http.Get directly
+resp, err := http.Get(url)
+```
+
+If the server never responds, these calls wait forever.
+
+```go
+// ✅ After
+client := &http.Client{
+    Timeout: 30 * time.Second,
+}
+resp, err := client.Get(url)
+```
+
+After 30 seconds, the request fails with a timeout error.
+
+## What Unfault Detects
+
+- `&http.Client{}` without Timeout field
+- `http.Get()`, `http.Post()`, etc. (use default client)
+- Client with Transport but no timeout
+- Missing context deadline on requests
+
+## Auto-Fix
+
+Unfault can add `Timeout: 30 * time.Second` to HTTP client initialization when configuring a default client.
+
+<Aside type="note">
+Unfault detects `&http.Client{}` without Timeout and direct usage of `http.Get()`. Clients using custom Transport configurations are flagged but may need manual timeout tuning.
+</Aside>
+
+## Best Practices
+
+```go
+// Overall request timeout
+client := &http.Client{
+    Timeout: 30 * time.Second,
+}
+
+// Fine-grained control with Transport
+client := &http.Client{
+    Timeout: 30 * time.Second,
+    Transport: &http.Transport{
+        DialContext: (&net.Dialer{
+            Timeout:   5 * time.Second,  // Connection timeout
+            KeepAlive: 30 * time.Second,
+        }).DialContext,
+        TLSHandshakeTimeout:   5 * time.Second,
+        ResponseHeaderTimeout: 10 * time.Second,
+        IdleConnTimeout:       90 * time.Second,
+    },
+}
+
+// Context-based timeout (per-request)
+ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+
+req, _ := http.NewRequestWithContext(ctx, "GET", url, nil)
+resp, err := client.Do(req)
+```
+
+## Related Rules
+
+- [python.http.missing_timeout](/docs/reference/rules/python/http-missing-timeout/)
+- [typescript.http_missing_timeout](/docs/reference/rules/typescript/http-missing-timeout/)
+- [go.grpc.missing_deadline](/docs/reference/rules/go/grpc-missing-deadline/)

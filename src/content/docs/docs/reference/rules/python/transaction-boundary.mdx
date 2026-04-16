@@ -1,0 +1,99 @@
+---
+title: "python.missing_transaction_boundary"
+description: Detects database operations without proper transaction boundaries.
+slug: docs/reference/rules/python/transaction-boundary
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects database operations that span multiple queries without proper transaction boundaries, risking partial updates and data inconsistency.
+
+## Why It Matters
+
+Without transaction boundaries:
+
+- **Partial updates** - Some changes commit while others fail
+- **Data inconsistency** - Database left in invalid state
+- **Race conditions** - Concurrent requests see intermediate states
+- **Hard to recover** - Manual intervention needed to fix data
+
+## Example
+
+```python
+# ❌ Before (no transaction boundary)
+async def transfer_funds(from_account: str, to_account: str, amount: float):
+    await db.execute(
+        "UPDATE accounts SET balance = balance - ? WHERE id = ?",
+        [amount, from_account]
+    )
+    # If this fails, money is lost!
+    await db.execute(
+        "UPDATE accounts SET balance = balance + ? WHERE id = ?",
+        [amount, to_account]
+    )
+```
+
+```python
+# ✅ After (with transaction)
+async def transfer_funds(from_account: str, to_account: str, amount: float):
+    async with db.transaction():
+        await db.execute(
+            "UPDATE accounts SET balance = balance - ? WHERE id = ?",
+            [amount, from_account]
+        )
+        await db.execute(
+            "UPDATE accounts SET balance = balance + ? WHERE id = ?",
+            [amount, to_account]
+        )
+```
+
+## What Unfault Detects
+
+- Multiple database writes without transaction wrapper
+- Mixed read/write operations without isolation
+- SQLAlchemy sessions without commit/rollback boundaries
+- Async database operations without transaction context
+
+## Auto-Fix
+
+Unfault generates patches that wrap operations in transactions:
+
+```python
+# SQLAlchemy
+from sqlalchemy.orm import Session
+
+def create_order(session: Session, order_data: dict):
+    with session.begin():
+        order = Order(**order_data)
+        session.add(order)
+        for item in order_data['items']:
+            session.add(OrderItem(order=order, **item))
+```
+
+<Aside type="caution">
+Long-running transactions can cause lock contention. Keep transactions as short as possible and avoid user interactions within transactions.
+</Aside>
+
+## SQLAlchemy Patterns
+
+```python
+# Recommended: Use session context manager
+from sqlalchemy.orm import sessionmaker
+
+Session = sessionmaker(bind=engine)
+
+def process_data():
+    with Session() as session:
+        with session.begin():
+            # All operations here are in one transaction
+            pass
+        # Auto-commit on success, rollback on exception
+```
+
+## Related Rules
+
+- [python.sql_injection](/docs/reference/rules/python/sql-injection/)
+- [go.transaction_boundary](/docs/reference/rules/go/transaction-boundary/)
+- [rust.sqlx.missing_transaction](/docs/reference/rules/rust/sqlx-missing-transaction/)

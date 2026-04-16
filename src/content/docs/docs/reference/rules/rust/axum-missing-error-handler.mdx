@@ -1,0 +1,73 @@
+---
+title: "rust.axum.missing_error_handler"
+description: Detects Axum handlers without proper error handling.
+slug: docs/reference/rules/rust/axum-missing-error-handler
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects Axum handlers without proper error handling, leading to unhelpful 500 errors.
+
+## Why It Matters
+
+Missing error handlers in Axum:
+
+- **Poor UX** - Generic 500 errors confuse users
+- **No logging** - Errors lost without tracing
+- **Security risk** - Internal details may leak
+
+## Example
+
+```rust
+// ❌ Before (error propagated as-is)
+async fn get_user(Path(id): Path<i32>) -> impl IntoResponse {
+    let user = db.find_user(id).await?; // Error becomes 500
+    Json(user)
+}
+```
+
+```rust
+// ✅ After (with proper error handling)
+use axum::response::IntoResponse;
+
+#[derive(Debug)]
+enum AppError {
+    NotFound,
+    Database(sqlx::Error),
+}
+
+impl IntoResponse for AppError {
+    fn into_response(self) -> Response {
+        let (status, message) = match self {
+            AppError::NotFound => (StatusCode::NOT_FOUND, "Not found"),
+            AppError::Database(e) => {
+                tracing::error!(?e, "Database error");
+                (StatusCode::INTERNAL_SERVER_ERROR, "Internal error")
+            }
+        };
+        (status, Json(json!({ "error": message }))).into_response()
+    }
+}
+
+async fn get_user(Path(id): Path<i32>) -> Result<Json<User>, AppError> {
+    let user = db.find_user(id).await.map_err(AppError::Database)?;
+    user.ok_or(AppError::NotFound).map(Json)
+}
+```
+
+## What Unfault Detects
+
+- Handlers returning Result without IntoResponse impl
+- Missing error type conversions
+- Anyhow errors propagated directly
+
+## Auto-Fix
+
+Unfault can generate AppError enum with IntoResponse implementation.
+
+## Related Rules
+
+- [rust.panic_in_library](/docs/reference/rules/rust/panic-in-library/)
+- [go.http_retry](/docs/reference/rules/go/http-retry/)

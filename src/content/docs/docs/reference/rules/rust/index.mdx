@@ -1,0 +1,76 @@
+---
+title: Rust Rules
+description: All Unfault detection rules for Rust code.
+slug: docs/reference/rules/rust
+---
+
+import { Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Unfault includes **45 rules** for Rust, covering memory safety, async patterns, and popular frameworks like Axum, Tokio, and SQLx.
+
+## Core Rules (35 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [unsafe_unwrap](/docs/reference/rules/rust/unsafe-unwrap/) | Stability | <Badge text="High" variant="caution" /> |
+| [blocking_in_async](/docs/reference/rules/rust/blocking-in-async/) | Performance | <Badge text="High" variant="caution" /> |
+| [panic_in_library](/docs/reference/rules/rust/panic-in-library/) | Stability | <Badge text="High" variant="caution" /> |
+| [ignored_result](/docs/reference/rules/rust/ignored-result/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [unbounded_channel](/docs/reference/rules/rust/unbounded-channel/) | Scalability | <Badge text="Medium" variant="note" /> |
+| [sql_injection](/docs/reference/rules/rust/sql-injection/) | Security | <Badge text="Critical" variant="danger" /> |
+| [hardcoded_secrets](/docs/reference/rules/rust/hardcoded-secrets/) | Security | <Badge text="Critical" variant="danger" /> |
+| [clone_in_loop](/docs/reference/rules/rust/clone-in-loop/) | Performance | <Badge text="Medium" variant="note" /> |
+| [missing_tracing](/docs/reference/rules/rust/missing-tracing/) | Observability | <Badge text="Low" variant="tip" /> |
+| [halstead_complexity](/docs/reference/rules/rust/halstead-complexity/) | Maintainability | <Badge text="Low" variant="tip" /> |
+| [arc_mutex_contention](/docs/reference/rules/rust/arc-mutex-contention/) | Performance | <Badge text="High" variant="caution" /> |
+| [circuit_breaker](/docs/reference/rules/rust/circuit-breaker/) | Stability | <Badge text="Medium" variant="note" /> |
+| [cpu_in_async](/docs/reference/rules/rust/cpu-in-async/) | Performance | <Badge text="High" variant="caution" /> |
+| [ephemeral_filesystem_write](/docs/reference/rules/rust/ephemeral-filesystem-write/) | Stability | <Badge text="Medium" variant="note" /> |
+| [error_result_unused](/docs/reference/rules/rust/error-result-unused/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [global_mutable_state](/docs/reference/rules/rust/global-mutable-state/) | Correctness | <Badge text="High" variant="caution" /> |
+| [grpc_no_deadline](/docs/reference/rules/rust/grpc-no-deadline/) | Stability | <Badge text="High" variant="caution" /> |
+| [idempotency_key](/docs/reference/rules/rust/idempotency-key/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [io_in_hot_path](/docs/reference/rules/rust/io-in-hot-path/) | Performance | <Badge text="Medium" variant="note" /> |
+| [large_response_memory](/docs/reference/rules/rust/large-response-memory/) | Scalability | <Badge text="High" variant="caution" /> |
+| [missing_async_timeout](/docs/reference/rules/rust/missing-async-timeout/) | Stability | <Badge text="High" variant="caution" /> |
+| [missing_correlation_id](/docs/reference/rules/rust/missing-correlation-id/) | Observability | <Badge text="Medium" variant="note" /> |
+| [missing_select_timeout](/docs/reference/rules/rust/missing-select-timeout/) | Stability | <Badge text="High" variant="caution" /> |
+| [missing_structured_logging](/docs/reference/rules/rust/missing-structured-logging/) | Observability | <Badge text="Low" variant="tip" /> |
+| [n_plus_one](/docs/reference/rules/rust/n-plus-one/) | Performance | <Badge text="High" variant="caution" /> |
+| [naive_datetime](/docs/reference/rules/rust/naive-datetime/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [println_in_lib](/docs/reference/rules/rust/println-in-lib/) | Maintainability | <Badge text="Low" variant="tip" /> |
+| [regex_compile](/docs/reference/rules/rust/regex-compile/) | Performance | <Badge text="Low" variant="tip" /> |
+| [spawn_no_error_handling](/docs/reference/rules/rust/spawn-no-error-handling/) | Stability | <Badge text="High" variant="caution" /> |
+| [sync_dns_lookup](/docs/reference/rules/rust/sync-dns-lookup/) | Performance | <Badge text="Medium" variant="note" /> |
+| [unbounded_cache](/docs/reference/rules/rust/unbounded-cache/) | Scalability | <Badge text="High" variant="caution" /> |
+| [unbounded_concurrency](/docs/reference/rules/rust/unbounded-concurrency/) | Scalability | <Badge text="High" variant="caution" /> |
+| [unbounded_memory](/docs/reference/rules/rust/unbounded-memory/) | Scalability | <Badge text="High" variant="caution" /> |
+| [unbounded_recursion](/docs/reference/rules/rust/unbounded-recursion/) | Stability | <Badge text="High" variant="caution" /> |
+| [unbounded_retry](/docs/reference/rules/rust/unbounded-retry/) | Stability | <Badge text="High" variant="caution" /> |
+| [uncancelled_tasks](/docs/reference/rules/rust/uncancelled-tasks/) | Stability | <Badge text="Medium" variant="note" /> |
+| [unsafe_block_unaudited](/docs/reference/rules/rust/unsafe-block-unaudited/) | Security | <Badge text="High" variant="caution" /> |
+
+## Framework Rules
+
+### Axum (3 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [missing_cors](/docs/reference/rules/rust/axum-missing-cors/) | Security | <Badge text="Medium" variant="note" /> |
+| [missing_timeout](/docs/reference/rules/rust/axum-missing-timeout/) | Stability | <Badge text="Medium" variant="note" /> |
+| [missing_error_handler](/docs/reference/rules/rust/axum-missing-error-handler/) | Stability | <Badge text="Medium" variant="note" /> |
+
+### Tokio (2 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [missing_graceful_shutdown](/docs/reference/rules/rust/tokio-missing-graceful-shutdown/) | Stability | <Badge text="High" variant="caution" /> |
+| [missing_runtime_config](/docs/reference/rules/rust/tokio-missing-runtime-config/) | Scalability | <Badge text="Medium" variant="note" /> |
+
+### SQLx (3 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [missing_pool_timeout](/docs/reference/rules/rust/sqlx-missing-pool-timeout/) | Stability | <Badge text="Medium" variant="note" /> |
+| [missing_transaction](/docs/reference/rules/rust/sqlx-missing-transaction/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [query_without_timeout](/docs/reference/rules/rust/sqlx-query-without-timeout/) | Stability | <Badge text="High" variant="caution" /> |

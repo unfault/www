@@ -1,0 +1,54 @@
+---
+title: "rust.sync_dns_lookup"
+description: Detects synchronous DNS lookups in async code.
+slug: docs/reference/rules/rust/sync-dns-lookup
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects synchronous DNS lookups that block async runtimes.
+
+## Why It Matters
+
+Sync DNS in async:
+
+- **Blocks runtime** - Entire thread pool stalled
+- **Unpredictable latency** - DNS can take seconds
+- **Causes timeouts** - Other tasks starved
+
+## Example
+
+```rust
+// ❌ Before (blocking DNS lookup)
+async fn connect_to_host(host: &str) -> TcpStream {
+    let addrs = std::net::ToSocketAddrs::to_socket_addrs(host)?; // Blocks!
+    TcpStream::connect(addrs.next().unwrap()).await?
+}
+```
+
+```rust
+// ✅ After (async DNS resolution)
+use tokio::net::lookup_host;
+
+async fn connect_to_host(host: &str) -> TcpStream {
+    let addrs = lookup_host(host).await?; // Non-blocking
+    TcpStream::connect(addrs.next().unwrap()).await?
+}
+```
+
+## What Unfault Detects
+
+- std::net DNS resolution in async fns
+- gethostbyname in async context
+- Blocking resolvers in tokio code
+
+## Auto-Fix
+
+Unfault can replace with tokio::net::lookup_host.
+
+## Related Rules
+
+- [rust.blocking_in_async](/docs/reference/rules/rust/blocking-in-async/)
+- [go.sync_dns_lookup](/docs/reference/rules/go/sync-dns-lookup/)

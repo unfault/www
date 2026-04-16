@@ -1,0 +1,56 @@
+---
+title: TypeScript Rules
+description: All Unfault detection rules for TypeScript code.
+slug: docs/reference/rules/typescript
+---
+
+import { Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Unfault includes **35 rules** for TypeScript, covering promise handling, type safety, and Node.js patterns including Express.
+
+## Core Rules (34 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [empty_catch](/docs/reference/rules/typescript/empty-catch/) | Correctness | <Badge text="High" variant="caution" /> |
+| [promise_no_catch](/docs/reference/rules/typescript/promise-no-catch/) | Stability | <Badge text="High" variant="caution" /> |
+| [sql_injection](/docs/reference/rules/typescript/sql-injection/) | Security | <Badge text="Critical" variant="danger" /> |
+| [hardcoded_secrets](/docs/reference/rules/typescript/hardcoded-secrets/) | Security | <Badge text="Critical" variant="danger" /> |
+| [http_missing_timeout](/docs/reference/rules/typescript/http-missing-timeout/) | Stability | <Badge text="Medium" variant="note" /> |
+| [console_in_production](/docs/reference/rules/typescript/console-in-production/) | Observability | <Badge text="Low" variant="tip" /> |
+| [unsafe_any](/docs/reference/rules/typescript/unsafe-any/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [global_mutable_state](/docs/reference/rules/typescript/global-mutable-state/) | Correctness | <Badge text="High" variant="caution" /> |
+| [unbounded_concurrency](/docs/reference/rules/typescript/unbounded-concurrency/) | Scalability | <Badge text="High" variant="caution" /> |
+| [n_plus_one_queries](/docs/reference/rules/typescript/n-plus-one-queries/) | Performance | <Badge text="High" variant="caution" /> |
+| [halstead_complexity](/docs/reference/rules/typescript/halstead-complexity/) | Maintainability | <Badge text="Low" variant="tip" /> |
+| [async_without_error_handling](/docs/reference/rules/typescript/async-without-error-handling/) | Stability | <Badge text="High" variant="caution" /> |
+| [bare_catch](/docs/reference/rules/typescript/bare-catch/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [circuit_breaker](/docs/reference/rules/typescript/circuit-breaker/) | Stability | <Badge text="Medium" variant="note" /> |
+| [cpu_in_event_loop](/docs/reference/rules/typescript/cpu-in-event-loop/) | Performance | <Badge text="High" variant="caution" /> |
+| [graceful_shutdown](/docs/reference/rules/typescript/graceful-shutdown/) | Stability | <Badge text="High" variant="caution" /> |
+| [grpc_no_deadline](/docs/reference/rules/typescript/grpc-no-deadline/) | Stability | <Badge text="High" variant="caution" /> |
+| [http_retry](/docs/reference/rules/typescript/http-retry/) | Stability | <Badge text="Medium" variant="note" /> |
+| [idempotency_key](/docs/reference/rules/typescript/idempotency-key/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [large_response_memory](/docs/reference/rules/typescript/large-response-memory/) | Scalability | <Badge text="High" variant="caution" /> |
+| [missing_correlation_id](/docs/reference/rules/typescript/missing-correlation-id/) | Observability | <Badge text="Medium" variant="note" /> |
+| [missing_null_check](/docs/reference/rules/typescript/missing-null-check/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [missing_structured_logging](/docs/reference/rules/typescript/missing-structured-logging/) | Observability | <Badge text="Low" variant="tip" /> |
+| [missing_tracing](/docs/reference/rules/typescript/missing-tracing/) | Observability | <Badge text="Low" variant="tip" /> |
+| [naive_datetime](/docs/reference/rules/typescript/naive-datetime/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [race_condition](/docs/reference/rules/typescript/race-condition/) | Correctness | <Badge text="High" variant="caution" /> |
+| [rate_limiting](/docs/reference/rules/typescript/rate-limiting/) | Scalability | <Badge text="Medium" variant="note" /> |
+| [regex_compile](/docs/reference/rules/typescript/regex-compile/) | Performance | <Badge text="Low" variant="tip" /> |
+| [sync_dns_lookup](/docs/reference/rules/typescript/sync-dns-lookup/) | Performance | <Badge text="Medium" variant="note" /> |
+| [transaction_boundary](/docs/reference/rules/typescript/transaction-boundary/) | Correctness | <Badge text="High" variant="caution" /> |
+| [unbounded_cache](/docs/reference/rules/typescript/unbounded-cache/) | Scalability | <Badge text="High" variant="caution" /> |
+| [unbounded_memory](/docs/reference/rules/typescript/unbounded-memory/) | Scalability | <Badge text="High" variant="caution" /> |
+| [unbounded_retry](/docs/reference/rules/typescript/unbounded-retry/) | Stability | <Badge text="High" variant="caution" /> |
+| [unsafe_eval](/docs/reference/rules/typescript/unsafe-eval/) | Security | <Badge text="Critical" variant="danger" /> |
+
+## Framework Rules
+
+### Express (1 rule)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [missing_error_middleware](/docs/reference/rules/typescript/express-missing-error-middleware/) | Stability | <Badge text="Medium" variant="note" /> |

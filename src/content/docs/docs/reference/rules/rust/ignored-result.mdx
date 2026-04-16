@@ -1,0 +1,84 @@
+---
+title: "rust.ignored_result"
+description: Detects Result values that are ignored without explicit handling.
+slug: docs/reference/rules/rust/ignored-result
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="Medium" variant="note" />
+
+Detects Result values that are ignored without explicit handling.
+
+## Why It Matters
+
+Ignoring Results hides real errors:
+
+- **Silent failures** - Operations fail without any indication
+- **Data loss** - Writes fail but code continues
+- **Inconsistent state** - Partial operations leave broken state
+- **Debugging nightmare** - Failures manifest far from their origin
+
+Rust's `#[must_use]` exists to catch this, but Unfault finds patterns the compiler misses.
+
+## Example
+
+```rust
+// ❌ Before
+fn process() {
+    fs::write("output.txt", data);  // Result ignored!
+    database.execute(query);  // Did it succeed?
+    channel.send(message);  // What if it failed?
+}
+```
+
+```rust
+// ✅ After
+fn process() -> Result<(), Error> {
+    fs::write("output.txt", data)?;
+    database.execute(query)?;
+    channel.send(message)?;
+    Ok(())
+}
+```
+
+## What Unfault Detects
+
+- Result-returning functions whose return value is discarded
+- `let _ = result;` patterns (explicit ignore but still risky)
+- Missing `?` propagation
+
+## Auto-Fix
+
+Unfault adds `?` operator to propagate errors.
+
+## Explicit Ignore Patterns
+
+```rust
+// When you truly don't care (document why)
+let _ = optional_cleanup();  // Best effort, we're shutting down
+
+// Or assert it's infallible
+debug_assert!(result.is_ok());
+
+// For fire-and-forget logging
+if let Err(e) = log_metric(data) {
+    eprintln!("Failed to log metric: {}", e);
+    // Continue - metrics aren't critical
+}
+```
+
+## Must Use Attribute
+
+```rust
+// Library authors should mark fallible functions
+#[must_use = "this `Result` may be an `Err` variant denoting failure"]
+pub fn send_message(&self, msg: Message) -> Result<(), Error> {
+    // ...
+}
+```
+
+## Related Rules
+
+- [go.unchecked_error](/docs/reference/rules/go/unchecked-error/)
+- [typescript.promise_no_catch](/docs/reference/rules/typescript/promise-no-catch/)

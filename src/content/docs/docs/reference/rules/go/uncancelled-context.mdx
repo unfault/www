@@ -1,0 +1,65 @@
+---
+title: "go.uncancelled_context"
+description: Detects context.WithCancel/WithTimeout without cancellation.
+slug: docs/reference/rules/go/uncancelled-context
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects `context.WithCancel()` and `context.WithTimeout()` without calling the cancel function, leaking resources.
+
+## Why It Matters
+
+Uncancelled contexts cause:
+
+- **Memory leaks** - Context goroutines never terminate
+- **Resource exhaustion** - Over time, leaks accumulate
+- **Timer leaks** - WithTimeout/WithDeadline leak timers
+- **Goroutine leaks** - Background goroutines never stop
+
+## Example
+
+```go
+// ❌ Before (cancel never called)
+func process() {
+    ctx, _ := context.WithTimeout(context.Background(), time.Second)
+    doWork(ctx)
+    // Timer goroutine leaked!
+}
+```
+
+```go
+// ✅ After (cancel called)
+func process() {
+    ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+    defer cancel() // Always call cancel!
+    doWork(ctx)
+}
+```
+
+## What Unfault Detects
+
+- `context.WithCancel()` with unused cancel func
+- `context.WithTimeout()` without defer cancel
+- `context.WithDeadline()` without cleanup
+- Ignored cancel functions (`_`)
+
+## Auto-Fix
+
+Unfault adds `defer cancel()`:
+
+```go
+ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+defer cancel()
+```
+
+<Aside type="tip">
+Always call cancel even if the operation completes successfully. It releases resources immediately rather than waiting for timeout.
+</Aside>
+
+## Related Rules
+
+- [go.context_background](/docs/reference/rules/go/context-background/)
+- [go.goroutine_leak](/docs/reference/rules/go/goroutine-leak/)

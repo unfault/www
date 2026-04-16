@@ -1,0 +1,51 @@
+---
+title: "go.ephemeral_filesystem_write"
+description: Detects filesystem writes that may be lost in containers.
+slug: docs/reference/rules/go/ephemeral-filesystem-write
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects filesystem writes to ephemeral locations in containerized environments.
+
+## Why It Matters
+
+Ephemeral writes:
+
+- **Lost on restart** - Container restarts lose local files
+- **Not shared** - Multiple instances don't share files
+- **Lost on scale** - New pods don't have the data
+
+## Example
+
+```go
+// ❌ Before (ephemeral)
+func saveFile(data []byte) error {
+    return os.WriteFile("/tmp/data.json", data, 0644)
+}
+```
+
+```go
+// ✅ After (persistent storage)
+func saveFile(ctx context.Context, data []byte) error {
+    // Use S3 or mounted volume
+    _, err := s3Client.PutObject(ctx, &s3.PutObjectInput{
+        Bucket: aws.String("my-bucket"),
+        Key:    aws.String("data.json"),
+        Body:   bytes.NewReader(data),
+    })
+    return err
+}
+```
+
+## What Unfault Detects
+
+- `os.WriteFile()` to local paths
+- `os.Create()` for persistent data
+- `ioutil.WriteFile()` in containerized apps
+
+## Related Rules
+
+- [python.ephemeral_filesystem_write](/docs/reference/rules/python/ephemeral-filesystem-write/)

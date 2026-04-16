@@ -1,0 +1,86 @@
+---
+title: "python.ephemeral_filesystem_write"
+description: Detects filesystem writes that may be lost in containerized or serverless environments.
+slug: docs/reference/rules/python/ephemeral-filesystem-write
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects writes to local filesystem paths that may be ephemeral in containerized or serverless environments (Docker, Kubernetes, Lambda, etc.).
+
+## Why It Matters
+
+In modern cloud environments, the local filesystem is typically ephemeral:
+
+- **Container restarts** - Data written to the container filesystem is lost on restart
+- **Serverless functions** - Lambda/Cloud Functions have no persistent local storage
+- **Horizontal scaling** - Different instances don't share local files
+- **Deployment updates** - New container images don't have data from old containers
+
+## Example
+
+```python
+# ❌ Before (ephemeral write)
+with open("output.txt", "w") as f:
+    f.write(data)
+
+import pickle
+with open("model.pkl", "wb") as f:
+    pickle.dump(model, f)
+```
+
+```python
+# ✅ After (persistent storage)
+# Option 1: Use object storage
+import boto3
+s3 = boto3.client('s3')
+s3.put_object(Bucket='my-bucket', Key='output.txt', Body=data)
+
+# Option 2: Use mounted volume
+with open("/mnt/persistent/output.txt", "w") as f:
+    f.write(data)
+
+# Option 3: Use database
+db.execute("INSERT INTO files (name, content) VALUES (?, ?)", ['output.txt', data])
+```
+
+## What Unfault Detects
+
+- `open()` with write modes ('w', 'a', 'x', 'wb', etc.)
+- `pathlib.Path.write_text()` and `write_bytes()`
+- `tempfile.NamedTemporaryFile`, `mkstemp`, `mkdtemp`
+- `os.mkdir`, `os.makedirs`
+- `shutil.copy`, `shutil.move`
+- `pickle.dump`, `json.dump`, `torch.save`, `joblib.dump`
+
+## Auto-Fix
+
+Unfault generates patches with comments suggesting persistent storage alternatives:
+
+```python
+# Fix: Use object storage instead of local filesystem:
+# s3 = boto3.client('s3')
+# s3.put_object(Bucket='my-bucket', Key='output.txt', Body=data)
+# Or use mounted persistent volume: /mnt/persistent/output.txt
+```
+
+<Aside type="tip">
+Writes to mounted volumes (`/mnt/`, `/data/`, `/efs/`) and cloud storage URIs (`s3://`, `gs://`) are not flagged as they're typically persistent.
+</Aside>
+
+## Persistent Path Patterns
+
+These paths are considered persistent and won't trigger findings:
+
+- `/mnt/` - Mounted volumes
+- `/data/`, `/var/data/` - Common data directories
+- `/efs/`, `/nfs/` - Network filesystems
+- `s3://`, `gs://`, `az://` - Cloud storage URIs
+- Environment variable paths (configurable locations)
+
+## Related Rules
+
+- [go.ephemeral_filesystem_write](/docs/reference/rules/go/ephemeral-filesystem-write/)
+- [rust.ephemeral_filesystem_write](/docs/reference/rules/rust/ephemeral-filesystem-write/)

@@ -1,0 +1,93 @@
+---
+title: "go.missing_circuit_breaker"
+description: Detects HTTP client calls without circuit breaker protection.
+slug: docs/reference/rules/go/circuit-breaker
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects HTTP client calls to external services without circuit breaker protection, which can cause cascading failures.
+
+## Why It Matters
+
+Without circuit breakers:
+
+- **Cascading failures** - One slow service brings down everything
+- **Resource exhaustion** - Goroutines pile up waiting for responses
+- **Extended outages** - Failing service never gets time to recover
+- **Poor user experience** - All requests slow down, not just affected ones
+
+## Example
+
+```go
+// ❌ Before (no circuit breaker)
+func fetchData(url string) ([]byte, error) {
+    resp, err := http.Get(url)
+    if err != nil {
+        return nil, err
+    }
+    return io.ReadAll(resp.Body)
+}
+```
+
+```go
+// ✅ After (with circuit breaker)
+import "github.com/sony/gobreaker"
+
+var cb = gobreaker.NewCircuitBreaker(gobreaker.Settings{
+    Name:        "api",
+    MaxRequests: 5,
+    Interval:    10 * time.Second,
+    Timeout:     30 * time.Second,
+    ReadyToTrip: func(counts gobreaker.Counts) bool {
+        return counts.ConsecutiveFailures > 5
+    },
+})
+
+func fetchData(url string) ([]byte, error) {
+    result, err := cb.Execute(func() (interface{}, error) {
+        resp, err := http.Get(url)
+        if err != nil {
+            return nil, err
+        }
+        return io.ReadAll(resp.Body)
+    })
+    if err != nil {
+        return nil, err
+    }
+    return result.([]byte), nil
+}
+```
+
+## What Unfault Detects
+
+- HTTP calls without circuit breaker wrapper
+- gRPC client calls without breakers
+- External service integrations without failure isolation
+- Database connections without circuit protection
+
+## Auto-Fix
+
+Unfault generates patches using `github.com/sony/gobreaker`:
+
+```go
+import "github.com/sony/gobreaker"
+
+var circuitBreaker = gobreaker.NewCircuitBreaker(gobreaker.Settings{
+    Name:        "external-api",
+    MaxRequests: 3,
+    Timeout:     60 * time.Second,
+})
+```
+
+<Aside type="tip">
+Circuit breakers have three states: Closed (normal), Open (failing fast), Half-Open (testing recovery). Configure thresholds based on your service's SLOs.
+</Aside>
+
+## Related Rules
+
+- [go.http_missing_timeout](/docs/reference/rules/go/http-missing-timeout/)
+- [go.unbounded_retry](/docs/reference/rules/go/unbounded-retry/)
+- [python.circuit_breaker](/docs/reference/rules/python/circuit-breaker/)

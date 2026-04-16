@@ -1,0 +1,60 @@
+---
+title: "go.sentinel_error_comparison"
+description: Detects direct error string comparison instead of errors.Is().
+slug: docs/reference/rules/go/sentinel-error-comparison
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects error comparisons using `==` or string matching instead of `errors.Is()`.
+
+## Why It Matters
+
+Direct error comparison:
+
+- **Misses wrapped errors** - `fmt.Errorf("%w", err)` won't match
+- **Breaks error chains** - Go 1.13+ error wrapping is ignored
+- **Fragile** - String comparisons break on message changes
+
+## Example
+
+```go
+// ❌ Before (broken with wrapped errors)
+if err == sql.ErrNoRows {
+    return nil
+}
+
+if err.Error() == "not found" {
+    return nil
+}
+```
+
+```go
+// ✅ After (handles wrapped errors)
+if errors.Is(err, sql.ErrNoRows) {
+    return nil
+}
+```
+
+## What Unfault Detects
+
+- `err == sentinel` comparisons
+- `err.Error() == "..."` string comparisons
+- Missing `errors.Is()` usage
+
+## Auto-Fix
+
+Unfault replaces direct comparison with `errors.Is()`:
+
+```go
+if errors.Is(err, sql.ErrNoRows) {
+    // ...
+}
+```
+
+## Related Rules
+
+- [go.unchecked_error](/docs/reference/rules/go/unchecked-error/)
+- [go.error_type_assertion](/docs/reference/rules/go/error-type-assertion/)

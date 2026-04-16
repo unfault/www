@@ -1,0 +1,164 @@
+---
+/**
+ * Integration Options Component
+ * 
+ * Displays the grid showing different ways to use Unfault:
+ * - VS Code extension
+ * - Terminal/CLI
+ * - AI agents integration  
+ * - Dashboard view
+ */
+import { VSCodeDemo } from "./VSCodeDemo";
+import { TerminalDemo } from "./TerminalDemo";
+import { DashboardDemo } from "./DashboardDemo";
+---
+
+<div class="integration-options">
+  <div class="space-y-8">
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="md:col-span-2 group">
+        <div
+          class="rounded-2xl border border-ink/10 overflow-hidden bg-white shadow-sm hover:shadow-lg hover:border-ink/20 transition-all duration-300"
+        >
+          <VSCodeDemo client:load />
+        </div>
+        <div class="mt-5 px-2">
+          <div class="flex items-center gap-2 mb-1">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-code w-5 h-5 text-teal"
+            >
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+            <p class="text-lg font-medium text-ink">
+              Right in your editor
+            </p>
+          </div>
+          <p class="text-base text-ink-subtle">
+            Spot better patterns as you code.
+          </p>
+        </div>
+      </div>
+      <div class="group">
+        <div
+          class="rounded-2xl border border-ink/10 overflow-hidden bg-white shadow-sm hover:shadow-lg hover:border-ink/20 transition-all duration-300"
+        >
+          <div class="aspect-square bg-[#0d1117]">
+            <TerminalDemo client:load />
+          </div>
+        </div>
+        <div class="mt-5 px-2">
+          <div class="flex items-center gap-2 mb-1">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-terminal w-5 h-5 text-yellow"
+            >
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" x2="20" y1="19" y2="19"></line>
+            </svg>
+            <p class="text-lg font-medium text-ink">One command</p>
+          </div>
+          <p class="text-base text-ink-subtle">
+            Run a scan before you push.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="group">
+        <div
+          class="rounded-2xl border border-ink/10 overflow-hidden bg-white shadow-sm hover:shadow-lg hover:border-ink/20 transition-all duration-300"
+        >
+          <div
+            class="aspect-square bg-gradient-to-br from-soft via-white to-pink/5 flex items-center justify-center"
+          >
+            <img
+              src="/mcp-server-integration-with-ai-agents.jpg"
+              alt="AI agents calling CLI"
+              class="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+        <div class="mt-5 px-2">
+          <div class="flex items-center gap-2 mb-1">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-bot w-5 h-5 text-[#ff4db0]"
+            >
+              <path d="M12 8V4H8"></path>
+              <rect width="16" height="12" x="4" y="8" rx="2"></rect>
+              <path d="M2 14h2"></path>
+              <path d="M20 14h2"></path>
+              <path d="M15 13v2"></path>
+              <path d="M9 13v2"></path>
+            </svg>
+            <p class="text-lg font-medium text-ink">For AI agents</p>
+          </div>
+          <p class="text-base text-ink-subtle">
+            Agents call the CLI directly.
+          </p>
+        </div>
+      </div>
+      <div class="md:col-span-2 group">
+        <div
+          class="rounded-2xl border border-ink/10 overflow-hidden bg-white shadow-sm hover:shadow-lg hover:border-ink/20 transition-all duration-300"
+        >
+          <div class="aspect-[16/9] bg-[#fafafa]">
+            <DashboardDemo client:load />
+          </div>
+        </div>
+        <div class="mt-5 px-2">
+          <div class="flex items-center gap-2 mb-1">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-layout-dashboard w-5 h-5 text-[#00d9ff]"
+            >
+              <rect width="7" height="9" x="3" y="3" rx="1"></rect>
+              <rect width="7" height="5" x="14" y="3" rx="1"></rect>
+              <rect width="7" height="9" x="14" y="12" rx="1"></rect>
+              <rect width="7" height="5" x="3" y="16" rx="1"></rect>
+            </svg>
+            <p class="text-lg font-medium text-ink">Dashboard view</p>
+          </div>
+          <p class="text-base text-ink-subtle">
+            See suggestions across your repo at a glance.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

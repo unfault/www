@@ -1,0 +1,68 @@
+---
+title: "typescript.unbounded_retry"
+description: Detects retry loops without maximum attempt limits.
+slug: docs/reference/rules/typescript/unbounded-retry
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects retry loops without maximum attempt limits.
+
+## Why It Matters
+
+Unbounded retries:
+
+- **Infinite loops** - Never give up on permanent failures
+- **Amplify load** - Retry storms overwhelm upstream
+- **Waste resources** - CPU/network spent on hopeless retries
+
+## Example
+
+```typescript
+// ❌ Before (unbounded retry)
+async function fetchData(): Promise<Data> {
+  while (true) {
+    try {
+      return await axios.get('/data');
+    } catch {
+      await sleep(1000);
+    }
+  }
+}
+```
+
+```typescript
+// ✅ After (with max retries and backoff)
+import retry from 'async-retry';
+
+async function fetchData(): Promise<Data> {
+  return retry(
+    async () => {
+      return axios.get('/data');
+    },
+    {
+      retries: 3,
+      factor: 2,
+      minTimeout: 1000,
+      maxTimeout: 10000,
+    }
+  );
+}
+```
+
+## What Unfault Detects
+
+- While(true) retry loops
+- Missing max retry count
+- No exponential backoff
+
+## Auto-Fix
+
+Unfault can add retry limits using async-retry.
+
+## Related Rules
+
+- [typescript.circuit_breaker](/docs/reference/rules/typescript/circuit-breaker/)
+- [go.unbounded_retry](/docs/reference/rules/go/unbounded-retry/)

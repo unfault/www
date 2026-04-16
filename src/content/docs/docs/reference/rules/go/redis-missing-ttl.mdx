@@ -1,0 +1,51 @@
+---
+title: "go.redis.missing_ttl"
+description: Detects Redis SET operations without TTL.
+slug: docs/reference/rules/go/redis-missing-ttl
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Scalability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects Redis SET operations without TTL.
+
+## Why It Matters
+
+Redis keys without TTL:
+
+- **Memory growth** - Keys accumulate indefinitely
+- **OOM risk** - Redis runs out of memory
+- **Stale data** - Old values never expire
+
+## Example
+
+```go
+// ❌ Before (no TTL)
+err := client.Set(ctx, "user:123", userData, 0).Err()
+```
+
+```go
+// ✅ After (with TTL)
+err := client.Set(ctx, "user:123", userData, 24*time.Hour).Err()
+```
+
+```go
+// ✅ Alternative (SetEX for explicit expiration)
+err := client.SetEx(ctx, "session:abc", sessionData, 30*time.Minute).Err()
+```
+
+## What Unfault Detects
+
+- Set with duration 0 (no expiry)
+- Missing expiration on cache keys
+- SetNX without subsequent Expire
+
+## Auto-Fix
+
+Unfault can add TTL parameters to Redis SET operations.
+
+## Related Rules
+
+- [go.redis.connection_pool](/docs/reference/rules/go/redis-connection-pool/)
+- [go.unbounded_cache](/docs/reference/rules/go/unbounded-cache/)

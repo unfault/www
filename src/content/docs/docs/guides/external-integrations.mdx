@@ -1,0 +1,188 @@
+---
+title: Adding External Integrations
+description: Write reliable code when connecting to external services.
+slug: docs/guides/external-integrations
+---
+
+import { Aside, Card, CardGrid, Steps } from '@astrojs/starlight/components';
+
+You're adding code that calls an external API, a third-party service, or a database. These integrations are where production incidents often start. A missing timeout, an unbounded retry loop, or no error handling can take down your service when the external dependency misbehaves.
+
+This guide shows how to use Unfault to catch these patterns before they ship.
+
+## The Patterns That Cause Incidents
+
+When code calls external services, a few patterns cause most of the problems:
+
+**Missing timeouts**: The external service hangs. Your request hangs. Your thread pool fills up. Your service stops responding.
+
+**Unbounded retries**: The external service returns errors. Your code retries forever. You amplify the problem and possibly get rate limited.
+
+**No circuit breaker**: The external service is down. Every request tries to reach it, fails, and takes the slow timeout path. Your service becomes unusably slow.
+
+**Swallowed errors**: Something fails. The error gets caught and ignored. Debugging becomes archaeology.
+
+**No correlation IDs**: A request fails somewhere in the chain. You can't trace what happened across services.
+
+Unfault detects all of these.
+
+## Reviewing Integration Code
+
+After writing code that connects to an external service:
+
+```bash
+unfault review --dimension stability
+```
+
+The `--dimension stability` flag focuses on the patterns most relevant to external integrations.
+
+Example output:
+
+```
+High: Missing HTTP timeout
+  src/integrations/billing.py:42
+  HTTP request without timeout can hang indefinitely
+  
+High: Missing circuit breaker
+  src/integrations/billing.py:38
+  External service call without circuit breaker
+  Prerequisites: request classification, metrics collection
+  
+Medium: No retry logic
+  src/integrations/billing.py:42
+  HTTP call may fail transiently without retry
+```
+
+## Making Decisions
+
+Not every finding requires immediate action. Here's how to think about them:
+
+### Timeouts
+
+Almost always worth adding. This is a low-effort, high-impact fix:
+
+```python
+# Before
+response = requests.get(url)
+
+# After
+response = requests.get(url, timeout=30.0)
+```
+
+### Retries
+
+Worth adding for idempotent operations. Be careful with non-idempotent ones:
+
+```python
+# Safe for GET requests
+@retry(stop=stop_after_attempt(3), wait=wait_exponential())
+def fetch_data():
+    return requests.get(url, timeout=30.0)
+
+# Be careful with POST requests that aren't idempotent
+```
+
+### Circuit Breakers
+
+These require more infrastructure. If Unfault reports prerequisites are missing (metrics, request classification), this is a note for future work, not something to implement in this PR.
+
+### Error Handling
+
+If Unfault reports empty catch blocks or swallowed exceptions, add appropriate handling:
+
+```python
+# Before
+try:
+    response = client.fetch()
+except Exception:
+    pass  # Empty catch
+
+# After
+try:
+    response = client.fetch()
+except RequestException as e:
+    logger.error("Failed to fetch from billing service", error=str(e))
+    raise BillingServiceError("Could not reach billing service") from e
+```
+
+## A Practical Workflow
+
+<Steps>
+1. **Write the integration code**
+   
+   Get it working first.
+
+2. **Review for stability patterns**
+   
+   ```bash
+   unfault review --dimension stability
+   ```
+
+3. **Add timeouts**
+   
+   These are almost always worth adding.
+
+4. **Add error handling**
+   
+   Make sure errors are logged and propagated appropriately.
+
+5. **Consider retries**
+   
+   For idempotent operations on flaky services.
+
+6. **Note infrastructure gaps**
+   
+   If Unfault suggests circuit breakers or rate limiting but prerequisites are missing, document this for future work.
+
+7. **Review again**
+   
+   ```bash
+   unfault review --dimension stability
+   ```
+   
+   Confirm the high-severity findings are addressed.
+</Steps>
+
+## With AI Agents
+
+When an AI assistant writes integration code, it often forgets these operational concerns. Add to your AGENTS.md:
+
+```text
+When writing code that calls external services:
+
+1. Always include timeouts on HTTP calls
+2. Consider retry logic for idempotent operations
+3. Log errors with enough context to debug later
+4. After writing, run: unfault review --dimension stability
+5. Address high-severity findings before committing
+```
+
+See [Use with AI Agents](/docs/guides/agents/) for full setup instructions.
+
+## Checking Existing Patterns
+
+Before writing new integration code, see how similar integrations work in your codebase. Find files that already use HTTP clients:
+
+```bash
+unfault graph library requests
+unfault graph library httpx
+```
+
+This helps you match existing conventions rather than inventing new patterns.
+
+## Next Steps
+
+<CardGrid>
+  <Card title="Pre-commit Review" icon="approve-check">
+    Review all changes before committing.
+    [Read more](/docs/guides/pre-commit-review/)
+  </Card>
+  <Card title="Fault Injection" icon="warning">
+    Test how your code handles failures.
+    [Read more](/docs/guides/fault/)
+  </Card>
+  <Card title="Rules Catalog" icon="list-format">
+    Browse stability rules in detail.
+    [Read more](/docs/reference/rules/)
+  </Card>
+</CardGrid>

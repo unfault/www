@@ -1,0 +1,104 @@
+---
+title: "python.race_condition"
+description: Detects potential race conditions from concurrent access to shared state without synchronization.
+slug: docs/reference/rules/python/race-condition
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects potential race conditions from concurrent access to shared state without proper synchronization.
+
+## Why It Matters
+
+Race conditions cause:
+
+- **Intermittent bugs** - Problems that appear and disappear randomly
+- **Data corruption** - Concurrent writes can corrupt shared state
+- **Hard to reproduce** - Issues only manifest under specific timing
+- **Production-only failures** - Tests often pass due to lower load
+
+## Example
+
+```python
+# ❌ Before (race condition risk)
+counter = 0
+
+async def increment():
+    global counter
+    temp = counter
+    await asyncio.sleep(0)  # Yield control
+    counter = temp + 1  # Another task may have modified counter
+```
+
+```python
+# ✅ After (with synchronization)
+import asyncio
+
+counter = 0
+lock = asyncio.Lock()
+
+async def increment():
+    global counter
+    async with lock:
+        counter += 1
+```
+
+## What Unfault Detects
+
+- Global variables modified in async functions without locks
+- Shared state accessed across coroutines without synchronization
+- Check-then-act patterns in concurrent code
+- Non-atomic read-modify-write operations
+
+## Auto-Fix
+
+Unfault generates patches that add appropriate synchronization:
+
+```python
+import asyncio
+from threading import Lock
+
+# For async code
+async_lock = asyncio.Lock()
+
+async def safe_update():
+    async with async_lock:
+        # Protected code here
+        pass
+
+# For threaded code
+thread_lock = Lock()
+
+def safe_update_threaded():
+    with thread_lock:
+        # Protected code here
+        pass
+```
+
+<Aside type="caution">
+In Python, the GIL doesn't protect against all race conditions. Async code and I/O-bound operations can still have race conditions even with the GIL.
+</Aside>
+
+## Thread-Safe Alternatives
+
+```python
+# Use thread-safe data structures
+from collections import deque
+from queue import Queue
+
+# Or use atomic operations
+import threading
+counter = threading.Counter()  # Python 3.12+
+
+# Or use contextvars for request-scoped state
+import contextvars
+request_state = contextvars.ContextVar('request_state')
+```
+
+## Related Rules
+
+- [python.global_mutable_state](/docs/reference/rules/python/global-mutable-state/)
+- [go.race_condition](/docs/reference/rules/go/race-condition/)
+- [typescript.race_condition](/docs/reference/rules/typescript/race-condition/)

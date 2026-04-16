@@ -1,0 +1,46 @@
+---
+title: "python.flask.cookie_settings"
+description: Detects Flask apps with insecure cookie configuration.
+slug: docs/reference/rules/python/flask-cookie-settings
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Security" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects Flask apps with insecure cookie configuration.
+
+## Why It Matters
+
+Insecure cookies:
+
+- **Session hijacking** - Cookies sent over HTTP
+- **XSS attacks** - JavaScript can read cookies
+- **CSRF attacks** - Missing SameSite protection
+
+## Example
+
+```python
+# ❌ Before (insecure defaults)
+app = Flask(__name__)
+app.config['SESSION_COOKIE_SECURE'] = False
+app.config['SESSION_COOKIE_HTTPONLY'] = False
+```
+
+```python
+# ✅ After (secure settings)
+app = Flask(__name__)
+app.config['SESSION_COOKIE_SECURE'] = True  # HTTPS only
+app.config['SESSION_COOKIE_HTTPONLY'] = True  # No JS access
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'  # CSRF protection
+```
+
+## What Unfault Detects
+
+- SESSION_COOKIE_SECURE = False
+- SESSION_COOKIE_HTTPONLY = False
+- Missing SESSION_COOKIE_SAMESITE
+
+## Related Rules
+
+- [python.flask.session_timeout](/docs/reference/rules/python/flask-session-timeout/)

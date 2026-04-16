@@ -1,0 +1,347 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Features - Unfault"
+  description="Discover what Unfault does: code graph, codebase Q&A, and IDE integration"
+  activeNav="features"
+>
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden">
+    <!-- Vibrant gradient background -->
+   <div class="absolute inset-0 bg-[linear-gradient(135deg,hsl(55deg_100%_50%)_27%,hsl(54deg_100%_65%)_33%,hsl(54deg_100%_73%)_42%,hsl(53deg_100%_80%)_55%,hsl(53deg_100%_87%)_70%,hsl(53deg_100%_93%)_85%,hsl(0deg_0%_100%)_100%)] pointer-events-none"></div>
+    <div class="absolute inset-0 bg-accent-grid opacity-[0.10] pointer-events-none"></div>
+    
+    <div class="relative px-4 sm:px-6 py-16 sm:py-24 lg:py-32">
+      <div class="mx-auto max-w-4xl text-center">
+        <p class="text-xs sm:text-sm font-normal text-ink/70 uppercase tracking-wider mb-4 sm:mb-6">
+          What Unfault Does
+        </p>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-normal tracking-tight text-ink mb-6 sm:mb-8 leading-tight">
+          Map. Ask.<br/>Stay in flow.
+        </h1>
+        <p class="text-base sm:text-lg lg:text-xl text-ink/70 leading-relaxed max-w-2xl mx-auto px-2">
+          Unfault maps your code into a graph, lets you ask questions about it, and fits into your workflow. That's it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature 1: Graph - Full teal band breaking out -->
+  <section class="bg-teal text-white">
+    <div class="relative px-4 sm:px-6 py-16 sm:py-24 lg:py-32 xl:py-40">
+      <!-- Glow effects -->
+      <div class="absolute top-0 left-1/3 w-1/2 h-full bg-teal/20 blur-3xl pointer-events-none"></div>
+      
+      <div class="mx-auto max-w-6xl relative">
+        <div class="grid lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
+          <div>
+            <span class="inline-flex items-center gap-2 bg-white/10 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-mono mb-4 sm:mb-6">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <path d="M8.59 13.51l6.83 3.98"/>
+                <path d="M15.41 6.51l-6.82 3.98"/>
+              </svg>
+              Graph
+            </span>
+            <h2 class="text-2xl sm:text-4xl lg:text-5xl font-normal mb-4 sm:mb-6 leading-tight">
+              See how the pieces connect
+            </h2>
+            <p class="text-base sm:text-lg lg:text-xl text-white/80 mb-6 sm:mb-8 leading-relaxed">
+              Unfault parses your code and builds a graph. Functions, classes, imports, routes, and the edges
+              between them. When you're staring at a function wondering "what calls this?" or "where does this lead?",
+              the graph already knows. It's like having a map of the codebase in your head, except you don't have to
+              hold it all there yourself.
+            </p>
+            <ul class="space-y-3 sm:space-y-4 text-sm sm:text-base text-white/70">
+              <li class="flex items-start gap-2 sm:gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 text-white/60 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Trace call paths across files and modules</span>
+              </li>
+              <li class="flex items-start gap-2 sm:gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 text-white/60 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Understands framework patterns (FastAPI routes, middleware)</span>
+              </li>
+              <li class="flex items-start gap-2 sm:gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 text-white/60 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Python, Go, TypeScript, Rust</span>
+              </li>
+            </ul>
+          </div>
+          <div class="lg:sticky lg:top-24 w-full">
+            <div class="bg-[#0d0d0d] rounded-xl shadow-2xl border border-white/10 overflow-hidden">
+              <div class="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-3 bg-[#1a1a1a] border-b border-white/10">
+                <div class="flex gap-1.5">
+                  <div class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#ff5f56]"></div>
+                  <div class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#ffbd2e]"></div>
+                  <div class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#27c93f]"></div>
+                </div>
+                <span class="text-white/40 text-[10px] sm:text-xs ml-2 font-mono">terminal</span>
+              </div>
+              <div class="p-4 sm:p-6 lg:p-8">
+                <pre class="text-xs sm:text-sm lg:text-base font-mono overflow-x-auto"><code><span class="text-teal-300">$</span> unfault graph
+
+<span class="text-white/40">Building code graph...</span>
+
+<span class="text-teal-300">Nodes:</span> 147 functions, 23 classes, 12 routes
+<span class="text-teal-300">Edges:</span> 312 calls, 89 imports
+
+<span class="text-yellow-300">Entry points:</span>
+  POST /api/users → <span class="text-pink-300">handlers.create_user</span>
+  GET  /api/users → <span class="text-pink-300">handlers.list_users</span>
+  POST /api/auth  → <span class="text-pink-300">auth.login</span>
+
+<span class="text-white/40">Graph ready. Run 'unfault ask' to explore.</span></code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature 2: Ask - Full ink band breaking out -->
+  <section class="bg-ink text-white">
+    <div class="relative px-4 sm:px-6 py-16 sm:py-24 lg:py-32 xl:py-40">
+      <div class="absolute bottom-0 right-1/3 w-1/2 h-full bg-ink/30 blur-3xl pointer-events-none"></div>
+      
+      <div class="mx-auto max-w-6xl relative">
+        <div class="grid lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
+          <div class="lg:order-2">
+            <span class="inline-flex items-center gap-2 bg-pink/20 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-mono mb-4 sm:mb-6">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Ask
+            </span>
+            <h2 class="text-2xl sm:text-4xl lg:text-5xl font-normal mb-4 sm:mb-6 leading-tight lg:text-right">
+              Ask your codebase questions
+            </h2>
+            <p class="text-base sm:text-lg lg:text-xl text-white/60 mb-6 sm:mb-8 leading-relaxed lg:text-right lg:ml-auto max-w-xl">
+              We don't just grep your code; we traverse the graph. When you ask "How does auth work?",
+              Unfault traces the actual paths through your code. Functions that call functions. Routes to handlers
+              to services. No hallucinations, no guessing. Just the connections that exist in your code, laid out
+              so you can see them.
+            </p>
+            <ul class="space-y-3 sm:space-y-4 text-sm sm:text-base text-white/60 lg:ml-auto max-w-xl">
+              <li class="flex items-start gap-2 sm:gap-3 lg:flex-row-reverse">
+                <span>Graph-augmented answers, not keyword matches</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 text-pink/60 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </li>
+              <li class="flex items-start gap-2 sm:gap-3 lg:flex-row-reverse">
+                <span>Follows imports, calls, and dependencies</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 text-pink/60 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </li>
+              <li class="flex items-start gap-2 sm:gap-3 lg:flex-row-reverse">
+                <span>Shows you the path, not just the destination</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 text-pink/60 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </li>
+            </ul>
+          </div>
+          <div class="lg:order-1 lg:sticky lg:top-24 w-full">
+            <div class="bg-[#1a1a1a] rounded-xl shadow-2xl border border-white/10 overflow-hidden">
+              <div class="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-3 bg-[#252525] border-b border-white/10">
+                <div class="flex gap-1.5">
+                  <div class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#ff5f56]"></div>
+                  <div class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#ffbd2e]"></div>
+                  <div class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#27c93f]"></div>
+                </div>
+                <span class="text-white/40 text-[10px] sm:text-xs ml-2 font-mono">terminal</span>
+              </div>
+              <div class="p-4 sm:p-6 lg:p-8">
+                <pre class="text-xs sm:text-sm lg:text-base font-mono overflow-x-auto"><code><span class="text-teal-300">$</span> unfault ask "what's the authentication flow?"
+
+<span class="text-white/40">Traversing code graph...</span>
+<span class="text-white/40">→ Found 5 related modules</span>
+<span class="text-white/40">→ Tracing call paths from API routes...</span>
+
+<span class="text-white font-bold">Authentication flow</span>
+
+<span class="text-white">1.</span> Request hits <span class="text-yellow-300">POST /login</span>
+      <span class="text-white/70">└─</span> calls <span class="text-teal-300">create_access_token()</span>
+         <span class="text-white/70">└─</span> calls <span class="text-teal-300">validate_access_token()</span>
+      <span class="text-white/40">└─ uses fastapi, sqlalchemy, datetime</span>
+
+<span class="text-white/40">Graph context: 31 nodes, 26 edges traversed</span></code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature 3: IDE - White background -->
+  <section class="bg-white">
+    <div class="relative px-4 sm:px-6 py-16 sm:py-24 lg:py-32 xl:py-40">
+      
+      <div class="mx-auto max-w-6xl relative">
+        <div class="grid lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
+          <div>
+            <span class="inline-flex items-center gap-2 bg-yellow/20 text-ink px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-mono mb-4 sm:mb-6">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+              IDE & CLI
+            </span>
+            <h2 class="text-2xl sm:text-4xl lg:text-5xl font-normal text-ink mb-4 sm:mb-6 leading-tight">
+              Fits where you already work
+            </h2>
+            <p class="text-base sm:text-lg lg:text-xl text-ink-subtle mb-6 sm:mb-8 leading-relaxed">
+              VS Code extension gives you context as you write. CLI for when you want to explore from the terminal.
+              Same graph, different windows into it. I'm not here to change how you work. Just to help you
+              see connections you might have missed.
+            </p>
+            <ul class="space-y-3 sm:space-y-4 text-sm sm:text-base text-ink-subtle">
+              <li class="flex items-start gap-2 sm:gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 text-yellow-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>VS Code extension with inline context</span>
+              </li>
+              <li class="flex items-start gap-2 sm:gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 text-yellow-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>CLI for exploration and CI integration</span>
+              </li>
+              <li class="flex items-start gap-2 sm:gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 text-yellow-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Works alongside AI coding agents</span>
+              </li>
+            </ul>
+          </div>
+          <div class="lg:sticky lg:top-24 space-y-3 sm:space-y-4 w-full">
+            <div class="group bg-soft rounded-xl p-4 sm:p-6 hover:shadow-lg transition-all duration-300">
+              <div class="flex items-center gap-3 sm:gap-4">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-[#007ACC] rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                  <svg class="w-5 h-5 sm:w-7 sm:h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-ink font-medium text-base sm:text-lg">VS Code Extension</p>
+                  <p class="text-ink-subtle text-sm sm:text-base">Context and connections as you type</p>
+                </div>
+              </div>
+            </div>
+            <div class="group bg-soft rounded-xl p-4 sm:p-6 hover:shadow-lg transition-all duration-300">
+              <div class="flex items-center gap-3 sm:gap-4">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-ink rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-7 sm:h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-ink font-medium text-base sm:text-lg">CLI</p>
+                  <p class="text-ink-subtle text-sm sm:text-base">Explore, ask, and trace from terminal</p>
+                </div>
+              </div>
+            </div>
+            <div class="group bg-soft rounded-xl p-4 sm:p-6 hover:shadow-lg transition-all duration-300">
+              <div class="flex items-center gap-3 sm:gap-4">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-teal to-pink rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-7 sm:h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-ink font-medium text-base sm:text-lg">AI Agent Tools</p>
+                  <p class="text-ink-subtle text-sm sm:text-base">Plays well with Cursor, KiloCode, etc.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section - Full ink band -->
+  <section class="bg-ink text-white">
+    <div class="relative px-4 sm:px-6 py-16 sm:py-24 lg:py-32">
+      <div class="absolute top-0 right-1/3 w-1/2 h-full bg-teal/10 blur-3xl pointer-events-none"></div>
+      
+      <div class="mx-auto max-w-4xl text-center relative">
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-normal mb-6 sm:mb-8">
+          Give it a spin
+        </h2>
+        <p class="text-base sm:text-lg lg:text-xl text-white/70 leading-relaxed mb-8 sm:mb-12 max-w-2xl mx-auto px-2">
+          Try it on your codebase. See if it helps you understand something you didn't before. That's all I ask.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+          <a 
+            href="/docs/installation" 
+            class="inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-4 bg-white text-ink font-medium rounded-full hover:bg-white/90 transition-colors text-base sm:text-lg"
+          >
+            Get Started
+          </a>
+          <a 
+            href="/docs" 
+            class="inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-4 border border-white/30 text-white font-medium rounded-full hover:bg-white/10 transition-colors text-base sm:text-lg"
+          >
+            Read the Docs
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    /* Section reveal animations */
+    .section-reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+      will-change: opacity, transform;
+    }
+
+    .section-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .section-reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
+  </style>
+
+  <script>
+    function setupReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+      document.querySelectorAll('section').forEach(section => {
+        observer.observe(section);
+      });
+    }
+
+    setupReveal();
+  </script>
+</BaseLayout>

@@ -1,0 +1,62 @@
+---
+title: "rust.regex_compile"
+description: Detects regex compilation inside loops or hot paths.
+slug: docs/reference/rules/rust/regex-compile
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Performance" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects regex compilation inside loops or hot paths, causing repeated parsing overhead.
+
+## Why It Matters
+
+Regex in loops:
+
+- **Parses repeatedly** - Same pattern compiled per iteration
+- **Wastes CPU** - 10-100x slower than cached
+- **Hurts latency** - Measurable request delays
+
+## Example
+
+```rust
+// ❌ Before (compiling in loop)
+for line in lines {
+    let re = Regex::new(r"\d+")?; // Compiles every iteration!
+    if re.is_match(line) {
+        count += 1;
+    }
+}
+```
+
+```rust
+// ✅ After (compile once with lazy_static)
+use lazy_static::lazy_static;
+use regex::Regex;
+
+lazy_static! {
+    static ref NUMBER_RE: Regex = Regex::new(r"\d+").unwrap();
+}
+
+for line in lines {
+    if NUMBER_RE.is_match(line) {
+        count += 1;
+    }
+}
+```
+
+## What Unfault Detects
+
+- Regex::new inside loops
+- Regex compilation in request handlers
+- Missing static regex patterns
+
+## Auto-Fix
+
+Unfault can hoist regex to lazy_static or once_cell.
+
+## Related Rules
+
+- [go.regex_compile](/docs/reference/rules/go/regex-compile/)
+- [python.regex_compile](/docs/reference/rules/python/regex-compile/)

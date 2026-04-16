@@ -1,0 +1,61 @@
+---
+title: "python.fastapi.exception_handler"
+description: Detects FastAPI apps without proper exception handlers.
+slug: docs/reference/rules/python/fastapi-exception-handler
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects FastAPI apps without proper exception handlers.
+
+## Why It Matters
+
+Missing exception handlers:
+
+- **500 errors exposed** - Internal details leak to users
+- **Poor UX** - Generic error messages confuse users
+- **No logging** - Errors go untracked
+
+## Example
+
+```python
+# ❌ Before (no exception handler)
+app = FastAPI()
+
+@app.get("/users/{id}")
+async def get_user(id: int):
+    return await db.get_user(id)  # Unhandled errors!
+```
+
+```python
+# ✅ After (with exception handlers)
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
+@app.exception_handler(Exception)
+async def general_exception_handler(request: Request, exc: Exception):
+    logger.error("Unhandled error", exc_info=exc)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error"}
+    )
+
+@app.exception_handler(ValueError)
+async def value_error_handler(request: Request, exc: ValueError):
+    return JSONResponse(
+        status_code=400,
+        content={"detail": str(exc)}
+    )
+```
+
+## What Unfault Detects
+
+- Missing @app.exception_handler
+- No fallback exception handler
+- Unstructured error responses
+
+## Related Rules
+
+- [python.bare_except](/docs/reference/rules/python/bare-except/)

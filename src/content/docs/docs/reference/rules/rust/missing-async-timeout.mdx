@@ -1,0 +1,54 @@
+---
+title: "rust.missing_async_timeout"
+description: Detects async operations without timeout protection.
+slug: docs/reference/rules/rust/missing-async-timeout
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects async operations that can wait indefinitely without timeout bounds.
+
+## Why It Matters
+
+Missing timeouts:
+
+- **Indefinite blocking** - Operations never complete
+- **Resource exhaustion** - Connections held forever
+- **Cascading failures** - Stuck tasks affect other work
+
+## Example
+
+```rust
+// ❌ Before (no timeout)
+async fn fetch_data() -> Result<Data, Error> {
+    let response = client.get(url).send().await?;
+    Ok(response.json().await?)
+}
+```
+
+```rust
+// ✅ After (with timeout)
+use tokio::time::timeout;
+
+async fn fetch_data() -> Result<Data, Error> {
+    timeout(Duration::from_secs(30), async {
+        let response = client.get(url).send().await?;
+        Ok(response.json().await?)
+    })
+    .await
+    .map_err(|_| Error::Timeout)?
+}
+```
+
+## What Unfault Detects
+
+- HTTP client calls without timeout
+- Database operations without bounds
+- Channel receives without timeout
+
+## Related Rules
+
+- [rust.missing_select_timeout](/docs/reference/rules/rust/missing-select-timeout/)
+- [go.http_missing_timeout](/docs/reference/rules/go/http-missing-timeout/)

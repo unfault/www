@@ -1,0 +1,81 @@
+---
+title: "go.unbounded_memory"
+description: Detects operations that can consume unbounded memory.
+slug: docs/reference/rules/go/unbounded-memory
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects operations that can consume unbounded memory, leading to OOM crashes.
+
+## Why It Matters
+
+Unbounded memory operations cause:
+
+- **OOM crashes** - Process killed by kernel
+- **Pod evictions** - Kubernetes kills memory-heavy pods
+- **Performance degradation** - GC pressure increases
+- **Cascading failures** - Memory pressure affects other services
+
+## Example
+
+```go
+// ❌ Before (unbounded)
+func readAll(r io.Reader) ([]byte, error) {
+    return io.ReadAll(r) // Could be gigabytes!
+}
+
+func collectAll(items <-chan Item) []Item {
+    var result []Item
+    for item := range items {
+        result = append(result, item) // Unbounded growth
+    }
+    return result
+}
+```
+
+```go
+// ✅ After (bounded)
+func readLimited(r io.Reader, maxSize int64) ([]byte, error) {
+    return io.ReadAll(io.LimitReader(r, maxSize))
+}
+
+func collectBounded(items <-chan Item, maxItems int) []Item {
+    result := make([]Item, 0, min(maxItems, 1000))
+    for item := range items {
+        result = append(result, item)
+        if len(result) >= maxItems {
+            break
+        }
+    }
+    return result
+}
+```
+
+## What Unfault Detects
+
+- `io.ReadAll()` without size limits
+- Unbounded slice appends in loops
+- Growing maps without limits
+- Collecting all results without pagination
+
+## Auto-Fix
+
+Unfault adds size limits:
+
+```go
+// Limited reader
+io.LimitReader(r, 10*1024*1024) // 10MB max
+```
+
+<Aside type="tip">
+Set memory limits in Kubernetes with `resources.limits.memory` to prevent unbounded growth from affecting other pods.
+</Aside>
+
+## Related Rules
+
+- [go.unbounded_cache](/docs/reference/rules/go/unbounded-cache/)
+- [go.large_response_memory](/docs/reference/rules/go/large-response-memory/)
+- [python.unbounded_memory](/docs/reference/rules/python/unbounded-memory/)

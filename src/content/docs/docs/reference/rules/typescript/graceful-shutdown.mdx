@@ -1,0 +1,65 @@
+---
+title: "typescript.graceful_shutdown"
+description: Detects servers without graceful shutdown handling.
+slug: docs/reference/rules/typescript/graceful-shutdown
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects servers without graceful shutdown handling.
+
+## Why It Matters
+
+Missing graceful shutdown:
+
+- **Request failures** - In-flight requests dropped
+- **Data loss** - Uncommitted transactions lost
+- **Connection leaks** - Clients left hanging
+
+## Example
+
+```typescript
+// ❌ Before (no graceful shutdown)
+const server = app.listen(3000);
+```
+
+```typescript
+// ✅ After (with graceful shutdown)
+const server = app.listen(3000);
+
+const shutdown = async () => {
+  console.log('Shutting down gracefully...');
+  
+  server.close(() => {
+    console.log('HTTP server closed');
+  });
+  
+  // Give time for in-flight requests
+  await new Promise(resolve => setTimeout(resolve, 5000));
+  
+  // Close database connections
+  await db.close();
+  
+  process.exit(0);
+};
+
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
+```
+
+## What Unfault Detects
+
+- Missing SIGTERM/SIGINT handlers
+- server.close() not called
+- No connection draining logic
+
+## Auto-Fix
+
+Unfault can add graceful shutdown handlers with proper cleanup.
+
+## Related Rules
+
+- [go.graceful_shutdown](/docs/reference/rules/go/graceful-shutdown/)
+- [python.graceful_shutdown](/docs/reference/rules/python/graceful-shutdown/)

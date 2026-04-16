@@ -1,0 +1,57 @@
+---
+title: "typescript.regex_compile"
+description: Detects regex compilation inside loops or hot paths.
+slug: docs/reference/rules/typescript/regex-compile
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Performance" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects regex compilation inside loops or hot paths.
+
+## Why It Matters
+
+Regex in loops:
+
+- **Parses repeatedly** - Same pattern compiled per iteration
+- **Wastes CPU** - 10-100x slower than cached
+- **Hurts latency** - Measurable request delays
+
+## Example
+
+```typescript
+// ❌ Before (compiling in loop)
+for (const line of lines) {
+  const match = new RegExp('\\d+').exec(line); // Compiles every iteration!
+  if (match) {
+    count++;
+  }
+}
+```
+
+```typescript
+// ✅ After (compile once)
+const numberRegex = /\d+/;
+
+for (const line of lines) {
+  if (numberRegex.test(line)) {
+    count++;
+  }
+}
+```
+
+## What Unfault Detects
+
+- new RegExp() inside loops
+- Regex compilation in request handlers
+- Dynamic regex patterns that could be static
+
+## Auto-Fix
+
+Unfault can hoist regex to module level constants.
+
+## Related Rules
+
+- [go.regex_compile](/docs/reference/rules/go/regex-compile/)
+- [python.regex_compile](/docs/reference/rules/python/regex-compile/)

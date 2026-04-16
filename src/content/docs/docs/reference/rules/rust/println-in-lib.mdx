@@ -1,0 +1,54 @@
+---
+title: "rust.println_in_lib"
+description: Detects println!/eprintln! in library code.
+slug: docs/reference/rules/rust/println-in-lib
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Maintainability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects println!/eprintln! in library code instead of proper logging.
+
+## Why It Matters
+
+Print statements in libs:
+
+- **No log levels** - Can't filter output
+- **No context** - Missing timestamps, trace IDs
+- **Pollutes stdout** - Interferes with user output
+
+## Example
+
+```rust
+// ❌ Before (raw print in library)
+pub fn process(data: &[u8]) -> Result<()> {
+    println!("Processing {} bytes", data.len());
+    // ...
+}
+```
+
+```rust
+// ✅ After (use tracing or log)
+use tracing::debug;
+
+pub fn process(data: &[u8]) -> Result<()> {
+    debug!(bytes = data.len(), "Processing data");
+    // ...
+}
+```
+
+## What Unfault Detects
+
+- println! in lib.rs or lib crates
+- eprintln! for error logging
+- dbg! left in production code
+
+## Auto-Fix
+
+Unfault can convert to tracing macros (debug!, info!, warn!, error!).
+
+## Related Rules
+
+- [rust.missing_structured_logging](/docs/reference/rules/rust/missing-structured-logging/)
+- [go.missing_structured_logging](/docs/reference/rules/go/missing-structured-logging/)

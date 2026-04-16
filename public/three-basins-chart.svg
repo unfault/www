@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500">
+  <defs>
+    <linearGradient id="loopGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff4db0;stop-opacity:0.15" />
+      <stop offset="100%" style="stop-color:#ff4db0;stop-opacity:0.05" />
+    </linearGradient>
+    <linearGradient id="specGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff4db0;stop-opacity:0.25" />
+      <stop offset="100%" style="stop-color:#ff4db0;stop-opacity:0.1" />
+    </linearGradient>
+    <linearGradient id="driftGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff4db0;stop-opacity:0.4" />
+      <stop offset="100%" style="stop-color:#ff4db0;stop-opacity:0.15" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="900" height="500" fill="#fafafa"/>
+  
+  <!-- Title -->
+  <text x="450" y="45" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="600" fill="#1a1a1a">The Three Failure Basins</text>
+  <text x="450" y="72" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#666">How agent sessions spiral before you notice</text>
+  
+  <!-- Basin containers -->
+  <!-- Loop Basin -->
+  <g transform="translate(50, 110)">
+    <rect width="250" height="340" rx="16" fill="url(#loopGrad)" stroke="#ff4db0" stroke-opacity="0.3" stroke-width="2"/>
+    
+    <!-- Icon circle -->
+    <circle cx="125" cy="50" r="30" fill="#ff4db0" fill-opacity="0.1" stroke="#ff4db0" stroke-width="2"/>
+    <!-- Loop icon (circular arrows) -->
+    <path d="M125 32 L125 28 M125 72 L125 68 M107 50 L103 50 M147 50 L143 50" stroke="#ff4db0" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="125" cy="50" r="14" fill="none" stroke="#ff4db0" stroke-width="2.5"/>
+    <path d="M125 36 L128 40 L122 40 Z" fill="#ff4db0"/>
+    
+    <!-- Title -->
+    <text x="125" y="105" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#1a1a1a">Loop</text>
+    
+    <!-- Subtitle -->
+    <text x="125" y="130" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#ff4db0" font-weight="600">REPETITIVE STALLS</text>
+    
+    <!-- Divider -->
+    <line x1="40" y1="150" x2="210" y2="150" stroke="#ff4db0" stroke-opacity="0.2" stroke-width="1"/>
+    
+    <!-- Symptoms -->
+    <text x="125" y="180" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#666" letter-spacing="1">SYMPTOMS</text>
+    
+    <text x="125" y="210" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#333">Symbol repetition</text>
+    <text x="125" y="235" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#333">Novelty collapse</text>
+    <text x="125" y="260" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#333">Logic churn</text>
+    
+    <!-- What it looks like -->
+    <text x="125" y="295" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#666" letter-spacing="1">LOOKS LIKE</text>
+    
+    <text x="125" y="320" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#555" font-style="italic">"Rewrites same code"</text>
+  </g>
+  
+  <!-- Spec Basin -->
+  <g transform="translate(325, 110)">
+    <rect width="250" height="340" rx="16" fill="url(#specGrad)" stroke="#ff4db0" stroke-opacity="0.5" stroke-width="2"/>
+    
+    <!-- Icon circle -->
+    <circle cx="125" cy="50" r="30" fill="#ff4db0" fill-opacity="0.15" stroke="#ff4db0" stroke-width="2"/>
+    <!-- Document icon -->
+    <rect x="108" y="32" width="34" height="36" rx="3" fill="none" stroke="#ff4db0" stroke-width="2.5"/>
+    <line x1="116" y1="45" x2="134" y2="45" stroke="#ff4db0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="116" y1="53" x2="134" y2="53" stroke="#ff4db0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="116" y1="61" x2="128" y2="61" stroke="#ff4db0" stroke-width="2" stroke-linecap="round"/>
+    
+    <!-- Title -->
+    <text x="125" y="105" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#1a1a1a">Spec</text>
+    
+    <!-- Subtitle -->
+    <text x="125" y="130" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#ff4db0" font-weight="600">ALIGNMENT DEBT</text>
+    
+    <!-- Divider -->
+    <line x1="40" y1="150" x2="210" y2="150" stroke="#ff4db0" stroke-opacity="0.3" stroke-width="1"/>
+    
+    <!-- Symptoms -->
+    <text x="125" y="180" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#666" letter-spacing="1">SYMPTOMS</text>
+    
+    <text x="125" y="210" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#333">Instruction repeats</text>
+    <text x="125" y="235" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#333">Corrective keywords</text>
+    <text x="125" y="260" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#333">Goal restating</text>
+    
+    <!-- What it looks like -->
+    <text x="125" y="295" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#666" letter-spacing="1">LOOKS LIKE</text>
+    
+    <text x="125" y="320" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#555" font-style="italic">"Actually, I meant..."</text>
+  </g>
+  
+  <!-- Drift Basin -->
+  <g transform="translate(600, 110)">
+    <rect width="250" height="340" rx="16" fill="url(#driftGrad)" stroke="#ff4db0" stroke-opacity="0.6" stroke-width="2"/>
+    
+    <!-- Icon circle -->
+    <circle cx="125" cy="50" r="30" fill="#ff4db0" fill-opacity="0.2" stroke="#ff4db0" stroke-width="2"/>
+    <!-- Location/drift icon -->
+    <path d="M125 32 C115 32 107 40 107 50 C107 62 125 72 125 72 C125 72 143 62 143 50 C143 40 135 32 125 32 Z" fill="none" stroke="#ff4db0" stroke-width="2.5"/>
+    <circle cx="125" cy="48" r="6" fill="#ff4db0"/>
+    
+    <!-- Title -->
+    <text x="125" y="105" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#1a1a1a">Drift</text>
+    
+    <!-- Subtitle -->
+    <text x="125" y="130" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#ff4db0" font-weight="600">GROUNDING FAILURE</text>
+    
+    <!-- Divider -->
+    <line x1="40" y1="150" x2="210" y2="150" stroke="#ff4db0" stroke-opacity="0.4" stroke-width="1"/>
+    
+    <!-- Symptoms -->
+    <text x="125" y="180" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#666" letter-spacing="1">SYMPTOMS</text>
+    
+    <text x="125" y="210" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#333">Hallucinated paths</text>
+    <text x="125" y="235" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#333">Ignores user files</text>
+    <text x="125" y="260" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#333">Context mismatch</text>
+    
+    <!-- What it looks like -->
+    <text x="125" y="295" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#666" letter-spacing="1">LOOKS LIKE</text>
+    
+    <text x="125" y="320" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#555" font-style="italic">"Wrong file entirely"</text>
+  </g>
+  
+  <!-- Footer -->
+  <text x="450" y="480" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#999">unlost.unfault.dev</text>
+</svg>

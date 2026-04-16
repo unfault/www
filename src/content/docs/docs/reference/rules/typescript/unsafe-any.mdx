@@ -1,0 +1,88 @@
+---
+title: "typescript.unsafe_any"
+description: Detects usage of any type that bypasses type safety.
+slug: docs/reference/rules/typescript/unsafe-any
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="Medium" variant="note" />
+
+Detects usage of `any` type that bypasses type safety.
+
+## Why It Matters
+
+`any` defeats TypeScript's purpose:
+
+- **No type checking** - Errors pass through compile time
+- **Runtime crashes** - TypeErrors in production
+- **Broken refactoring** - Can't track what uses what
+- **Contagious** - Spreads through the codebase
+
+## Example
+
+```typescript
+// ❌ Before
+function process(data: any) {
+    return data.foo.bar.baz;  // No type checking!
+}
+
+const response: any = await fetch(url);
+```
+
+```typescript
+// ✅ After
+interface Data {
+    foo: { bar: { baz: string } };
+}
+
+function process(data: Data) {
+    return data.foo.bar.baz;  // Type checked
+}
+
+interface ApiResponse {
+    users: User[];
+}
+const response = await fetch(url);
+const data: ApiResponse = await response.json();
+```
+
+## What Unfault Detects
+
+- Explicit `any` type annotations
+- Implicit `any` (when noImplicitAny is off)
+- `any` in function parameters
+
+## Auto-Fix
+
+Unfault suggests `unknown` as a starting point, requiring explicit type checks.
+
+## Better Alternatives
+
+```typescript
+// Unknown - safe any
+function process(data: unknown) {
+    if (typeof data === 'object' && data !== null) {
+        // Now TypeScript knows it's an object
+    }
+}
+
+// Generics for flexibility
+function identity<T>(value: T): T {
+    return value;
+}
+
+// Type guards
+function isUser(obj: unknown): obj is User {
+    return typeof obj === 'object' && obj !== null && 'id' in obj;
+}
+
+// Zod for runtime validation
+import { z } from 'zod';
+const UserSchema = z.object({ id: z.number(), name: z.string() });
+const user = UserSchema.parse(untrustedData);
+```
+
+## Related Rules
+
+- [go.type_assertion_no_ok](/docs/reference/rules/go/type-assertion-no-ok/)

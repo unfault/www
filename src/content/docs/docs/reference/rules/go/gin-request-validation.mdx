@@ -1,0 +1,63 @@
+---
+title: "go.gin.request_validation"
+description: Detects Gin handlers without request validation.
+slug: docs/reference/rules/go/gin-request-validation
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects Gin handlers without request validation.
+
+## Why It Matters
+
+Missing request validation:
+
+- **Invalid data** - Malformed input causes errors
+- **Security risks** - Unvalidated input enables attacks
+- **Poor UX** - Users get cryptic errors
+
+## Example
+
+```go
+// ❌ Before (no validation)
+func CreateUser(c *gin.Context) {
+    var user User
+    c.BindJSON(&user)  // No error handling!
+    // process user...
+}
+```
+
+```go
+// ✅ After (with validation)
+type CreateUserRequest struct {
+    Name  string `json:"name" binding:"required,min=1,max=100"`
+    Email string `json:"email" binding:"required,email"`
+}
+
+func CreateUser(c *gin.Context) {
+    var req CreateUserRequest
+    if err := c.ShouldBindJSON(&req); err != nil {
+        c.JSON(http.StatusBadRequest, gin.H{
+            "error": err.Error(),
+        })
+        return
+    }
+    // process validated request...
+}
+```
+
+## What Unfault Detects
+
+- BindJSON without error handling
+- Missing struct validation tags
+- Handlers without request binding
+
+## Auto-Fix
+
+Unfault can add proper ShouldBind patterns with error handling.
+
+## Related Rules
+
+- [go.echo.request_validation](/docs/reference/rules/go/echo-request-validation/)

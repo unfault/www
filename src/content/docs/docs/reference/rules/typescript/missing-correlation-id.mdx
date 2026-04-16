@@ -1,0 +1,58 @@
+---
+title: "typescript.missing_correlation_id"
+description: Detects HTTP handlers without correlation ID propagation.
+slug: docs/reference/rules/typescript/missing-correlation-id
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Observability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects HTTP handlers without correlation ID propagation for distributed tracing.
+
+## Why It Matters
+
+Missing correlation IDs:
+
+- **Break tracing** - Can't follow requests across services
+- **Hinder debugging** - No way to correlate logs
+- **Increase MTTR** - Slower incident resolution
+
+## Example
+
+```typescript
+// ❌ Before (no correlation ID)
+app.get('/users/:id', async (req, res) => {
+  const user = await userService.getUser(req.params.id);
+  res.json(user);
+});
+```
+
+```typescript
+// ✅ After (with correlation ID)
+import { v4 as uuid } from 'uuid';
+
+app.use((req, res, next) => {
+  req.correlationId = req.headers['x-correlation-id'] as string || uuid();
+  res.setHeader('x-correlation-id', req.correlationId);
+  next();
+});
+
+app.get('/users/:id', async (req, res) => {
+  const user = await userService.getUser(req.params.id, {
+    correlationId: req.correlationId,
+  });
+  res.json(user);
+});
+```
+
+## What Unfault Detects
+
+- Handlers without correlation ID extraction
+- Missing correlation ID header forwarding
+- Logs without correlation context
+
+## Related Rules
+
+- [typescript.missing_structured_logging](/docs/reference/rules/typescript/missing-structured-logging/)
+- [go.missing_correlation_id](/docs/reference/rules/go/missing-correlation-id/)

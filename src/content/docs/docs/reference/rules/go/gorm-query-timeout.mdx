@@ -1,0 +1,57 @@
+---
+title: "go.gorm.query_timeout"
+description: Detects GORM queries without timeout configuration.
+slug: docs/reference/rules/go/gorm-query-timeout
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects GORM queries without timeout configuration.
+
+## Why It Matters
+
+Queries without timeouts:
+
+- **Resource blocking** - Slow queries hold connections indefinitely
+- **Cascading failures** - Database issues propagate to application
+- **Poor user experience** - Requests hang without feedback
+
+## Example
+
+```go
+// ❌ Before (no query timeout)
+func GetUser(id uint) (*User, error) {
+    var user User
+    err := db.First(&user, id).Error
+    return &user, err
+}
+```
+
+```go
+// ✅ After (with context timeout)
+func GetUser(ctx context.Context, id uint) (*User, error) {
+    ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+    defer cancel()
+    
+    var user User
+    err := db.WithContext(ctx).First(&user, id).Error
+    return &user, err
+}
+```
+
+## What Unfault Detects
+
+- GORM queries without context
+- Missing WithContext calls
+- Hardcoded long timeout values
+
+## Auto-Fix
+
+Unfault can wrap queries with context timeout patterns.
+
+## Related Rules
+
+- [go.http_timeout](/docs/reference/rules/go/http-timeout/)
+- [go.gorm.connection_pool](/docs/reference/rules/go/gorm-connection-pool/)

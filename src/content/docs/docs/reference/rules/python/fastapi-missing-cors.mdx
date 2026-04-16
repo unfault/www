@@ -1,0 +1,93 @@
+---
+title: "fastapi.missing_cors"
+description: Detects FastAPI app without CORS middleware configuration.
+slug: docs/reference/rules/python/fastapi-missing-cors
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="Medium" variant="note" />
+
+Detects FastAPI app without `CORSMiddleware` added.
+
+## Why It Matters
+
+Without CORS configuration:
+
+- **Browser requests fail** - Browsers block cross-origin requests by default
+- **Frontend can't call API** - Your React/Vue/Angular app gets CORS errors
+- **Mobile web broken** - WebViews have the same restrictions
+- **Development pain** - Works with curl but fails in browsers
+
+If your API serves web clients from different origins, CORS is mandatory.
+
+## Example
+
+```python
+# ❌ Before
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/api/users")
+def get_users():
+    return users
+```
+
+Browser requests from `https://myapp.com` to `https://api.myapp.com` fail with CORS error.
+
+```python
+# ✅ After
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://myapp.com"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["*"],
+)
+
+@app.get("/api/users")
+def get_users():
+    return users
+```
+
+## What Unfault Detects
+
+- FastAPI app without `CORSMiddleware`
+- CORS middleware with `allow_origins=["*"]` and `allow_credentials=True` (security issue)
+
+## Auto-Fix
+
+Unfault adds `CORSMiddleware` with sensible defaults. Review and restrict origins for production.
+
+## Security Considerations
+
+```python
+# DANGEROUS: Don't do this
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Allows any origin
+    allow_credentials=True,  # Sends cookies
+)
+
+# SAFE: Be specific
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://myapp.com",
+        "https://staging.myapp.com",
+    ],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+```
+
+## Related Rules
+
+- [rust.axum.missing_cors](/docs/reference/rules/rust/axum-missing-cors/)

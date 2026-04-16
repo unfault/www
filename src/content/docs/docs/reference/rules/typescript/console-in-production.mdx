@@ -1,0 +1,72 @@
+---
+title: "typescript.console_in_production"
+description: Detects console.log statements that should use proper logging.
+slug: docs/reference/rules/typescript/console-in-production
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Observability" variant="note" /> <Badge text="Low" variant="tip" />
+
+Detects `console.log` statements that should use proper logging.
+
+## Why It Matters
+
+Console.log is inadequate for production:
+
+- **No structure** - Can't query or filter logs
+- **No levels** - Can't distinguish info from errors
+- **Performance** - Synchronous and blocks the event loop
+- **No context** - Missing timestamps, request IDs, etc.
+
+## Example
+
+```typescript
+// ❌ Before
+console.log(`User ${userId} logged in`);
+console.error('Error:', error);
+```
+
+```typescript
+// ✅ After
+import pino from 'pino';
+const logger = pino();
+
+logger.info({ userId }, 'user logged in');
+logger.error({ err: error }, 'operation failed');
+```
+
+## What Unfault Detects
+
+- `console.log`, `console.error`, `console.warn`
+- `console.debug`, `console.info`
+
+## Auto-Fix
+
+Unfault converts to structured logger calls.
+
+## Logging Libraries
+
+```typescript
+// Pino (fast, structured)
+import pino from 'pino';
+const logger = pino({ level: 'info' });
+logger.info({ userId }, 'message');
+
+// Winston (feature-rich)
+import winston from 'winston';
+const logger = winston.createLogger({
+    format: winston.format.json(),
+});
+logger.info('message', { userId });
+
+// Bunyan
+import bunyan from 'bunyan';
+const logger = bunyan.createLogger({ name: 'app' });
+logger.info({ userId }, 'message');
+```
+
+## Related Rules
+
+- [python.missing_structured_logging](/docs/reference/rules/python/missing-structured-logging/)
+- [go.missing_structured_logging](/docs/reference/rules/go/missing-structured-logging/)

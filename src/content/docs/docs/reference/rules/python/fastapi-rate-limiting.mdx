@@ -1,0 +1,52 @@
+---
+title: "python.fastapi.rate_limiting"
+description: Detects FastAPI endpoints without rate limiting.
+slug: docs/reference/rules/python/fastapi-rate-limiting
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects FastAPI endpoints without rate limiting.
+
+## Why It Matters
+
+Missing rate limiting:
+
+- **DoS attacks** - Attackers overwhelm service
+- **Resource exhaustion** - One client hogs resources
+- **Cost explosion** - Unbounded API usage
+
+## Example
+
+```python
+# ❌ Before (no rate limiting)
+@app.post("/api/login")
+async def login(creds: Credentials):
+    return await authenticate(creds)
+```
+
+```python
+# ✅ After (with rate limiting)
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+
+@app.post("/api/login")
+@limiter.limit("5/minute")
+async def login(request: Request, creds: Credentials):
+    return await authenticate(creds)
+```
+
+## What Unfault Detects
+
+- Login endpoints without rate limits
+- Public APIs without throttling
+- Missing slowapi or similar middleware
+
+## Related Rules
+
+- [typescript.rate_limiting](/docs/reference/rules/typescript/rate-limiting/)

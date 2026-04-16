@@ -1,0 +1,67 @@
+---
+title: "go.cpu_in_hot_path"
+description: Detects CPU-intensive operations in hot code paths.
+slug: docs/reference/rules/go/cpu-in-hot-path
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Performance" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects CPU-intensive operations (reflection, regex, JSON marshaling) in frequently-called code paths.
+
+## Why It Matters
+
+CPU work in hot paths causes:
+
+- **Increased latency** - P99 latency spikes
+- **Reduced throughput** - Less requests per second
+- **Higher costs** - Need more instances to handle load
+- **Poor scaling** - Performance degrades under load
+
+## Example
+
+```go
+// ❌ Before (expensive in loop)
+func processItems(items []Item) {
+    for _, item := range items {
+        json.Marshal(item) // Reflection on every iteration
+        reflect.TypeOf(item) // Even more expensive
+    }
+}
+```
+
+```go
+// ✅ After (optimized)
+func processItems(items []Item) {
+    // Batch marshal if needed
+    data, _ := json.Marshal(items)
+    
+    // Or pre-compute type information
+    itemType := reflect.TypeOf(Item{})
+    for _, item := range items {
+        // Use cached type info
+    }
+}
+```
+
+## What Unfault Detects
+
+- `reflect` package usage in loops
+- JSON marshal/unmarshal in hot paths
+- Regex operations in loops (use pre-compiled patterns)
+- Hash computations in tight loops
+
+## Auto-Fix
+
+Unfault suggests moving expensive operations out of loops or pre-computing values.
+
+<Aside type="tip">
+Use code generation tools like `easyjson` or `ffjson` to avoid runtime reflection for JSON marshaling in performance-critical paths.
+</Aside>
+
+## Related Rules
+
+- [go.regex_compile](/docs/reference/rules/go/regex-compile/)
+- [go.reflect_in_hot_path](/docs/reference/rules/go/reflect-in-hot-path/)
+- [python.cpu_in_event_loop](/docs/reference/rules/python/cpu-in-event-loop/)

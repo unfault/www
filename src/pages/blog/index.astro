@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
+);
+
+function formatDate(date: Date | string | undefined): string {
+  if (!date) return '';
+  return new Date(date).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+}
+---
+
+<BaseLayout
+  title="Blog - Unfault"
+  description="Thoughts on building AI-assisted software with intention"
+  activeNav="blog"
+>
+  <!-- Hero Section -->
+  <section class="relative px-6 py-20 sm:py-28 lg:py-36">
+   <div class="absolute inset-0 bg-[linear-gradient(135deg,hsl(55deg_100%_50%)_27%,hsl(54deg_100%_65%)_33%,hsl(54deg_100%_73%)_42%,hsl(53deg_100%_80%)_55%,hsl(53deg_100%_87%)_70%,hsl(53deg_100%_93%)_85%,hsl(0deg_0%_100%)_100%)] pointer-events-none"></div>
+    <div class="absolute inset-0 bg-accent-grid opacity-[0.08] pointer-events-none"></div>
+    <div class="relative mx-auto max-w-4xl text-center">
+      <p class="text-sm font-normal uppercase text-ink/70 tracking-wider mb-4">
+        Blog
+      </p>
+      <h1 class="text-4xl sm:text-5xl lg:text-7xl font-normal tracking-tight leading-[1.05] mb-6">
+        Building software with intention
+      </h1>
+      <p class="text-xl sm:text-2xl text-ink/70 leading-relaxed max-w-2xl mx-auto">
+        Thoughts on code quality, production patterns, and the craft of building software that lasts.
+      </p>
+    </div>
+  </section>
+
+  <!-- Blog Posts -->
+  <section class="px-6 py-16 sm:py-24 lg:py-32 bg-soft/30">
+    <div class="mx-auto max-w-4xl">
+      <div class="grid gap-8">
+        {posts.map((post) => (
+          <article class="bg-white rounded-2xl p-8 sm:p-10 border border-ink/10 hover:border-yellow/50 transition-all duration-300 group">
+            <div class="flex items-center gap-4 mb-4">
+              <time class="text-sm text-ink-subtle">{formatDate(post.data.date)}</time>
+            </div>
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-normal tracking-tight text-ink mb-4 group-hover:text-teal transition-colors">
+              <a href={`/blog/${post.slug}`}>
+                {post.data.title}
+              </a>
+            </h2>
+            <p class="text-lg text-ink-subtle leading-relaxed mb-8">
+              {post.data.description}
+            </p>
+            <a
+              href={`/blog/${post.slug}`}
+              class="inline-flex items-center text-teal font-medium hover:text-teal/80 transition-colors text-base"
+            >
+              Read more
+              <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </a>
+          </article>
+        ))}
+      </div>
+
+      {posts.length === 0 && (
+        <div class="text-center py-12">
+          <p class="text-ink-subtle">
+            No articles yet. Check back soon.
+          </p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="px-6 py-20 sm:py-28 lg:py-36 bg-teal text-white">
+    <div class="mx-auto max-w-4xl text-center space-y-8">
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight leading-tight">
+        Try unfault now
+      </h2>
+      <p class="text-xl text-white/70 leading-relaxed max-w-xl mx-auto">
+        Get cognitive context on your code and understand what it means and does while you're writing it.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center max-w-md mx-auto">
+        <a href="https://github.com/anomalyco/unfault" class="px-8 py-4 bg-yellow text-ink font-medium rounded-full hover:bg-yellow/90 transition-colors text-base text-center">
+          Get started
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

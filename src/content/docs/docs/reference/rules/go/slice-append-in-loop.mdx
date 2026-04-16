@@ -1,0 +1,59 @@
+---
+title: "go.slice_append_in_loop"
+description: Detects inefficient slice append patterns in loops.
+slug: docs/reference/rules/go/slice-append-in-loop
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Performance" variant="note" /> <Badge text="Low" variant="tip" />
+
+Detects slice appends in loops without pre-allocation, causing repeated reallocations.
+
+## Why It Matters
+
+Appending without pre-allocation:
+
+- **Multiple reallocations** - Slice grows exponentially, copying each time
+- **Memory churn** - Old backing arrays become garbage
+- **GC pressure** - More work for garbage collector
+
+## Example
+
+```go
+// ❌ Before (grows slice repeatedly)
+var result []Item
+for _, id := range ids {
+    result = append(result, fetchItem(id))
+}
+```
+
+```go
+// ✅ After (pre-allocated)
+result := make([]Item, 0, len(ids))
+for _, id := range ids {
+    result = append(result, fetchItem(id))
+}
+```
+
+## What Unfault Detects
+
+- `append()` in loops without `make([]T, 0, n)` initialization
+- Growing slices without capacity hint when size is known
+
+## Auto-Fix
+
+Unfault adds slice pre-allocation:
+
+```go
+result := make([]Item, 0, len(ids))
+```
+
+<Aside type="tip">
+If the exact size is unknown, estimate a reasonable upper bound. Over-allocating slightly is better than multiple reallocations.
+</Aside>
+
+## Related Rules
+
+- [go.slice_memory_leak](/docs/reference/rules/go/slice-memory-leak/)
+- [go.map_without_size_hint](/docs/reference/rules/go/map-without-size-hint/)

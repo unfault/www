@@ -1,0 +1,331 @@
+---
+title: "The Shape of a Spiral"
+description: "Why I stopped detecting emotions and started modeling agent trajectory."
+date: 2026-02-16
+---
+
+There's a moment when you know you've lost the thread with an AI coding agent. The model keeps circling, rewriting the same function, touching the same five files. You're not frustrated yet, but something feels off. That feeling has a shape. We studied what it actually looks like.
+
+> [Unlost](https://unlost.unfault.dev/) gently tells your agents when to stop frustrating you.
+
+<div class="my-8 p-6 bg-pink/5 border-l-4 border-pink rounded-r-2xl shadow-sm">
+  <div class="flex items-center gap-3 mb-2">
+    <svg class="w-5 h-5 text-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#ff4db0" }}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 16v-4" />
+      <path d="M12 8h.01" />
+    </svg>
+    <span class="text-xs font-bold text-pink uppercase tracking-wider" style={{ color: "#ff4db0" }}>What is Unlost?</span>
+  </div>
+  <p class="text-sm text-ink/80 leading-relaxed italic">
+        
+    Unlost is an open source local-only CLI that offers broadly three main tools:
+
+    * A companion to your favorite coding agent that keeps it on track before you
+    grow frustrated
+    * A recall utility that helps you bring back context when you forgot where you
+    were a few days or months ago
+    * A query interface to understand what was the context of a particular change
+    or file
+  </p>
+</div>
+
+## The Problem
+
+It started with a performance bottleneck. When I first built `unlost replay`, it was just an afterthought: a way to backfill memory from old Claude Code or OpenCode transcripts. The problem was that I was burning my LLM budget while waiting half an hour for replays to complete.
+
+<div class="my-8 p-6 bg-pink/5 border-l-4 border-pink rounded-r-2xl shadow-sm">
+  <div class="flex items-center gap-3 mb-2">
+    <svg class="w-5 h-5 text-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#ff4db0" }}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 16v-4" />
+      <path d="M12 8h.01" />
+    </svg>
+    <span class="text-xs font-bold text-pink uppercase tracking-wider" style={{ color: "#ff4db0" }}>What's a capsule?</span>
+  </div>
+  <p class="text-sm text-ink/80 leading-relaxed italic">
+    An Intent Capsule is the atomic unit of agent memory: a structured snapshot that
+    distills messy chat into a queryable record of decisions, rationale, and code
+    symbols. In a nutshell, a capsule is the basic unit of information Unlost uses
+    to perform any work: recall, query or intervention.
+  </p>
+</div>
+
+That was the extent of it. Just a performance problem. Make replay faster.
+
+## The Experiment
+
+To figure out where I could cut costs, I needed data. I created what I called the **Marathon** datasets: real-world sessions spanning 300, 700, even 1,200 turns. The question I wanted to answer was simple: could I build these capsules without calling an LLM on every single turn?
+
+When I analyzed the data, I noticed that about 42% of turns were what I started calling "Pivotal" moments, turns where the user (well, me) set strong decisions or goals. The rest looked like incremental noise: refinements, clarifications, routine execution. You know, the typical "carry on." I thought I could just ignore those 58% completely.
+
+## The First Surprise: You Can't Skip Turns for Search
+
+When I tested retrieval on compressed capsules versus raw dialogue, I was surprised. Raw text embeddings achieved 88.5% recall while my "smart" heuristic extraction only reached 73.9%.
+
+The signal I needed for search was hiding in the turns I'd labeled as "noise." The core semantic context (decisions, rationale, intent) was buried in the middle of apparently incremental exchanges. I couldn't just throw away 58% of the conversation and expect good retrieval.
+
+<div class="my-8 p-6 bg-white border border-ink/5 rounded-2xl shadow-sm">
+  <h4 class="text-[10px] font-bold text-ink/40 uppercase tracking-widest mb-6 text-center">
+    Raw Text Wins
+  </h4>
+  <div class="space-y-4 max-w-sm mx-auto">
+    <div class="space-y-1">
+      <div class="flex justify-between text-[10px] font-bold uppercase tracking-tight">
+        <span class="text-ink/60">Raw Text (No LLM)</span>
+        <span class="text-pink" style={{ color: "#ff4db0" }}>88.5%</span>
+      </div>
+      <div class="w-full h-2 bg-ink/5 rounded-full overflow-hidden">
+        <div class="h-full bg-pink w-[88.5%]" style={{ backgroundColor: "#ff4db0" }}></div>
+      </div>
+    </div>
+    <div class="space-y-1">
+      <div class="flex justify-between text-[10px] font-bold uppercase tracking-tight">
+        <span class="text-ink/60">Heuristic Extraction</span>
+        <span class="text-ink/40">73.9%</span>
+      </div>
+      <div class="w-full h-2 bg-ink/5 rounded-full overflow-hidden">
+        <div class="h-full bg-ink/20 w-[74%]" style={{ backgroundColor: "#2a2a2a33" }}></div>
+      </div>
+    </div>
+  </div>
+  <p class="mt-6 text-[11px] text-ink/50 italic text-center leading-relaxed">
+    You cannot classify your way out of this. The signal is distributed
+    across every turn, not concentrated in "important" ones.
+  </p>
+</div>
+
+This meant I had to separate two concerns: what to **embed** for search versus what to **extract** with an LLM.
+
+Embedding is cheap and local. It gives you searchable memory. But extraction is what gives you understanding: why a trajectory is spiraling, what the user's rationale was, whether a decision conflict is brewing. Keywords alone can't detect "logic churn" or "decision conflict." You need an LLM to build structured memory of *why* things happened, not just *what* was said.
+
+So I couldn't skip turns entirely, but I could be selective. Embed everything (for search). Extract only pivotal turns (for understanding).
+
+That solved the retrieval problem. But it didn't tell me anything about when sessions go wrong. For that, I had to look at something else entirely.
+
+## The Second Surprise: Emotion is Too Late
+
+I went looking for those "pivotal" moments where frustration spikes, the ones where the user finally snaps and the agent finally fails. But in a 700-turn session, failure didn't happen at turn 699. It started at turn 400.
+
+I watched the pattern repeat across multiple sessions: the agent touches the same five files over and over, logic churns, plans change every turn but the underlying symbols stay static. These weren't discrete "pivotal" moments. They were incremental turns that looked routine on the surface but were actually the beginning of a negative spiral.
+
+> **Friction isn't a spike. It's a build-up.**
+
+It's a slope. By the time I would say "Wait, that's not right," I would already be on the trajectory and the cost to undo the drift was already ruinous.
+
+<div class="my-8 p-6 bg-white border border-ink/5 rounded-2xl shadow-sm flex flex-col items-center text-left">
+  <h4 class="text-[10px] font-bold text-ink/40 uppercase tracking-widest mb-6">
+    The Collaboration Imbalance
+  </h4>
+  <div class="w-full max-w-md h-8 bg-ink/5 rounded-full overflow-hidden flex border border-ink/10">
+    <div class="h-full bg-ink/20 w-[7%]" style={{ backgroundColor: "#2a2a2a33" }} title="User Token Share (7%)"></div>
+    <div class="h-full bg-pink w-[93%]" style={{ backgroundColor: "#ff4db0" }} title="Assistant Token Share (93%)"></div>
+  </div>
+  <div class="w-full max-w-md flex justify-between mt-3 px-1">
+    <div class="flex items-center gap-2">
+      <div class="w-2 h-2 rounded-full bg-ink/20" style={{ backgroundColor: "#2a2a2a33" }}></div>
+      <span class="text-[10px] font-bold text-ink/60 uppercase">User (1x)</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-[10px] font-bold text-pink uppercase" style={{ color: "#ff4db0" }}>Assistant (14x)</span>
+      <div class="w-2 h-2 rounded-full bg-pink" style={{ backgroundColor: "#ff4db0" }}></div>
+    </div>
+  </div>
+  <p class="mt-6 text-[11px] text-ink/50 italic text-center max-w-sm">
+    When the interaction becomes this lopsided, conversational fluency masks
+    factual errors. The user stops verifying and starts accepting.
+  </p>
+</div>
+
+## The Reframe: Sessions Are Trajectories
+
+So I had two failed assumptions:
+
+1. I thought I could classify turns to skip the "noise" (but signal is distributed: 88.5% vs 73.9%)
+2. I thought I could detect frustration to intervene (but emotion is lagging: turn 400 vs turn 699)
+
+Both failures pointed to the same truth: **Agent sessions are trajectories, not transactions.**
+
+I was treating sessions as discrete events when they're actually continuous. And I was waiting for emotional signals when they're always too late.
+
+This reframe isn't just my observation. Research backs it up. [Zhu et al. (2024)](https://www.nature.com/articles/s41598-024-67829-6) in Nature Scientific Reports found that conversational presentation mode increases credibility judgments even when accuracy is low. Users detect inaccuracies better in static text than in conversational agents. We're better at reviewing code than keeping track of the chat we're having with the agent.
+
+The [EASE '25 paper](https://dl.acm.org/doi/full/10.1145/3756681.3756951) confirmed the trajectory angle: repeated inaccuracies, intent misunderstanding, and context window pressure are the primary drivers of developer strain.
+
+> **Structural instability leads to Momentum, which leads to Affect (which is lagging).**
+
+If a user is angry, the agent has already lost. But if we can measure **Instability Intensity** - a weighted signal combining logic churn, symbol repetition, and grounding failure - we can intervene while the trajectory is still manageable.
+
+<div class="my-12 p-8 bg-white border border-ink/5 rounded-2xl shadow-sm">
+  <h4 class="text-sm font-semibold text-ink mb-8 uppercase tracking-wider">
+    The Trajectory Model
+  </h4>
+  <div class="w-full overflow-x-auto">
+    <svg viewBox="0 0 800 240" class="w-full h-auto" style="max-width: 100%;">
+      <line x1="50" y1="140" x2="750" y2="140" stroke="currentColor" class="text-ink/10" strokeWidth="2" strokeDasharray="4 4" />
+      <text x="50" y="130" class="text-[10px] fill-ink/40 font-bold uppercase tracking-widest">Main (Productive Goal)</text>
+
+      <circle cx="100" cy="140" r="8" fill="#22c55e" />
+      <text x="100" y="170" textAnchor="middle" class="text-[10px] fill-ink/60 font-medium font-mono">T1</text>
+      
+      <circle cx="200" cy="140" r="8" fill="#22c55e" />
+      <text x="200" y="170" textAnchor="middle" class="text-[10px] fill-ink/60 font-medium font-mono">T2</text>
+
+      <path d="M 200 140 Q 250 140, 300 80" fill="none" stroke="#ff4db0" strokeWidth="2" />
+      <circle cx="300" cy="80" r="8" fill="#ff4db0" />
+      <g transform="translate(300, 65)">
+        <rect x="-45" y="-15" width="90" height="20" rx="4" fill="#ff4db01a" />
+        <text textAnchor="middle" class="text-[9px] font-bold uppercase" style={{ fill: "#ff4db0" }}>Detect: Spec</text>
+      </g>
+      <text x="300" y="110" textAnchor="middle" class="text-[10px] fill-ink/60 font-medium font-mono">T3</text>
+
+      <line x1="300" y1="80" x2="500" y2="80" stroke="#ff4db0" strokeWidth="2" />
+      
+      <circle cx="400" cy="80" r="8" fill="#ff4db0" />
+      <text x="400" y="110" textAnchor="middle" class="text-[10px] fill-ink/60 font-medium font-mono">T4</text>
+      
+      <circle cx="500" cy="80" r="8" fill="#ff4db0" />
+      <text x="500" y="65" textAnchor="middle" class="text-[9px] font-medium italic" style={{ fill: "#ff4db099" }}>Alignment Debt Build-up</text>
+      <text x="500" y="110" textAnchor="middle" class="text-[10px] fill-ink/60 font-medium font-mono">T5</text>
+
+      <path d="M 500 80 L 500 40" stroke="#2a2a2a33" strokeWidth="1" />
+      <g transform="translate(500, 30)">
+        <text textAnchor="middle" class="text-[10px] fill-ink/40 italic">Frustration Spikes (Lagging)</text>
+      </g>
+
+      <path d="M 500 80 Q 550 80, 600 140" fill="none" stroke="#2a2a2a66" strokeWidth="2" />
+      <g transform="translate(600, 140) rotate(45)">
+        <rect x="-12" y="-12" width="24" height="24" rx="4" fill="#ff4db0" />
+      </g>
+      <text x="600" y="180" textAnchor="middle" class="text-[10px] font-bold uppercase" style={{ fill: "#ff4db0" }}>Intervention</text>
+      
+      <circle cx="700" cy="140" r="8" fill="#22c55e" />
+      <text x="700" y="170" textAnchor="middle" class="text-[10px] fill-ink/60 font-medium font-mono">T6 (Recovered)</text>
+    </svg>
+  </div>
+  <p class="mt-8 text-xs text-ink/50 italic leading-relaxed text-center">
+    By modeling the conversation as a trajectory, we detect when the session
+    "branches" into a failure basin long before the user reaches their emotional limit.
+  </p>
+</div>
+
+## What We Built
+
+Based on this reframe, I moved from binary friction detection to a stratified policy with three controller states:
+
+- **Stable**: Session is on track, no intervention needed
+- **Watch**: Early warning signals detected, monitoring closely  
+- **Intervene**: Trajectory is spiraling, time to inject guidance
+
+The key was identifying the specific flavor of failure that triggers each transition. I categorized these into three distinct basins:
+
+- **Loop**: Repetitive stalls, symbol repetition, logic churn
+- **Spec**: Alignment debt, instruction repeats, corrective keywords
+- **Drift**: Grounding failure, hallucinated paths, ignores user files
+
+<div class="my-8 md:my-12">
+  <img src="/instability-trajectory-chart.svg" alt="Chart showing how instability intensity builds over turns, progressing through Loop, Spec, and Drift basins before reaching frustration onset" class="w-full rounded-2xl shadow-sm" />
+</div>
+
+The chart shows the core insight: by the time you feel frustrated (turn 699), instability started building hundreds of turns earlier (turn 400). The intervention window is in between.
+
+I also found that as input context grows, friction rate doesn't increase linearly. It hits an inflection point between 8k and 12k tokens. Past that threshold, the probability of grounding failure or instruction misunderstanding more than doubles. This isn't agent laziness. It's structural failure of the interaction model under high context load.
+
+<div class="my-8 p-6 bg-white border border-ink/5 rounded-2xl shadow-sm">
+  <h4 class="text-sm font-semibold text-ink mb-6 uppercase tracking-wider">
+    Friction Rate vs. Context Size
+  </h4>
+  <div class="w-full overflow-x-auto">
+    <svg viewBox="0 0 800 300" class="w-full h-auto" style="min-width: 300px;">
+      <line x1="0" y1="250" x2="800" y2="250" stroke="currentColor" class="text-ink/10" strokeWidth="1" />
+      <line x1="0" y1="187.5" x2="800" y2="187.5" stroke="currentColor" class="text-ink/5" strokeWidth="1" />
+      <line x1="0" y1="125" x2="800" y2="125" stroke="currentColor" class="text-ink/5" strokeWidth="1" />
+      <line x1="0" y1="62.5" x2="800" y2="62.5" stroke="currentColor" class="text-ink/5" strokeWidth="1" />
+      <line x1="0" y1="0" x2="800" y2="0" stroke="currentColor" class="text-ink/5" strokeWidth="1" />
+
+      <rect x="20" y="225" width="140" height="25" fill="#ff4db01a" class="rounded-sm" rx="4" />
+      <text x="90" y="220" textAnchor="middle" class="text-[14px] fill-ink/40 font-medium">2.2%</text>
+      
+      <rect x="175" y="215" width="140" height="35" fill="#ff4db033" class="rounded-sm" rx="4" />
+      <text x="245" y="210" textAnchor="middle" class="text-[14px] fill-ink/40 font-medium">3.1%</text>
+      
+      <rect x="330" y="195" width="140" height="55" fill="#ff4db066" class="rounded-sm" rx="4" />
+      <text x="400" y="190" textAnchor="middle" class="text-[14px] fill-ink/60 font-bold">5.4%</text>
+      
+      <rect x="485" y="85" width="140" height="165" fill="#ff4db0cc" class="rounded-sm" rx="4" />
+      <text x="555" y="80" textAnchor="middle" class="text-[14px] font-bold" fill="#ff4db0">16.6%</text>
+      
+      <rect x="640" y="40" width="140" height="210" fill="#ff4db0" class="rounded-sm" rx="4" />
+      <text x="710" y="35" textAnchor="middle" class="text-[14px] font-bold" fill="#ff4db0">24.2%</text>
+
+      <g class="text-[12px] fill-ink/40 font-medium">
+        <text x="90" y="275" textAnchor="middle">0 - 4k</text>
+        <text x="245" y="275" textAnchor="middle">4k - 8k</text>
+        <text x="400" y="275" textAnchor="middle">8k - 12k</text>
+        <text x="555" y="275" textAnchor="middle" class="font-bold" fill="#ff4db0">12k - 16k</text>
+        <text x="710" y="275" textAnchor="middle">16k+</text>
+      </g>
+
+      <path d="M 480 85 L 460 65" stroke="#ff4db0" strokeWidth="2" fill="none" />
+      <text x="455" y="60" textAnchor="end" class="text-[12px] font-bold" fill="#ff4db0">INFLECTION</text>
+    </svg>
+  </div>
+</div>
+
+The regulator itself uses EMA-smoothed symptom channels to track basin intensity. It respects "Coffee Pauses," decaying controller state across temporal gaps so we don't misattribute human rest to agent stalls. When fluency is high and user input is passive, the controller escalates intensity because it knows the user might be blindly accepting without verifying.
+
+The interventions use a "Staff Engineer" voice: low-ego micro-agreements and one-at-a-time assumptions. Depending on urgency, Unlost can inject a **Compass Note** to clarify rationale, a **Context Anchor** to restate the goal, or an **Emergency Brake** to stop destructive execution.
+
+## Back to the Beginning
+
+So did we fix the performance problem?
+
+Yes, but not how I expected.
+
+I designed **Hybrid Replay** as the new default in v0.6.4. It works by tiering the extraction:
+
+1. **Always Index**: Every turn is embedded locally using its raw text. This preserves the 88.5% retrieval recall without a single API call.
+2. **Selective Extraction**: We run a local "Pivotal Check." If the turn shows emotional friction, corrective keywords like "actually" or "wait", or high structural churn, only then do we send it to the LLM.
+
+On one of my OpenCode datasets, about 58% of the turns were free to analyze as they didn't require the full LLM loop. Unlost is faster and cheaper in most cases.
+
+<div class="my-8 p-6 bg-pink/5 border-l-4 border-pink rounded-r-2xl shadow-sm">
+  <div class="flex items-center gap-3 mb-2">
+    <svg class="w-5 h-5 text-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#ff4db0" }}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 16v-4" />
+      <path d="M12 8h.01" />
+    </svg>
+    <span class="text-xs font-bold text-pink uppercase tracking-wider" style={{ color: "#ff4db0" }}>Why still use an LLM at all?</span>
+  </div>
+  <p class="text-sm text-ink/80 leading-relaxed italic">
+    The LLM extraction is for high-fidelity friction detection (understanding *why* a trajectory is spiraling), structured rationales for `unlost recall`, and building a memory of *why* things happened, not just *what* was said.
+  </p>
+</div>
+
+But the real win wasn't the speed. It was realizing that optimizing for speed forced me to understand what actually matters. I couldn't just skip "unimportant" turns because every turn carries signal. I couldn't just detect frustration because by then it's already too late.
+
+The performance fix became a trajectory fix.
+
+## Why This Matters
+
+For **developers**: You feel stalled because stalled states have a shape, not because the model is "bad." Early detection prevents wasted cycles and the slow escalation of frustration.
+
+For **teams**: Without a trajectory notion, teams optimize prompts and tooling around per-turn output quality. That misses the sequence signal - the pattern over time that actually predicts failure.
+
+For **tool builders**: Existing UX for agentic coding focuses on correctness and error rates. This work shows that correctness alone doesn't capture session health. A session can be "correct" turn by turn and still spiral into uselessness.
+
+## What I Still Don't Know
+
+I'm still in the early days of this research. I don't know how these thresholds generalize across developer personalities. And not all repetition is instability - deep planning or careful refactoring can look repetitive on the surface. Distinguishing productive exploration from a death spiral is an ongoing challenge.
+
+But I know one thing: the shape of the spiral is visible long before the crash. Unlost is to pull the lever while you're still in the zone.
+
+---
+
+*Unlost v0.6.4 is now live. Read the [docs](https://unlost.unfault.dev) or check the [source](https://github.com/unfault/unlost).*
+
+### References
+
+1. **Zhu, Y., Wu, Y., & Miller, J. (2024).** *Conversational presentation mode increases credibility judgements during information search with ChatGPT.* Scientific Reports (Nature). DOI: [10.1038/s41598-024-67829-6](https://www.nature.com/articles/s41598-024-67829-6)
+2. **Martinez Montes, C., & Khojah, R. (2025).** *Emotional Strain and Frustration in LLM Interactions in Software Engineering.* Proceedings of the 29th International Conference on Evaluation and Assessment in Software Engineering (EASE '25). DOI: [10.1145/3756681.3756951](https://dl.acm.org/doi/full/10.1145/3756681.3756951)

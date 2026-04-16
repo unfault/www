@@ -1,0 +1,55 @@
+---
+title: "typescript.sync_dns_lookup"
+description: Detects synchronous DNS lookups that block the event loop.
+slug: docs/reference/rules/typescript/sync-dns-lookup
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects synchronous DNS lookups that block the Node.js event loop.
+
+## Why It Matters
+
+Sync DNS lookups:
+
+- **Block event loop** - All requests stall
+- **Unpredictable latency** - DNS can take seconds
+- **Causes timeouts** - Other operations starved
+
+## Example
+
+```typescript
+// ❌ Before (blocking DNS lookup)
+import { lookupSync } from 'dns';
+
+function getHostIp(host: string): string {
+  return lookupSync(host); // Blocks!
+}
+```
+
+```typescript
+// ✅ After (async DNS resolution)
+import dns from 'dns/promises';
+
+async function getHostIp(host: string): Promise<string> {
+  const result = await dns.lookup(host);
+  return result.address;
+}
+```
+
+## What Unfault Detects
+
+- dns.lookupSync usage
+- Blocking network resolution
+- Sync operations in async context
+
+## Auto-Fix
+
+Unfault can convert to async dns.lookup.
+
+## Related Rules
+
+- [typescript.cpu_in_event_loop](/docs/reference/rules/typescript/cpu-in-event-loop/)
+- [go.sync_dns_lookup](/docs/reference/rules/go/sync-dns-lookup/)

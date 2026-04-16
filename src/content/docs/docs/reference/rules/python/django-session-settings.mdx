@@ -1,0 +1,47 @@
+---
+title: "python.django.session_settings"
+description: Detects insecure Django session configuration.
+slug: docs/reference/rules/python/django-session-settings
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Security" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects insecure Django session configuration.
+
+## Why It Matters
+
+Insecure sessions:
+
+- **Session hijacking** - Cookies sent over HTTP
+- **XSS attacks** - JavaScript can steal session
+- **Persistent compromise** - Sessions never expire
+
+## Example
+
+```python
+# ❌ Before (insecure defaults)
+SESSION_COOKIE_SECURE = False
+SESSION_COOKIE_HTTPONLY = False
+SESSION_COOKIE_AGE = 1209600 * 10  # 140 days!
+```
+
+```python
+# ✅ After (secure settings)
+SESSION_COOKIE_SECURE = True  # HTTPS only
+SESSION_COOKIE_HTTPONLY = True  # No JS access
+SESSION_COOKIE_SAMESITE = 'Lax'  # CSRF protection
+SESSION_COOKIE_AGE = 86400  # 1 day
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+```
+
+## What Unfault Detects
+
+- SESSION_COOKIE_SECURE = False
+- SESSION_COOKIE_HTTPONLY = False
+- Very long session ages
+
+## Related Rules
+
+- [python.django.secure_settings](/docs/reference/rules/python/django-secure-settings/)

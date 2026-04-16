@@ -1,0 +1,86 @@
+---
+title: "typescript.n_plus_one_queries"
+description: Detects database queries inside loops.
+slug: docs/reference/rules/typescript/n-plus-one-queries
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Performance" variant="note" /> <Badge text="High" variant="caution" />
+
+Detects database queries inside loops.
+
+## Why It Matters
+
+N+1 queries destroy performance:
+
+- **Linear scaling** - 100 items = 101 queries
+- **Database strain** - Many small queries vs few large ones
+- **Latency accumulation** - Each query adds network round-trip
+- **Hidden in code** - ORMs make it easy to trigger
+
+## Example
+
+```typescript
+// ❌ Before
+const users = await User.findAll();
+for (const user of users) {
+    const orders = await Order.findAll({ where: { userId: user.id } });
+    console.log(user.name, orders.length);
+}
+```
+
+100 users = 101 queries.
+
+```typescript
+// ✅ After
+const users = await User.findAll({
+    include: [{ model: Order }]
+});
+for (const user of users) {
+    console.log(user.name, user.orders.length);
+}
+```
+
+Now it's 1-2 queries total.
+
+## What Unfault Detects
+
+- Database calls inside loops
+- Relationship access in iterations
+- Missing eager loading
+
+## Auto-Fix
+
+Unfault adds eager loading or suggests query restructuring.
+
+## ORM Patterns
+
+```typescript
+// Prisma
+const users = await prisma.user.findMany({
+    include: { orders: true }
+});
+
+// Sequelize
+const users = await User.findAll({
+    include: [Order]
+});
+
+// TypeORM
+const users = await userRepository.find({
+    relations: ['orders']
+});
+
+// Manual batching
+const userIds = users.map(u => u.id);
+const orders = await Order.findAll({
+    where: { userId: { [Op.in]: userIds } }
+});
+const ordersByUser = groupBy(orders, 'userId');
+```
+
+## Related Rules
+
+- [python.n_plus_one_queries](/docs/reference/rules/python/n-plus-one-queries/)
+- [go.gorm.n_plus_one](/docs/reference/rules/go/gorm-n-plus-one/)

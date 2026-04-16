@@ -1,0 +1,107 @@
+---
+title: "go.missing_graceful_shutdown"
+description: Detects HTTP servers without graceful shutdown handling.
+slug: docs/reference/rules/go/graceful-shutdown
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects HTTP servers that don't handle SIGTERM for graceful shutdown, causing dropped requests during deployments.
+
+## Why It Matters
+
+Without graceful shutdown:
+
+- **Dropped requests** - In-flight requests are terminated mid-processing
+- **Data loss** - Partial writes, uncommitted transactions
+- **Connection errors** - Clients receive connection reset errors
+- **Deployment failures** - Rolling updates cause user-visible errors
+
+## Example
+
+```go
+// ❌ Before (no graceful shutdown)
+func main() {
+    http.ListenAndServe(":8080", handler)
+}
+```
+
+```go
+// ✅ After (graceful shutdown)
+func main() {
+    server := &http.Server{
+        Addr:    ":8080",
+        Handler: handler,
+    }
+
+    // Start server in goroutine
+    go func() {
+        if err := server.ListenAndServe(); err != http.ErrServerClosed {
+            log.Fatal(err)
+        }
+    }()
+
+    // Wait for interrupt signal
+    quit := make(chan os.Signal, 1)
+    signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+    <-quit
+
+    // Graceful shutdown with timeout
+    ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+    defer cancel()
+    
+    if err := server.Shutdown(ctx); err != nil {
+        log.Fatal("Server forced to shutdown:", err)
+    }
+    log.Println("Server exited gracefully")
+}
+```
+
+## What Unfault Detects
+
+- `http.ListenAndServe()` without signal handling
+- Missing `server.Shutdown()` calls
+- `log.Fatal()` in signal handlers (prevents cleanup)
+- Hardcoded exits without cleanup
+
+## Auto-Fix
+
+Unfault generates patches that add signal handling and graceful shutdown:
+
+```go
+import (
+    "context"
+    "os"
+    "os/signal"
+    "syscall"
+)
+
+// Graceful shutdown setup
+quit := make(chan os.Signal, 1)
+signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+```
+
+<Aside type="tip">
+Set Kubernetes `terminationGracePeriodSeconds` to match or exceed your server's shutdown timeout to avoid SIGKILL during deployments.
+</Aside>
+
+## Kubernetes Configuration
+
+```yaml
+spec:
+  terminationGracePeriodSeconds: 30
+  containers:
+    - name: app
+      lifecycle:
+        preStop:
+          exec:
+            command: ["/bin/sh", "-c", "sleep 5"]
+```
+
+## Related Rules
+
+- [go.http_missing_timeout](/docs/reference/rules/go/http-missing-timeout/)
+- [python.graceful_shutdown](/docs/reference/rules/python/graceful-shutdown/)
+- [rust.tokio.missing_graceful_shutdown](/docs/reference/rules/rust/tokio-missing-graceful-shutdown/)

@@ -1,0 +1,632 @@
+---
+// FeatureShowcase.astro - Modern animated feature showcase with screen wireframe
+// Features appear from behind, stay, then slide off and get replaced
+---
+
+<section class="feature-showcase">
+  <div class="showcase-container">
+    <!-- Screen Wireframe -->
+    <div class="screen-frame">
+      <!-- Browser Chrome -->
+      <div class="browser-chrome">
+        <div class="browser-dots">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+        </div>
+        <div class="browser-address">
+          <span class="address-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </span>
+          <span class="address-text">unfault.dev</span>
+        </div>
+      </div>
+      
+      <!-- Screen Content Area -->
+      <div class="screen-content">
+        <!-- Background Elements (pseudo editor) -->
+        <div class="screen-bg">
+          <div class="sidebar-mock">
+            <div class="folder-item"></div>
+            <div class="folder-item"></div>
+            <div class="file-item active"></div>
+            <div class="file-item"></div>
+            <div class="file-item"></div>
+          </div>
+          <div class="editor-mock">
+            <div class="line-numbers">
+              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span>
+            </div>
+            <div class="code-lines">
+              <div class="code-line"></div>
+              <div class="code-line short"></div>
+              <div class="code-line"></div>
+              <div class="code-line medium"></div>
+              <div class="code-line highlight"></div>
+              <div class="code-line short"></div>
+              <div class="code-line"></div>
+              <div class="code-line medium"></div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Animated Feature Cards -->
+        <div class="feature-cards">
+          <!-- Card 1: Sound Patterns -->
+          <div class="feature-card card-1" data-feature="1">
+            <div class="card-inner">
+              <div class="card-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+              </div>
+              <h3 class="card-title">Sound Patterns</h3>
+              <p class="card-desc">50+ patterns covering 4 major languages and their most popular frameworks</p>
+              <div class="card-tags">
+                <span class="tag">Python</span>
+                <span class="tag">Go</span>
+                <span class="tag">Rust</span>
+                <span class="tag">TypeScript</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Card 2: Works Everywhere -->
+          <div class="feature-card card-2" data-feature="2">
+            <div class="card-inner">
+              <div class="card-badge cyan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect width="8" height="8" x="3" y="3" rx="2"></rect>
+                  <path d="M7 11v4a2 2 0 0 0 2 2h4"></path>
+                  <rect width="8" height="8" x="13" y="13" rx="2"></rect>
+                </svg>
+              </div>
+              <h3 class="card-title">Works Everywhere</h3>
+              <div class="card-list">
+                <div class="list-item">
+                  <span class="list-label">VS Code</span>
+                  <span class="list-value">fixes as you code</span>
+                </div>
+                <div class="list-item">
+                  <span class="list-label">CLI</span>
+                  <span class="list-value">pre-commits & CI/CD</span>
+                </div>
+                <div class="list-item">
+                  <span class="list-label">AI Agents</span>
+                  <span class="list-value">context engineering</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Card 3: Thoughtful Fixes -->
+          <div class="feature-card card-3" data-feature="3">
+            <div class="card-inner">
+              <div class="card-badge pink">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="6" x2="6" y1="3" y2="15"></line>
+                  <circle cx="18" cy="6" r="3"></circle>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <path d="M18 9a9 9 0 0 1-9 9"></path>
+                </svg>
+              </div>
+              <h3 class="card-title">Thoughtful Fixes</h3>
+              <div class="card-features">
+                <div class="feature-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M20 6 9 17l-5-5"/>
+                  </svg>
+                  <span>Precise proposed fixes</span>
+                </div>
+                <div class="feature-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M20 6 9 17l-5-5"/>
+                  </svg>
+                  <span>Rationale for each issue</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Card 4: Fast Scans -->
+          <div class="feature-card card-4" data-feature="4">
+            <div class="card-inner">
+              <div class="card-badge yellow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                </svg>
+              </div>
+              <h3 class="card-title">Fast Scans</h3>
+              <div class="speed-display">
+                <span class="speed-num">~10</span>
+                <span class="speed-unit">ms</span>
+                <span class="speed-label">per file</span>
+              </div>
+              <p class="card-desc small">Near real-time to stay out of your way</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Progress Dots -->
+    <div class="progress-dots">
+      <span class="dot active" data-index="0"></span>
+      <span class="dot" data-index="1"></span>
+      <span class="dot" data-index="2"></span>
+      <span class="dot" data-index="3"></span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .feature-showcase {
+    padding: 6rem 1.5rem;
+    background: linear-gradient(180deg, #fafafa 0%, #ffffff 50%, #fafafa 100%);
+    overflow: hidden;
+  }
+
+  .showcase-container {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  /* Screen Frame */
+  .screen-frame {
+    width: 100%;
+    max-width: 800px;
+    background: #1e1e1e;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 
+      0 50px 100px -20px rgba(0, 0, 0, 0.25),
+      0 30px 60px -30px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transform: perspective(1000px) rotateX(2deg);
+  }
+
+  /* Browser Chrome */
+  .browser-chrome {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+    background: #2d2d2d;
+    border-bottom: 1px solid #3d3d3d;
+  }
+
+  .browser-dots {
+    display: flex;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .dot-red { background: #ff5f57; }
+  .dot-yellow { background: #ffbd2e; }
+  .dot-green { background: #28ca42; }
+
+  .browser-address {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: #1e1e1e;
+    border-radius: 6px;
+    max-width: 300px;
+  }
+
+  .address-icon svg {
+    width: 14px;
+    height: 14px;
+    color: #28ca42;
+  }
+
+  .address-text {
+    font-size: 13px;
+    color: #888;
+    font-family: system-ui, sans-serif;
+  }
+
+  /* Screen Content */
+  .screen-content {
+    position: relative;
+    height: 400px;
+    overflow: hidden;
+  }
+
+  /* Background Editor Mock */
+  .screen-bg {
+    display: flex;
+    height: 100%;
+    opacity: 0.3;
+  }
+
+  .sidebar-mock {
+    width: 180px;
+    padding: 16px;
+    background: #252526;
+    border-right: 1px solid #3d3d3d;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .folder-item, .file-item {
+    height: 24px;
+    background: #3d3d3d;
+    border-radius: 4px;
+  }
+
+  .folder-item {
+    width: 60%;
+  }
+
+  .file-item {
+    margin-left: 16px;
+    width: calc(100% - 16px);
+  }
+
+  .file-item.active {
+    background: #094771;
+  }
+
+  .editor-mock {
+    flex: 1;
+    display: flex;
+    padding: 16px;
+  }
+
+  .line-numbers {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 16px;
+    border-right: 1px solid #3d3d3d;
+    margin-right: 16px;
+  }
+
+  .line-numbers span {
+    font-size: 12px;
+    color: #555;
+    font-family: monospace;
+    text-align: right;
+    min-width: 20px;
+  }
+
+  .code-lines {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .code-line {
+    height: 16px;
+    background: #3d3d3d;
+    border-radius: 2px;
+    width: 80%;
+  }
+
+  .code-line.short { width: 30%; }
+  .code-line.medium { width: 60%; }
+  .code-line.highlight { 
+    background: linear-gradient(90deg, #094771 0%, #3d3d3d 100%);
+    width: 90%;
+  }
+
+  /* Feature Cards */
+  .feature-cards {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .feature-card {
+    position: absolute;
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+    opacity: 0;
+    transform: scale(0.8) translateZ(-100px);
+    pointer-events: none;
+  }
+
+  .card-inner {
+    background: white;
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: 
+      0 20px 40px rgba(0, 0, 0, 0.2),
+      0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+
+  /* Card Animation - cycle through 4 cards over 16 seconds (4s each) */
+  .card-1 { animation: cardCycle 16s infinite; animation-delay: 0s; }
+  .card-2 { animation: cardCycle 16s infinite; animation-delay: 4s; }
+  .card-3 { animation: cardCycle 16s infinite; animation-delay: 8s; }
+  .card-4 { animation: cardCycle 16s infinite; animation-delay: 12s; }
+
+  @keyframes cardCycle {
+    0% {
+      opacity: 0;
+      transform: scale(0.8) translateZ(-100px) translateY(30px);
+      filter: blur(4px);
+    }
+    5% {
+      opacity: 1;
+      transform: scale(1) translateZ(0) translateY(0);
+      filter: blur(0);
+    }
+    20% {
+      opacity: 1;
+      transform: scale(1) translateZ(0) translateY(0);
+      filter: blur(0);
+    }
+    25% {
+      opacity: 0;
+      transform: scale(1.05) translateZ(50px) translateX(100px);
+      filter: blur(4px);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.8) translateZ(-100px) translateY(30px);
+      filter: blur(4px);
+    }
+  }
+
+  /* Card Badge */
+  .card-badge {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #006b6120 0%, #006b6110 100%);
+    border: 2px solid #006b6130;
+    border-radius: 16px;
+    margin-bottom: 20px;
+  }
+
+  .card-badge svg {
+    width: 28px;
+    height: 28px;
+    color: #006b61;
+  }
+
+  .card-badge.cyan {
+    background: linear-gradient(135deg, #00d9ff20 0%, #00d9ff10 100%);
+    border-color: #00d9ff30;
+  }
+  .card-badge.cyan svg { color: #00b8d9; }
+
+  .card-badge.pink {
+    background: linear-gradient(135deg, #ff4db020 0%, #ff4db010 100%);
+    border-color: #ff4db030;
+  }
+  .card-badge.pink svg { color: #ff4db0; }
+
+  .card-badge.yellow {
+    background: linear-gradient(135deg, #facc2e20 0%, #facc2e10 100%);
+    border-color: #facc2e40;
+  }
+  .card-badge.yellow svg { color: #c4a020; }
+
+  /* Card Title */
+  .card-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin: 0 0 12px 0;
+    letter-spacing: -0.5px;
+  }
+
+  /* Card Description */
+  .card-desc {
+    font-size: 16px;
+    color: #666;
+    line-height: 1.6;
+    margin: 0 0 16px 0;
+  }
+
+  .card-desc.small {
+    font-size: 14px;
+    margin-bottom: 0;
+  }
+
+  /* Card Tags */
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag {
+    font-size: 12px;
+    font-weight: 500;
+    color: #006b61;
+    background: #006b6110;
+    padding: 6px 12px;
+    border-radius: 100px;
+  }
+
+  /* Card List */
+  .card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .list-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: #f8f8f8;
+    border-radius: 10px;
+  }
+
+  .list-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    min-width: 80px;
+  }
+
+  .list-value {
+    font-size: 13px;
+    color: #666;
+  }
+
+  /* Card Features */
+  .card-features {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .feature-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .feature-item svg {
+    width: 20px;
+    height: 20px;
+    color: #ff4db0;
+    flex-shrink: 0;
+  }
+
+  .feature-item span {
+    font-size: 16px;
+    color: #333;
+  }
+
+  /* Speed Display */
+  .speed-display {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+
+  .speed-num {
+    font-size: 48px;
+    font-weight: 300;
+    color: #1a1a1a;
+    font-family: 'Geist Mono', monospace;
+    letter-spacing: -2px;
+  }
+
+  .speed-unit {
+    font-size: 24px;
+    font-weight: 500;
+    color: #c4a020;
+  }
+
+  .speed-label {
+    font-size: 14px;
+    color: #888;
+    margin-left: 8px;
+  }
+
+  /* Progress Dots */
+  .progress-dots {
+    display: flex;
+    gap: 12px;
+    padding: 8px;
+  }
+
+  .progress-dots .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ddd;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .progress-dots .dot.active {
+    background: #006b61;
+    transform: scale(1.2);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .feature-showcase {
+      padding: 4rem 1rem;
+    }
+
+    .screen-frame {
+      transform: none;
+    }
+
+    .screen-content {
+      height: 320px;
+    }
+
+    .sidebar-mock {
+      display: none;
+    }
+
+    .feature-card {
+      max-width: 320px;
+      padding: 16px;
+    }
+
+    .card-inner {
+      padding: 24px;
+    }
+
+    .card-title {
+      font-size: 20px;
+    }
+
+    .card-desc {
+      font-size: 14px;
+    }
+
+    .speed-num {
+      font-size: 36px;
+    }
+  }
+</style>
+
+<script>
+  // Update progress dots based on current animation
+  document.addEventListener('DOMContentLoaded', () => {
+    const dots = document.querySelectorAll('.progress-dots .dot');
+    const duration = 4000; // 4 seconds per card
+    let currentIndex = 0;
+    
+    function updateDots() {
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === currentIndex);
+      });
+      currentIndex = (currentIndex + 1) % 4;
+    }
+    
+    // Initial state
+    updateDots();
+    currentIndex = 1;
+    
+    // Update every 4 seconds
+    setInterval(updateDots, duration);
+  });
+</script>

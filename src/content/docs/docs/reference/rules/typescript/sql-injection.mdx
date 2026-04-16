@@ -1,0 +1,84 @@
+---
+title: "typescript.sql_injection"
+description: Detects SQL queries built with string concatenation or template literals.
+slug: docs/reference/rules/typescript/sql-injection
+---
+
+import { Badge, Aside } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="Critical" variant="danger" /> <Badge text="Common in Incidents" variant="caution" />
+
+Detects SQL queries built with string concatenation or template literals.
+
+## Why It Matters
+
+SQL injection enables attackers to:
+
+- **Steal data** - Read your entire database
+- **Modify data** - Update, delete, or corrupt records
+- **Bypass authentication** - Log in as any user
+- **Escalate privileges** - Gain admin access
+
+Template literals make it easy to write vulnerable code.
+
+## Example
+
+```typescript
+// ❌ Before
+const query = `SELECT * FROM users WHERE id = ${userId}`;
+await db.query(query);
+
+// Also bad
+const query = "SELECT * FROM users WHERE name = '" + name + "'";
+```
+
+```typescript
+// ✅ After
+await db.query('SELECT * FROM users WHERE id = $1', [userId]);
+
+// Or with an ORM
+const user = await User.findOne({ where: { id: userId } });
+```
+
+## What Unfault Detects
+
+- Template literals with SQL keywords and variables
+- String concatenation in query strings
+- Missing parameterized queries in known DB libraries
+
+## Auto-Fix
+
+Unfault can convert vulnerable queries to parameterized form when the transformation pattern is clear.
+
+<Aside type="note">
+Unfault avoids flagging queries built with safe ORMs like Prisma, or tagged template literals from libraries like pg-promise that handle escaping.
+</Aside>
+
+## ORM Patterns
+
+```typescript
+// Prisma (safe by default)
+const user = await prisma.user.findUnique({
+    where: { id: userId }
+});
+
+// TypeORM (use parameters)
+const user = await userRepository
+    .createQueryBuilder('user')
+    .where('user.id = :id', { id: userId })
+    .getOne();
+
+// Knex (use parameters)
+const user = await knex('users')
+    .where('id', userId)
+    .first();
+
+// Raw query with parameters
+await knex.raw('SELECT * FROM users WHERE id = ?', [userId]);
+```
+
+## Related Rules
+
+- [python.sql_injection](/docs/reference/rules/python/sql-injection/)
+- [go.sql_injection](/docs/reference/rules/go/sql-injection/)
+- [rust.sql_injection](/docs/reference/rules/rust/sql-injection/)

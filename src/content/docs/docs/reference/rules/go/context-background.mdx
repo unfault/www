@@ -1,0 +1,105 @@
+---
+title: "go.context_background"
+description: Detects inappropriate use of context.Background() where proper context should be passed.
+slug: docs/reference/rules/go/context-background
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="note" />
+
+Detects inappropriate use of `context.Background()` where a proper context should be passed.
+
+## Why It Matters
+
+Context carries cancellation, deadlines, and request-scoped values:
+
+- **Lost cancellation** - Parent cancellation doesn't propagate
+- **Leaked resources** - Operations continue after request ended
+- **No deadline propagation** - Request deadline ignored
+- **Missing tracing** - Request tracing lost
+
+Using `context.Background()` breaks the context chain that enables Go's graceful shutdown and timeout patterns.
+
+## Example
+
+```go
+// ❌ Before
+func (s *Service) GetUser(ctx context.Context, id string) (*User, error) {
+    // ctx ignored, context.Background() used instead
+    return s.db.QueryContext(context.Background(), "SELECT...", id)
+}
+```
+
+If the caller's context is cancelled, the database query continues running.
+
+```go
+// ✅ After
+func (s *Service) GetUser(ctx context.Context, id string) (*User, error) {
+    return s.db.QueryContext(ctx, "SELECT...", id)
+}
+```
+
+Now cancellation and deadlines propagate correctly.
+
+## What Unfault Detects
+
+- `context.Background()` when a context parameter is available
+- `context.TODO()` in production code (meant for development)
+- HTTP handlers not passing request context
+- gRPC handlers ignoring the context parameter
+
+## Auto-Fix
+
+Unfault replaces `context.Background()` with the available context parameter.
+
+## When Background Is Acceptable
+
+```go
+// Main function initialization
+func main() {
+    ctx := context.Background()
+    server.Start(ctx)
+}
+
+// Long-running background jobs
+func StartBackgroundWorker() {
+    ctx, cancel := context.WithCancel(context.Background())
+    defer cancel()
+    runWorker(ctx)
+}
+
+// Tests
+func TestSomething(t *testing.T) {
+    ctx := context.Background()
+    // ...
+}
+```
+
+## Best Practices
+
+```go
+// HTTP handlers: use request context
+func (h *Handler) GetUser(w http.ResponseWriter, r *http.Request) {
+    user, err := h.service.GetUser(r.Context(), userID)
+}
+
+// gRPC handlers: context is first parameter
+func (s *server) GetUser(ctx context.Context, req *pb.Request) (*pb.Response, error) {
+    return s.service.GetUser(ctx, req.Id)
+}
+
+// Chain context through all calls
+func (s *Service) GetUser(ctx context.Context, id string) (*User, error) {
+    user, err := s.cache.Get(ctx, id)
+    if err != nil {
+        user, err = s.db.Query(ctx, id)
+    }
+    return user, err
+}
+```
+
+## Related Rules
+
+- [go.goroutine_leak](/docs/reference/rules/go/goroutine-leak/)
+- [go.http_missing_timeout](/docs/reference/rules/go/http-missing-timeout/)

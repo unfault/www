@@ -1,0 +1,162 @@
+---
+title: CLI Usage
+description: Getting started with the Unfault command-line interface.
+slug: docs/guides/cli
+---
+
+import { Tabs, TabItem, Aside, Steps, Card, CardGrid } from '@astrojs/starlight/components';
+
+The Unfault CLI analyzes code, explores dependencies, and queries your project's graph from the terminal. Everything runs locally. No account, no network required.
+
+## Installation
+
+<Tabs>
+  <TabItem label="Prebuilt binary (Linux x86_64)">
+    ```bash
+    mkdir -p ~/.local/bin
+    curl -L -o ~/.local/bin/unfault https://github.com/unfault/cli/releases/latest/download/unfault-x86_64-unknown-linux-gnu
+    chmod +x ~/.local/bin/unfault
+    ```
+
+    Pick the right artifact for your OS/CPU from the [releases page](https://github.com/unfault/cli/releases/latest).
+  </TabItem>
+  <TabItem label="Cargo">
+    ```bash
+    cargo install unfault
+    ```
+  </TabItem>
+  <TabItem label="From source">
+    ```bash
+    git clone https://github.com/unfault/unfault
+    cd unfault
+    cargo build --release
+    ```
+  </TabItem>
+</Tabs>
+
+## Core Commands
+
+### Review Code
+
+Analyze your codebase for production-readiness:
+
+```bash
+unfault review
+```
+
+Filter by dimension:
+
+```bash
+unfault review --dimension stability
+```
+
+Get detailed output with suggested fixes:
+
+```bash
+unfault review --output full
+```
+
+Auto-apply suggested fixes:
+
+```bash
+unfault review --fix
+```
+
+Skip SLO/trace fetching (useful in CI without observability credentials):
+
+```bash
+unfault review --offline
+```
+
+### Lint
+
+Show all findings grouped by severity and rule, useful for a detailed linter-style view:
+
+```bash
+unfault lint
+```
+
+### File Discovery and Ignores
+
+When Unfault scans a workspace, it respects the same ignore conventions you already use:
+
+- `.gitignore` (including global gitignore and `.git/info/exclude`)
+- `.ignore`
+- `.dockerignore`
+
+It also skips common dependency/build directories even if they aren't explicitly ignored (e.g. `node_modules`, `target`, `dist`, `build`, `.venv`).
+
+If Unfault reports `0` files, the usual causes are:
+- running from the wrong directory
+- source files are matched by one of the above ignore files
+
+### Explore Dependencies
+
+Check what depends on a file before changing it:
+
+```bash
+unfault graph impact src/api/auth.py
+```
+
+Find the most critical files in your codebase:
+
+```bash
+unfault graph critical
+```
+
+See which files use a library:
+
+```bash
+unfault graph library requests
+```
+
+Analyze what depends on a specific function:
+
+```bash
+unfault graph function-impact src/api/auth.py:validate_token
+```
+
+## Exit Codes
+
+For CI/CD integration:
+
+| Code | Meaning |
+|------|---------|
+| 0 | Success, no findings |
+| 5 | Findings detected |
+| 1-4, 6-10 | Various errors (see [reference](/docs/reference/cli/#exit-codes)) |
+
+Example CI usage:
+
+```bash
+unfault review
+if [ $? -eq 5 ]; then
+  echo "Findings detected"
+  unfault review --output full
+fi
+```
+
+## Detailed Guides
+
+<CardGrid>
+  <Card title="Explore the Code Graph" icon="random">
+    Understand dependencies, impact, and critical files.
+    [Read more](/docs/guides/code-graph/)
+  </Card>
+  <Card title="SLO Discovery" icon="approve-check-circle">
+    Link cloud SLOs to your routes.
+    [Read more](/docs/guides/slo-discovery/)
+  </Card>
+  <Card title="Use with AI Agents" icon="seti:robot">
+    Integrate with Claude, Cursor, and others.
+    [Read more](/docs/guides/agents/)
+  </Card>
+  <Card title="CI/CD Pipeline" icon="github">
+    Add Unfault to your build process.
+    [Read more](/docs/guides/cicd/)
+  </Card>
+</CardGrid>
+
+## Full Reference
+
+For complete command options, flags, and examples, see the [CLI Reference](/docs/reference/cli/).

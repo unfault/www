@@ -1,0 +1,868 @@
+---
+// CodeQualityAnimation.astro - Light theme cycling animation for the "Better code. Guided by experience." section
+// Cycles through 4 illustrations matching the 4 feature points
+// Total cycle: 24 seconds (6s per illustration)
+---
+
+<div class="code-quality-animation" data-animation="code-quality">
+  <!-- Illustration 1: Sound Patterns - Pattern detection with trusted fixes -->
+  <div class="illustration illustration-1" data-feature="1">
+    <div class="illustration-content patterns-layout">
+      <div class="patterns-header">
+        <span class="patterns-label">Analysis Complete</span>
+      </div>
+      
+      <div class="patterns-list">
+        <div class="pattern-row row-1">
+          <div class="pattern-badge warning">⚠️ HTTP call without timeout</div>
+          <div class="pattern-action">
+            <span class="action-btn">Apply Fix</span>
+          </div>
+        </div>
+        <div class="pattern-row row-2">
+          <div class="pattern-badge warning">⚠️ Unbounded buffer growth</div>
+          <div class="pattern-action">
+            <span class="action-btn">Apply Fix</span>
+          </div>
+        </div>
+        <div class="pattern-row row-3">
+          <div class="pattern-badge warning">⚠️ Error swallowed silently</div>
+          <div class="pattern-action">
+            <span class="action-btn">Apply Fix</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="patterns-footer">
+        <div class="trust-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+          <span>Fixes follow production-tested patterns</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Illustration 2: Works Everywhere - Clean horizontal layout -->
+  <div class="illustration illustration-2" data-feature="2">
+    <div class="illustration-content everywhere-layout">
+      <div class="env-row">
+        <div class="env-card env-ide">
+          <div class="env-icon-wrap ide-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6"/>
+              <polyline points="8 6 2 12 8 18"/>
+            </svg>
+          </div>
+          <div class="env-info">
+            <span class="env-name">IDE</span>
+            <span class="env-desc">Instant feedback</span>
+          </div>
+          <div class="env-ping ping-1"></div>
+        </div>
+        
+        <div class="env-card env-cli">
+          <div class="env-icon-wrap cli-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="4 17 10 11 4 5"/>
+              <line x1="12" x2="20" y1="19" y2="19"/>
+            </svg>
+          </div>
+          <div class="env-info">
+            <span class="env-name">CLI</span>
+            <span class="env-desc">Pre-commit & CI</span>
+          </div>
+          <div class="env-ping ping-2"></div>
+        </div>
+        
+        <div class="env-card env-agent">
+          <div class="env-icon-wrap agent-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 8V4H8"/>
+              <rect width="16" height="12" x="4" y="8" rx="2"/>
+              <path d="M2 14h2"/>
+              <path d="M20 14h2"/>
+              <path d="M15 13v2"/>
+              <path d="M9 13v2"/>
+            </svg>
+          </div>
+          <div class="env-info">
+            <span class="env-name">AI Agents</span>
+            <span class="env-desc">Sanity checks</span>
+          </div>
+          <div class="env-ping ping-3"></div>
+        </div>
+      </div>
+      
+      <div class="everywhere-footer">
+        <span class="sync-indicator">
+          <span class="sync-dot"></span>
+          Same patterns, everywhere
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Illustration 3: Thoughtful Fixes - Clear before/after with highlight -->
+  <div class="illustration illustration-3" data-feature="3">
+    <div class="illustration-content fixes-layout">
+      <div class="fix-comparison">
+        <div class="fix-panel before-panel">
+          <div class="panel-header before-header">
+            <span class="panel-dot red"></span>
+            <span class="panel-label">Before</span>
+          </div>
+          <div class="panel-code">
+            <code class="code-line">return db.get(id)</code>
+          </div>
+          <div class="issue-indicator">
+            <span class="issue-icon">⚠️</span>
+            <span class="issue-text">Returns None on miss</span>
+          </div>
+        </div>
+        
+        <div class="fix-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 12h14"/>
+            <path d="M12 5l7 7-7 7"/>
+          </svg>
+        </div>
+        
+        <div class="fix-panel after-panel">
+          <div class="panel-header after-header">
+            <span class="panel-dot green"></span>
+            <span class="panel-label">After</span>
+          </div>
+          <div class="panel-code">
+            <code class="code-line">user = db.get(id)</code>
+            <code class="code-line highlight">if not user: raise NotFound</code>
+            <code class="code-line">return user</code>
+          </div>
+          <div class="improvement-indicator">
+            <span class="improvement-icon">✓</span>
+            <span class="improvement-text">Explicit error handling</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="fix-meta-row">
+        <span class="meta-badge">Intent preserved</span>
+        <span class="meta-badge">+2 lines</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Illustration 4: Fast Scans - Speed emphasis -->
+  <div class="illustration illustration-4" data-feature="4">
+    <div class="illustration-content speed-layout">
+      <div class="speed-hero">
+        <div class="speed-number">
+          <span class="num-whole">0</span><span class="num-dot">.</span><span class="num-decimal">3</span><span class="num-unit">s</span>
+        </div>
+        <div class="speed-label">average scan time</div>
+      </div>
+      
+      <div class="speed-bar-container">
+        <div class="speed-bar">
+          <div class="speed-fill"></div>
+        </div>
+        <div class="speed-done">Done!</div>
+      </div>
+      
+      <div class="speed-metrics">
+        <div class="metric">
+          <span class="metric-value">847</span>
+          <span class="metric-label">files</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric">
+          <span class="metric-value">12</span>
+          <span class="metric-label">issues</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric">
+          <span class="metric-value">12</span>
+          <span class="metric-label">fixes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Progress indicators -->
+  <div class="progress-dots">
+    <span class="progress-dot dot-1"></span>
+    <span class="progress-dot dot-2"></span>
+    <span class="progress-dot dot-3"></span>
+    <span class="progress-dot dot-4"></span>
+  </div>
+</div>
+
+<script>
+  // Highlight corresponding feature cards
+  document.addEventListener('DOMContentLoaded', () => {
+    const featureCards = [
+      document.getElementById('feature-sound-patterns'),
+      document.getElementById('feature-works-everywhere'),
+      document.getElementById('feature-thoughtful-fixes'),
+      document.getElementById('feature-fast-scans')
+    ];
+    
+    const highlightClass = 'feature-highlight';
+    const illustrationDuration = 6000;
+    
+    let currentFeature = 0;
+    
+    function highlightFeature(index: number) {
+      featureCards.forEach(card => {
+        if (card) card.classList.remove(highlightClass);
+      });
+      
+      if (featureCards[index]) {
+        featureCards[index].classList.add(highlightClass);
+      }
+    }
+    
+    highlightFeature(0);
+    
+    setInterval(() => {
+      currentFeature = (currentFeature + 1) % 4;
+      highlightFeature(currentFeature);
+    }, illustrationDuration);
+  });
+</script>
+
+<style>
+  .code-quality-animation {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    font-family: 'Lexend', system-ui, sans-serif;
+    min-height: 380px;
+  }
+
+  .illustration {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .illustration-1 { animation: illustration-cycle 24s infinite; animation-delay: 0s; }
+  .illustration-2 { animation: illustration-cycle 24s infinite; animation-delay: 6s; }
+  .illustration-3 { animation: illustration-cycle 24s infinite; animation-delay: 12s; }
+  .illustration-4 { animation: illustration-cycle 24s infinite; animation-delay: 18s; }
+
+  @keyframes illustration-cycle {
+    0% { opacity: 0; pointer-events: none; transform: translateY(8px); }
+    2% { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    23% { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    25% { opacity: 0; pointer-events: none; transform: translateY(-8px); }
+    100% { opacity: 0; pointer-events: none; }
+  }
+
+  .illustration-content {
+    background: white;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 20px;
+    padding: 28px;
+    min-height: 320px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+  }
+
+  /* ===================
+     Illustration 1: Sound Patterns
+     =================== */
+  .patterns-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .patterns-header {
+    text-align: center;
+  }
+
+  .patterns-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #006b61;
+    background: #006b6110;
+    padding: 6px 14px;
+    border-radius: 20px;
+  }
+
+  .patterns-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pattern-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    background: #fafafa;
+    border-radius: 12px;
+    border: 1px solid #f0f0f0;
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  .row-1 { animation: row-slide 6s infinite; animation-delay: 0.2s; }
+  .row-2 { animation: row-slide 6s infinite; animation-delay: 0.4s; }
+  .row-3 { animation: row-slide 6s infinite; animation-delay: 0.6s; }
+
+  @keyframes row-slide {
+    0%, 3% { opacity: 0; transform: translateX(-10px); }
+    12% { opacity: 1; transform: translateX(0); }
+    88% { opacity: 1; transform: translateX(0); }
+    97%, 100% { opacity: 0; transform: translateX(5px); }
+  }
+
+  .pattern-badge {
+    font-size: 13px;
+    color: #444;
+    font-weight: 500;
+  }
+
+  .action-btn {
+    font-size: 11px;
+    font-weight: 600;
+    color: #006b61;
+    background: #006b6115;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .patterns-footer {
+    margin-top: 8px;
+    opacity: 0;
+    animation: footer-fade 6s infinite;
+    animation-delay: 0.8s;
+  }
+
+  @keyframes footer-fade {
+    0%, 15% { opacity: 0; transform: translateY(5px); }
+    30%, 85% { opacity: 1; transform: translateY(0); }
+    95%, 100% { opacity: 0; }
+  }
+
+  .trust-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #006b6108 0%, #006b6104 100%);
+    border: 1px solid #006b6120;
+    border-radius: 10px;
+  }
+
+  .trust-badge svg {
+    width: 18px;
+    height: 18px;
+    color: #006b61;
+    flex-shrink: 0;
+  }
+
+  .trust-badge span {
+    font-size: 12px;
+    color: #006b61;
+    font-weight: 500;
+  }
+
+  /* ===================
+     Illustration 2: Works Everywhere
+     =================== */
+  .everywhere-layout {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+    padding: 20px 16px;
+  }
+
+  .env-row {
+    display: flex;
+    gap: 12px;
+  }
+
+  .env-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 12px;
+    background: #fafafa;
+    border-radius: 16px;
+    border: 1px solid #eee;
+    position: relative;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  .env-ide { animation: card-pop 6s infinite; animation-delay: 0.2s; }
+  .env-cli { animation: card-pop 6s infinite; animation-delay: 0.4s; }
+  .env-agent { animation: card-pop 6s infinite; animation-delay: 0.6s; }
+
+  @keyframes card-pop {
+    0%, 5% { opacity: 0; transform: translateY(10px); }
+    18% { opacity: 1; transform: translateY(0); }
+    85% { opacity: 1; transform: translateY(0); }
+    95%, 100% { opacity: 0; transform: translateY(-5px); }
+  }
+
+  .env-icon-wrap {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+  }
+
+  .ide-icon { background: #006b6115; }
+  .cli-icon { background: #facc2e20; }
+  .agent-icon { background: #ff4db015; }
+
+  .env-icon-wrap svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .ide-icon svg { color: #006b61; }
+  .cli-icon svg { color: #c4a020; }
+  .agent-icon svg { color: #ff4db0; }
+
+  .env-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .env-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2a2a2a;
+  }
+
+  .env-desc {
+    font-size: 10px;
+    color: #888;
+    text-align: center;
+  }
+
+  .env-ping {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #006b61;
+    opacity: 0;
+  }
+
+  .ping-1 { animation: ping 6s infinite; animation-delay: 1.0s; }
+  .ping-2 { animation: ping 6s infinite; animation-delay: 1.3s; }
+  .ping-3 { animation: ping 6s infinite; animation-delay: 1.6s; }
+
+  @keyframes ping {
+    0%, 25% { opacity: 0; transform: scale(0); }
+    30% { opacity: 1; transform: scale(1.2); }
+    35%, 80% { opacity: 1; transform: scale(1); }
+    90%, 100% { opacity: 0; }
+  }
+
+  .everywhere-footer {
+    text-align: center;
+    opacity: 0;
+    animation: sync-fade 6s infinite;
+    animation-delay: 1.8s;
+  }
+
+  @keyframes sync-fade {
+    0%, 30% { opacity: 0; }
+    45%, 85% { opacity: 1; }
+    95%, 100% { opacity: 0; }
+  }
+
+  .sync-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #666;
+    font-weight: 500;
+  }
+
+  .sync-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #006b61;
+    animation: dot-pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes dot-pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  /* ===================
+     Illustration 3: Thoughtful Fixes
+     =================== */
+  .fixes-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .fix-comparison {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .fix-panel {
+    flex: 1;
+    border-radius: 12px;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  .before-panel {
+    border: 1px solid #ffd4d4;
+    background: #fff8f8;
+    animation: before-appear 6s infinite;
+  }
+
+  @keyframes before-appear {
+    0%, 5% { opacity: 0; transform: translateX(-10px); }
+    15% { opacity: 1; transform: translateX(0); }
+    45% { opacity: 1; }
+    55%, 100% { opacity: 0.3; transform: scale(0.96); }
+  }
+
+  .after-panel {
+    border: 1px solid #c4f1db;
+    background: #f0fff8;
+    animation: after-appear 6s infinite;
+  }
+
+  @keyframes after-appear {
+    0%, 45% { opacity: 0; transform: translateX(10px); }
+    55% { opacity: 1; transform: translateX(0); }
+    90% { opacity: 1; }
+    97%, 100% { opacity: 0; }
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-bottom: 1px solid;
+  }
+
+  .before-header { border-color: #ffd4d4; background: #fff0f0; }
+  .after-header { border-color: #c4f1db; background: #e8fff2; }
+
+  .panel-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .panel-dot.red { background: #ff6b6b; }
+  .panel-dot.green { background: #006b61; }
+
+  .panel-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #666;
+  }
+
+  .panel-code {
+    padding: 12px;
+    font-family: 'Geist Mono', 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .code-line {
+    display: block;
+    color: #444;
+  }
+
+  .code-line.highlight {
+    background: #006b6120;
+    margin: 2px -12px;
+    padding: 2px 12px;
+    color: #006b61;
+    font-weight: 500;
+  }
+
+  .issue-indicator, .improvement-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    font-size: 10px;
+  }
+
+  .issue-indicator {
+    background: #fff0f0;
+    border-top: 1px solid #ffd4d4;
+    color: #c44;
+  }
+
+  .improvement-indicator {
+    background: #e8fff2;
+    border-top: 1px solid #c4f1db;
+    color: #006b61;
+  }
+
+  .fix-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    opacity: 0;
+    animation: arrow-appear 6s infinite;
+  }
+
+  @keyframes arrow-appear {
+    0%, 40% { opacity: 0; transform: translateX(-5px); }
+    50%, 55% { opacity: 1; transform: translateX(0); }
+    60%, 100% { opacity: 0; }
+  }
+
+  .fix-arrow svg {
+    width: 20px;
+    height: 20px;
+    color: #006b61;
+  }
+
+  .fix-meta-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    opacity: 0;
+    animation: meta-appear 6s infinite;
+  }
+
+  @keyframes meta-appear {
+    0%, 60% { opacity: 0; transform: translateY(5px); }
+    70%, 85% { opacity: 1; transform: translateY(0); }
+    95%, 100% { opacity: 0; }
+  }
+
+  .meta-badge {
+    font-size: 11px;
+    font-weight: 500;
+    color: #006b61;
+    background: #006b6110;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  /* ===================
+     Illustration 4: Fast Scans
+     =================== */
+  .speed-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 20px 0;
+  }
+
+  .speed-hero {
+    text-align: center;
+  }
+
+  .speed-number {
+    font-family: 'Geist Mono', 'JetBrains Mono', monospace;
+    line-height: 1;
+  }
+
+  .num-whole, .num-decimal {
+    font-size: 72px;
+    font-weight: 300;
+    color: #2a2a2a;
+  }
+
+  .num-dot {
+    font-size: 48px;
+    color: #888;
+  }
+
+  .num-unit {
+    font-size: 32px;
+    color: #666;
+    margin-left: 4px;
+  }
+
+  .speed-label {
+    font-size: 13px;
+    color: #888;
+    margin-top: 8px;
+  }
+
+  .speed-bar-container {
+    width: 100%;
+    max-width: 280px;
+    position: relative;
+  }
+
+  .speed-bar {
+    height: 8px;
+    background: #e8e8e8;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .speed-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #006b61, #00d9ff);
+    border-radius: 4px;
+    animation: speed-fill-fast 6s infinite;
+  }
+
+  /* FAST fill - completes in 0.3s (5% of 6s cycle = 300ms) */
+  @keyframes speed-fill-fast {
+    0% { width: 0%; }
+    5% { width: 100%; }
+    95% { width: 100%; }
+    100% { width: 0%; }
+  }
+
+  .speed-done {
+    position: absolute;
+    top: 50%;
+    right: -50px;
+    transform: translateY(-50%);
+    font-size: 12px;
+    font-weight: 600;
+    color: #006b61;
+    opacity: 0;
+    animation: done-pop 6s infinite;
+  }
+
+  @keyframes done-pop {
+    0%, 4% { opacity: 0; transform: translateY(-50%) scale(0.8); }
+    6% { opacity: 1; transform: translateY(-50%) scale(1.1); }
+    10%, 90% { opacity: 1; transform: translateY(-50%) scale(1); }
+    95%, 100% { opacity: 0; }
+  }
+
+  .speed-metrics {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    opacity: 0;
+    animation: metrics-pop 6s infinite;
+  }
+
+  @keyframes metrics-pop {
+    0%, 8% { opacity: 0; transform: translateY(10px); }
+    15%, 90% { opacity: 1; transform: translateY(0); }
+    97%, 100% { opacity: 0; }
+  }
+
+  .metric {
+    text-align: center;
+  }
+
+  .metric-value {
+    display: block;
+    font-size: 24px;
+    font-weight: 600;
+    color: #2a2a2a;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: #888;
+  }
+
+  .metric-divider {
+    width: 1px;
+    height: 24px;
+    background: #ddd;
+  }
+
+  /* Progress Dots */
+  .progress-dots {
+    position: absolute;
+    bottom: -35px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+  }
+
+  .progress-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ddd;
+    transition: all 0.3s ease;
+  }
+
+  .progress-dot.dot-1 { animation: dot-active 24s infinite; animation-delay: 0s; }
+  .progress-dot.dot-2 { animation: dot-active 24s infinite; animation-delay: 6s; }
+  .progress-dot.dot-3 { animation: dot-active 24s infinite; animation-delay: 12s; }
+  .progress-dot.dot-4 { animation: dot-active 24s infinite; animation-delay: 18s; }
+
+  @keyframes dot-active {
+    0% { background: #006b61; transform: scale(1.3); }
+    23% { background: #006b61; transform: scale(1.3); }
+    25% { background: #ddd; transform: scale(1); }
+    100% { background: #ddd; transform: scale(1); }
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .code-quality-animation {
+      min-height: 340px;
+    }
+
+    .illustration-content {
+      padding: 20px 16px;
+      min-height: 280px;
+    }
+
+    .num-whole, .num-decimal {
+      font-size: 56px;
+    }
+
+    .env-card {
+      padding: 14px 8px;
+    }
+
+    .env-name {
+      font-size: 11px;
+    }
+
+    .env-desc {
+      font-size: 9px;
+    }
+  }
+</style>

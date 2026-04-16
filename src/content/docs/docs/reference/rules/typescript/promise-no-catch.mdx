@@ -1,0 +1,110 @@
+---
+title: "typescript.promise_no_catch"
+description: Detects Promises without .catch() handler or try/catch in async functions.
+slug: docs/reference/rules/typescript/promise-no-catch
+---
+
+import { Badge, Aside } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="caution" /> <Badge text="Causes Production Outages" variant="danger" />
+
+Detects Promises without `.catch()` handler or try/catch in async functions.
+
+## Why It Matters
+
+Unhandled promise rejections can crash Node.js:
+
+- **Process crash** - Node.js 15+ crashes on unhandled rejections
+- **Silent failures** - Earlier versions just warn and continue
+- **Lost errors** - Rejections vanish into the void
+- **Unpredictable state** - Operations fail but code assumes success
+
+Every promise must have error handling.
+
+## Example
+
+```typescript
+// ❌ Before
+fetchData().then(data => process(data));
+// If fetchData rejects, nothing catches it
+
+async function loadUser() {
+    const user = await getUser(id);  // No try/catch
+    return user;
+}
+```
+
+```typescript
+// ✅ After
+fetchData()
+    .then(data => process(data))
+    .catch(error => console.error('Failed to fetch:', error));
+
+async function loadUser() {
+    try {
+        const user = await getUser(id);
+        return user;
+    } catch (error) {
+        console.error('Failed to load user:', error);
+        throw error;
+    }
+}
+```
+
+## What Unfault Detects
+
+- `.then()` without `.catch()`
+- `await` without surrounding try/catch
+- Floating promises (not awaited or returned)
+
+## Auto-Fix
+
+Unfault can add `.catch()` handlers or wrap in try/catch when the promise chain is clearly identified.
+
+<Aside type="note">
+Unfault detects `.then()` without `.catch()` and floating promises. Intentional fire-and-forget patterns with `void` prefix are not flagged.
+</Aside>
+
+## Best Practices
+
+```typescript
+// Always chain .catch() with .then()
+promise
+    .then(handleSuccess)
+    .catch(handleError);
+
+// Use try/catch with async/await
+async function doWork() {
+    try {
+        await step1();
+        await step2();
+    } catch (error) {
+        handleError(error);
+    }
+}
+
+// For fire-and-forget, handle explicitly
+void sendAnalytics(event).catch(console.error);
+
+// Top-level async
+main().catch(error => {
+    console.error('Unhandled error:', error);
+    process.exit(1);
+});
+```
+
+## Node.js Behavior
+
+```javascript
+// Node.js 15+ crashes on unhandled rejections
+// You can customize this:
+process.on('unhandledRejection', (reason, promise) => {
+    console.error('Unhandled Rejection:', reason);
+    // Decide: log and continue or exit
+});
+```
+
+## Related Rules
+
+- [python.async_task_no_error_handling](/docs/reference/rules/python/async-task-no-error-handling/)
+- [rust.ignored_result](/docs/reference/rules/rust/ignored-result/)

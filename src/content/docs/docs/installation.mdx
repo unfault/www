@@ -1,0 +1,106 @@
+---
+title: Installation
+description: How to install the Unfault CLI.
+slug: docs/installation
+---
+
+import { Tabs, TabItem, Steps, Card, CardGrid, Aside } from '@astrojs/starlight/components';
+
+Unfault is an open-source CLI. No account required. Download the binary and run it against your code.
+
+## Install the CLI
+
+<Tabs>
+  <TabItem label="macOS (Apple Silicon)">
+    ```bash
+    mkdir -p ~/.local/bin
+    curl -L -o ~/.local/bin/unfault https://github.com/unfault/cli/releases/latest/download/unfault-aarch64-apple-darwin
+    chmod +x ~/.local/bin/unfault
+    ```
+  </TabItem>
+  <TabItem label="macOS (Intel)">
+    ```bash
+    mkdir -p ~/.local/bin
+    curl -L -o ~/.local/bin/unfault https://github.com/unfault/cli/releases/latest/download/unfault-x86_64-apple-darwin
+    chmod +x ~/.local/bin/unfault
+    ```
+  </TabItem>
+  <TabItem label="Linux (x86_64)">
+    ```bash
+    mkdir -p ~/.local/bin
+    curl -L -o ~/.local/bin/unfault https://github.com/unfault/cli/releases/latest/download/unfault-x86_64-unknown-linux-gnu
+    chmod +x ~/.local/bin/unfault
+    ```
+  </TabItem>
+  <TabItem label="Linux (aarch64)">
+    ```bash
+    mkdir -p ~/.local/bin
+    curl -L -o ~/.local/bin/unfault https://github.com/unfault/cli/releases/latest/download/unfault-aarch64-unknown-linux-gnu
+    chmod +x ~/.local/bin/unfault
+    ```
+  </TabItem>
+  <TabItem label="Windows (PowerShell)">
+    ```powershell
+    $dest = "$env:USERPROFILE\bin\unfault.exe"
+    New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+    Invoke-WebRequest -Uri "https://github.com/unfault/cli/releases/latest/download/unfault-x86_64-pc-windows-msvc.exe" -OutFile $dest
+    ```
+  </TabItem>
+  <TabItem label="Cargo (from source)">
+    ```bash
+    cargo install unfault
+    ```
+  </TabItem>
+</Tabs>
+
+Downloads go to the [latest release on GitHub](https://github.com/unfault/cli/releases/latest). Put the binary somewhere on your `PATH` (e.g. `~/.local/bin` on Linux/macOS).
+
+Verify it works:
+
+```bash
+unfault --version
+```
+
+## Optional: Configure an LLM
+
+Some features (like AI-powered review summaries) require a configured LLM provider. This is optional. The core `review` and `graph` commands work without it.
+
+Supported providers: OpenAI, Anthropic, Ollama, any OpenAI-compatible endpoint.
+
+```bash
+# OpenAI
+unfault config llm openai --model gpt-4o
+
+# Anthropic
+unfault config llm anthropic --model claude-3-5-sonnet-latest
+
+# Local Ollama
+unfault config llm ollama --model llama3.2
+```
+
+See [Configuration](/docs/reference/configuration/) for the full reference.
+
+## Optional: Configure Observability Integrations
+
+To enrich reviews with SLO data from your cloud platform, set the relevant credentials before running `unfault review`:
+
+| Provider | Required Variables |
+|----------|--------------------|
+| GCP Cloud Monitoring | Application Default Credentials (`gcloud auth application-default login`) |
+| Datadog | `DD_API_KEY`, `DD_APP_KEY` |
+| Dynatrace | `DT_API_TOKEN`, `DT_ENVIRONMENT_URL` |
+
+Run `unfault config integrations show` to check what's detected, or `unfault config integrations verify` to test connectivity.
+
+## Next Steps
+
+<CardGrid>
+  <Card title="Quick Start" icon="rocket">
+    Run your first review and understand the output.
+    [Get started](/docs/quick-start)
+  </Card>
+  <Card title="How It Works" icon="information">
+    Understand what happens when you run a review.
+    [Learn more](/docs/concepts/how-it-works)
+  </Card>
+</CardGrid>

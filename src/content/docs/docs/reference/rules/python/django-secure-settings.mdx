@@ -1,0 +1,52 @@
+---
+title: "python.django.secure_settings"
+description: Detects missing Django security settings.
+slug: docs/reference/rules/python/django-secure-settings
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Security" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects missing Django security settings for production.
+
+## Why It Matters
+
+Missing security settings:
+
+- **XSS attacks** - No browser XSS filter
+- **Clickjacking** - Site can be embedded in iframes
+- **Data leakage** - Sensitive headers exposed
+
+## Example
+
+```python
+# ❌ Before (missing security settings)
+DEBUG = True  # In production!
+SECRET_KEY = 'hardcoded-key'
+```
+
+```python
+# ✅ After (proper security settings)
+import os
+
+DEBUG = False
+SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
+
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+SECURE_HSTS_SECONDS = 31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_SSL_REDIRECT = True
+```
+
+## What Unfault Detects
+
+- DEBUG = True in production
+- Hardcoded SECRET_KEY
+- Missing security headers
+
+## Related Rules
+
+- [python.django.allowed_hosts](/docs/reference/rules/python/django-allowed-hosts/)

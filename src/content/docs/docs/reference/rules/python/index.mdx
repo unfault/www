@@ -1,0 +1,106 @@
+---
+title: Python Rules
+description: All Unfault detection rules for Python code.
+slug: docs/reference/rules/python
+---
+
+import { Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Unfault includes **60 rules** for Python, covering core language patterns and popular frameworks like FastAPI, Django, Flask, SQLAlchemy, Redis, and Pydantic.
+
+## Core Rules (32 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [sql_injection](/docs/reference/rules/python/sql-injection/) | Security | <Badge text="Critical" variant="danger" /> |
+| [bare_except](/docs/reference/rules/python/bare-except/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [unbounded_retry](/docs/reference/rules/python/unbounded-retry/) | Stability | <Badge text="High" variant="caution" /> |
+| [naive_datetime](/docs/reference/rules/python/naive-datetime/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [global_mutable_state](/docs/reference/rules/python/global-mutable-state/) | Correctness | <Badge text="High" variant="caution" /> |
+| [unbounded_cache](/docs/reference/rules/python/unbounded-cache/) | Scalability | <Badge text="Medium" variant="note" /> |
+| [unbounded_concurrency](/docs/reference/rules/python/unbounded-concurrency/) | Scalability | <Badge text="High" variant="caution" /> |
+| [cpu_in_event_loop](/docs/reference/rules/python/cpu-in-event-loop/) | Performance | <Badge text="Medium" variant="note" /> |
+| [n_plus_one_queries](/docs/reference/rules/python/n-plus-one-queries/) | Performance | <Badge text="High" variant="caution" /> |
+| [async_task_no_error_handling](/docs/reference/rules/python/async-task-no-error-handling/) | Stability | <Badge text="Medium" variant="note" /> |
+| [missing_structured_logging](/docs/reference/rules/python/missing-structured-logging/) | Observability | <Badge text="Low" variant="tip" /> |
+| [grpc_no_deadline](/docs/reference/rules/python/grpc-no-deadline/) | Stability | <Badge text="High" variant="caution" /> |
+| [sync_dns_lookup](/docs/reference/rules/python/sync-dns-lookup/) | Performance | <Badge text="Medium" variant="note" /> |
+| [unsafe_eval](/docs/reference/rules/python/unsafe-eval/) | Security | <Badge text="Critical" variant="danger" /> |
+| [halstead_complexity](/docs/reference/rules/python/halstead-complexity/) | Maintainability | <Badge text="Low" variant="tip" /> |
+| [async_resource_cleanup](/docs/reference/rules/python/async-resource-cleanup/) | Stability | <Badge text="High" variant="caution" /> |
+| [asyncio_timeout](/docs/reference/rules/python/asyncio-timeout/) | Stability | <Badge text="Medium" variant="note" /> |
+| [circuit_breaker](/docs/reference/rules/python/circuit-breaker/) | Stability | <Badge text="Medium" variant="note" /> |
+| [code_duplication](/docs/reference/rules/python/code-duplication/) | Maintainability | <Badge text="Low" variant="tip" /> |
+| [db_timeout](/docs/reference/rules/python/db-timeout/) | Stability | <Badge text="High" variant="caution" /> |
+| [ephemeral_filesystem_write](/docs/reference/rules/python/ephemeral-filesystem-write/) | Stability | <Badge text="Medium" variant="note" /> |
+| [graceful_shutdown](/docs/reference/rules/python/graceful-shutdown/) | Stability | <Badge text="High" variant="caution" /> |
+| [http_blocking_async](/docs/reference/rules/python/http-blocking-async/) | Performance | <Badge text="High" variant="caution" /> |
+| [http_retry](/docs/reference/rules/python/http-retry/) | Stability | <Badge text="Medium" variant="note" /> |
+| [http_timeout](/docs/reference/rules/python/http-timeout/) | Stability | <Badge text="High" variant="caution" /> |
+| [idempotency_key](/docs/reference/rules/python/idempotency-key/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [io_in_hot_path](/docs/reference/rules/python/io-in-hot-path/) | Performance | <Badge text="Medium" variant="note" /> |
+| [large_response_memory](/docs/reference/rules/python/large-response-memory/) | Scalability | <Badge text="High" variant="caution" /> |
+| [missing_correlation_id](/docs/reference/rules/python/missing-correlation-id/) | Observability | <Badge text="Medium" variant="note" /> |
+| [missing_tracing](/docs/reference/rules/python/missing-tracing/) | Observability | <Badge text="Low" variant="tip" /> |
+| [race_condition](/docs/reference/rules/python/race-condition/) | Correctness | <Badge text="High" variant="caution" /> |
+| [recursive_no_base_case](/docs/reference/rules/python/recursive-no-base-case/) | Correctness | <Badge text="High" variant="caution" /> |
+| [regex_compile](/docs/reference/rules/python/regex-compile/) | Performance | <Badge text="Low" variant="tip" /> |
+| [transaction_boundary](/docs/reference/rules/python/transaction-boundary/) | Correctness | <Badge text="High" variant="caution" /> |
+| [unbounded_memory](/docs/reference/rules/python/unbounded-memory/) | Scalability | <Badge text="High" variant="caution" /> |
+| [uncancelled_tasks](/docs/reference/rules/python/uncancelled-tasks/) | Stability | <Badge text="Medium" variant="note" /> |
+
+## Framework Rules
+
+### FastAPI (7 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [missing_cors](/docs/reference/rules/python/fastapi-missing-cors/) | Security | <Badge text="Medium" variant="note" /> |
+| [missing_health_check](/docs/reference/rules/python/fastapi-missing-health-check/) | Stability | <Badge text="Medium" variant="note" /> |
+| [exception_handler](/docs/reference/rules/python/fastapi-exception-handler/) | Stability | <Badge text="Medium" variant="note" /> |
+| [input_validation](/docs/reference/rules/python/fastapi-input-validation/) | Correctness | <Badge text="High" variant="caution" /> |
+| [rate_limiting](/docs/reference/rules/python/fastapi-rate-limiting/) | Scalability | <Badge text="Medium" variant="note" /> |
+| [request_body_unbounded](/docs/reference/rules/python/fastapi-request-body-unbounded/) | Scalability | <Badge text="High" variant="caution" /> |
+| [missing_request_timeout](/docs/reference/rules/python/fastapi-missing-request-timeout/) | Stability | <Badge text="Medium" variant="note" /> |
+
+### Django (5 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [orm_select_related](/docs/reference/rules/python/django-orm-select-related/) | Performance | <Badge text="Medium" variant="note" /> |
+| [allowed_hosts](/docs/reference/rules/python/django-allowed-hosts/) | Security | <Badge text="High" variant="caution" /> |
+| [missing_csrf](/docs/reference/rules/python/django-missing-csrf/) | Security | <Badge text="High" variant="caution" /> |
+| [secure_settings](/docs/reference/rules/python/django-secure-settings/) | Security | <Badge text="High" variant="caution" /> |
+| [session_settings](/docs/reference/rules/python/django-session-settings/) | Security | <Badge text="Medium" variant="note" /> |
+
+### Flask (3 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [cookie_settings](/docs/reference/rules/python/flask-cookie-settings/) | Security | <Badge text="Medium" variant="note" /> |
+| [secret_key](/docs/reference/rules/python/flask-secret-key/) | Security | <Badge text="Critical" variant="danger" /> |
+| [session_timeout](/docs/reference/rules/python/flask-session-timeout/) | Security | <Badge text="Medium" variant="note" /> |
+
+### SQLAlchemy (5 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [connection_pool](/docs/reference/rules/python/sqlalchemy-connection-pool/) | Scalability | <Badge text="High" variant="caution" /> |
+| [lazy_loading](/docs/reference/rules/python/sqlalchemy-lazy-loading/) | Performance | <Badge text="Medium" variant="note" /> |
+| [pgvector_optimization](/docs/reference/rules/python/sqlalchemy-pgvector-optimization/) | Performance | <Badge text="Medium" variant="note" /> |
+| [query_timeout](/docs/reference/rules/python/sqlalchemy-query-timeout/) | Stability | <Badge text="High" variant="caution" /> |
+| [session_management](/docs/reference/rules/python/sqlalchemy-session-management/) | Stability | <Badge text="High" variant="caution" /> |
+
+### Redis (2 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [missing_ttl](/docs/reference/rules/python/redis-missing-ttl/) | Scalability | <Badge text="Medium" variant="note" /> |
+| [unbounded_keys](/docs/reference/rules/python/redis-unbounded-keys/) | Scalability | <Badge text="High" variant="caution" /> |
+
+### Pydantic (2 rules)
+
+| Rule | Dimension | Severity |
+|------|-----------|----------|
+| [arbitrary_types](/docs/reference/rules/python/pydantic-arbitrary-types/) | Correctness | <Badge text="Medium" variant="note" /> |
+| [missing_validators](/docs/reference/rules/python/pydantic-missing-validators/) | Correctness | <Badge text="Medium" variant="note" /> |

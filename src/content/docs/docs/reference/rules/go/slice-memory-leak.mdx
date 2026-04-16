@@ -1,0 +1,61 @@
+---
+title: "go.slice_memory_leak"
+description: Detects slice operations that can cause memory leaks.
+slug: docs/reference/rules/go/slice-memory-leak
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Performance" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects slice operations that retain references to underlying arrays, causing memory leaks.
+
+## Why It Matters
+
+Slice memory leaks cause:
+
+- **Hidden memory retention** - Small slice keeps large array alive
+- **Gradual memory growth** - Leaks accumulate over time
+- **Hard to diagnose** - Memory profiler shows slices, not retained arrays
+
+## Example
+
+```go
+// ❌ Before (retains entire array)
+func getPrefix(data []byte) []byte {
+    return data[:10] // Keeps entire backing array!
+}
+```
+
+```go
+// ✅ After (copies to new slice)
+func getPrefix(data []byte) []byte {
+    prefix := make([]byte, 10)
+    copy(prefix, data[:10])
+    return prefix // Only 10 bytes retained
+}
+```
+
+## What Unfault Detects
+
+- Returning slice of large input
+- Storing sub-slices in long-lived structures
+- Appending without copying when source is discarded
+
+## Auto-Fix
+
+Unfault generates copy patterns:
+
+```go
+result := make([]T, len(subslice))
+copy(result, subslice)
+```
+
+<Aside type="tip">
+Use `slices.Clone()` (Go 1.21+) for cleaner copy syntax: `result := slices.Clone(data[:10])`
+</Aside>
+
+## Related Rules
+
+- [go.slice_append_in_loop](/docs/reference/rules/go/slice-append-in-loop/)
+- [go.unbounded_memory](/docs/reference/rules/go/unbounded-memory/)

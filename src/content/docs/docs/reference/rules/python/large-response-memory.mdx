@@ -1,0 +1,93 @@
+---
+title: "python.large_response_memory"
+description: Detects unbounded response body reads that can cause memory exhaustion.
+slug: docs/reference/rules/python/large-response-memory
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects HTTP response body reads that load entire responses into memory without size limits, which can cause out-of-memory errors.
+
+## Why It Matters
+
+Unbounded response reads can:
+
+- **Crash your service** - A large response can exhaust available memory
+- **Enable DoS attacks** - Malicious endpoints can send huge responses
+- **Cause cascading failures** - OOM kills can affect other services on the same node
+- **Degrade performance** - Large memory allocations slow down garbage collection
+
+## Example
+
+```python
+# ❌ Before (unbounded memory)
+response = requests.get(url)
+data = response.content  # Loads entire response into memory
+
+# Also problematic
+data = response.json()  # Parses entire response
+```
+
+```python
+# ✅ After (streaming with limits)
+MAX_SIZE = 10 * 1024 * 1024  # 10MB limit
+
+response = requests.get(url, stream=True)
+content_length = int(response.headers.get('content-length', 0))
+
+if content_length > MAX_SIZE:
+    raise ValueError(f"Response too large: {content_length}")
+
+# Stream in chunks
+chunks = []
+size = 0
+for chunk in response.iter_content(chunk_size=8192):
+    size += len(chunk)
+    if size > MAX_SIZE:
+        raise ValueError("Response exceeded maximum size")
+    chunks.append(chunk)
+
+data = b''.join(chunks)
+```
+
+## What Unfault Detects
+
+- `response.content` without Content-Length check
+- `response.json()` on responses from external services
+- `response.text` on unbounded responses
+- `aiohttp` response reads without size limits
+
+## Auto-Fix
+
+Unfault generates patches that add streaming and size limits:
+
+```python
+# With aiohttp
+async with session.get(url) as response:
+    if response.content_length and response.content_length > MAX_SIZE:
+        raise ValueError("Response too large")
+    
+    data = await response.read()  # aiohttp has built-in limits
+```
+
+<Aside type="caution">
+Even with streaming, be cautious of responses without Content-Length headers. Implement total size tracking while reading chunks.
+</Aside>
+
+## Configuration
+
+```python
+# httpx has built-in limits
+import httpx
+
+# Set max response size
+limits = httpx.Limits(max_content_length=10 * 1024 * 1024)
+client = httpx.Client(limits=limits)
+```
+
+## Related Rules
+
+- [python.unbounded_memory](/docs/reference/rules/python/unbounded-memory/)
+- [go.large_response_memory](/docs/reference/rules/go/large-response-memory/)

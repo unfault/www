@@ -1,0 +1,158 @@
+---
+title: Facts
+description: The building blocks of what Unfault knows about your code.
+slug: docs/concepts/facts
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+When Unfault analyzes your code, it produces **facts**. A fact is a discrete observation about your codebase: something Unfault noticed, measured, or inferred.
+
+Facts are the foundation of everything Unfault tells you. They're not opinions or suggestions. They're observations that you can query, filter, aggregate, and reason about.
+
+## What Facts Are
+
+A fact is a typed signal with context. Each fact has:
+
+- **Type**: What kind of observation this is
+- **Location**: Where in your code it applies (file, line, function)
+- **Dimension**: What aspect of your system it relates to (stability, performance, security)
+- **Severity**: How important this observation is
+- **Payload**: The specific details of what was observed
+
+Facts are objective. They describe what *is*, not what *should be*. The interpretation, whether something needs action, is up to you.
+
+## Types of Facts
+
+### Findings
+
+The most common fact type today is a **finding**: a pattern detected by a rule.
+
+```
+fact_type: rule_finding
+rule_id: python.http.missing_timeout
+severity: High
+dimension: stability
+file: src/client.py
+line: 42
+payload:
+  title: "HTTP call has no timeout"
+  description: "This requests.get call will block indefinitely if the server doesn't respond."
+  fix_preview: "Add timeout parameter: requests.get(url, timeout=30)"
+```
+
+Findings tell you "here's a pattern that often causes problems." They're actionable observations with suggested fixes.
+
+### SLO State (Coming)
+
+<Aside type="note">
+SLO facts are in development. This describes where we're headed.
+</Aside>
+
+When you link SLOs to your codebase, Unfault can capture their current state as facts:
+
+```
+fact_type: slo_state
+slo_name: "API Availability"
+provider: gcp
+target_percent: 99.9
+current_percent: 99.87
+error_budget_remaining: -0.03
+dimension: observability
+routes_covered: 15
+```
+
+SLO facts tell you "here's what your observability systems are reporting." They connect your code to production reality.
+
+### More Fact Types
+
+The fact model is extensible. Future fact types might include:
+
+- **Dependency state**: Vulnerability status, version drift, license compliance
+- **Test coverage**: Which code paths lack test coverage
+- **Call patterns**: HTTP calls, database queries, external service dependencies
+- **Complexity metrics**: Cyclomatic complexity, coupling, cohesion
+
+Each fact type adds a new lens for understanding your code.
+
+## Facts vs. Findings
+
+If you've used Unfault before, you're familiar with "findings." Here's how they relate:
+
+| | Findings | Facts |
+|-|----------|-------|
+| **Scope** | Rule-detected patterns | Any observation about your code |
+| **Action** | Usually suggests a fix | May or may not be actionable |
+| **Tone** | "Here's a problem" | "Here's what I observed" |
+| **Examples** | Missing timeout, N+1 query | Finding, SLO state, dependency version |
+
+Findings are facts. They're the `rule_finding` fact type. But facts are broader: they're the general model for everything Unfault knows.
+
+<Aside type="tip">
+Think of facts as storytelling about your codebase. Findings are one chapter, focused on patterns that might cause problems. Other chapters tell different stories: how your SLOs are doing, what your dependencies look like, how your code has changed.
+</Aside>
+
+## Working with Facts
+
+### Querying Facts
+
+Today, facts are surfaced through `unfault review` and `unfault graph` commands. Future releases will add more direct querying capabilities:
+
+```bash
+# Surface findings facts
+unfault review --output json
+
+# Surface graph facts
+unfault graph critical --json
+unfault graph impact src/api/client.py --json
+```
+
+### Facts in Sessions
+
+Every analysis session produces facts. When you run `unfault review`, the facts from that run are stored and associated with your workspace.
+
+```
+Session (Jan 10, 2025)
+├── 12 rule_finding facts
+├── 2 slo_state facts (coming)
+└── Graph data
+```
+
+This history lets you track how facts change over time. Are findings increasing or decreasing? Is your SLO compliance improving?
+
+### Facts and Insights
+
+Unfault aggregates facts into **insights**: high-level summaries that help you understand patterns across your codebase.
+
+For example, facts might show 47 individual findings across 185 files. The summary output might observe "the `src/clients/` directory has the highest concentration of stability issues, primarily missing timeouts and circuit breakers."
+
+Insights are derived from facts. As more fact types are added, insights become richer.
+
+## Why Facts Matter
+
+The shift to facts reflects how we think about code understanding:
+
+**Facts are composable.** You can combine findings with SLO data to ask "which stability findings affect routes that are close to burning error budget?" That question spans two fact types.
+
+**Facts are queryable.** Instead of just getting a report, you can ask questions. The fact model makes your codebase knowledge queryable.
+
+**Facts tell a story.** A finding says "here's a problem." A collection of facts says "here's what's happening in your system." The story is richer than any single observation.
+
+**Facts scale.** As Unfault learns more about your code, it produces more fact types. The model grows without changing fundamentally.
+
+## Next Steps
+
+<CardGrid>
+  <Card title="Dimensions" icon="list-format">
+    How facts are categorized by what they affect.
+    [Read more](/docs/concepts/dimensions/)
+  </Card>
+  <Card title="How It Works" icon="setting">
+    The full analysis pipeline.
+    [Read more](/docs/concepts/how-it-works/)
+  </Card>
+  <Card title="Query the Codebase" icon="magnifier">
+    Graph and review commands for exploration.
+    [Read more](/docs/guides/asking-questions/)
+  </Card>
+</CardGrid>

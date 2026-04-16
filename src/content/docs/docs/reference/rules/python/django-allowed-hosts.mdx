@@ -1,0 +1,51 @@
+---
+title: "python.django.allowed_hosts"
+description: Detects Django ALLOWED_HOSTS misconfiguration.
+slug: docs/reference/rules/python/django-allowed-hosts
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Security" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects Django ALLOWED_HOSTS misconfiguration that can lead to host header attacks.
+
+## Why It Matters
+
+ALLOWED_HOSTS issues:
+
+- **Host header attacks** - Attackers can poison cache or redirect
+- **Security bypass** - Request forgery becomes possible
+- **Email spoofing** - Password reset emails sent to wrong domain
+
+## Example
+
+```python
+# ❌ Before (wildcard or missing)
+ALLOWED_HOSTS = ['*']  # Accepts any host!
+# or
+ALLOWED_HOSTS = []  # Only works with DEBUG=True
+```
+
+```python
+# ✅ After (explicit hosts)
+ALLOWED_HOSTS = [
+    'example.com',
+    'www.example.com',
+    '.example.com',  # Subdomain wildcard is OK
+]
+```
+
+## What Unfault Detects
+
+- ALLOWED_HOSTS = ['*']
+- ALLOWED_HOSTS = [] in production
+- Missing ALLOWED_HOSTS setting
+
+## Auto-Fix
+
+Unfault suggests explicit domain configuration.
+
+## Related Rules
+
+- [python.django.secure_settings](/docs/reference/rules/python/django-secure-settings/)

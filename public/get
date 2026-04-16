@@ -1,0 +1,228 @@
+#!/bin/bash
+set -euo pipefail
+
+# Unfault CLI Installer
+# Usage: curl -sSL https://unfault.dev/get | bash
+
+REPO="unfault/cli"
+INSTALL_DIR="${INSTALL_DIR:-/usr/local/bin}"
+BINARY_NAME="unfault"
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[0;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+info() {
+    printf "${BLUE}==>${NC} %s\n" "$1"
+}
+
+success() {
+    printf "${GREEN}==>${NC} %s\n" "$1"
+}
+
+warn() {
+    printf "${YELLOW}warning:${NC} %s\n" "$1"
+}
+
+error() {
+    printf "${RED}error:${NC} %s\n" "$1" >&2
+    exit 1
+}
+
+# Detect OS
+detect_os() {
+    local os
+    os="$(uname -s)"
+    case "$os" in
+        Linux*)  echo "linux" ;;
+        Darwin*) echo "darwin" ;;
+        MINGW*|MSYS*|CYGWIN*) echo "windows" ;;
+        *)       error "Unsupported operating system: $os" ;;
+    esac
+}
+
+# Detect architecture
+# Returns Rust-style arch strings used by release assets.
+detect_arch() {
+    local arch
+    arch="$(uname -m)"
+    case "$arch" in
+        x86_64|amd64)  echo "x86_64" ;;
+        arm64|aarch64) echo "aarch64" ;;
+        armv7l)        echo "arm" ;;
+        i386|i686)     echo "i686" ;;
+        *)             error "Unsupported architecture: $arch" ;;
+    esac
+}
+
+# Detect target triple suffix used in release asset names.
+detect_target() {
+    local os="$1"
+    local arch="$2"
+
+    case "$os" in
+        linux)
+            if [ -f /etc/alpine-release ]; then
+                echo "${arch}-unknown-linux-musl"
+            else
+                echo "${arch}-unknown-linux-gnu"
+            fi
+            ;;
+        darwin)
+            echo "${arch}-apple-darwin"
+            ;;
+        windows)
+            echo "${arch}-pc-windows-msvc"
+            ;;
+        *)
+            error "Unsupported operating system: $os"
+            ;;
+    esac
+}
+
+# Get the latest release version from GitHub
+get_latest_version() {
+    local version
+    version=$(curl -sSL "https://api.github.com/repos/${REPO}/releases/latest" | grep '"tag_name"' | sed -E 's/.*"([^"]+)".*/\1/')
+    if [ -z "$version" ]; then
+        error "Failed to fetch latest version from GitHub"
+    fi
+    echo "$version"
+}
+
+# Build download URL
+build_download_url() {
+    local version="$1"
+    local os="$2"
+    local arch="$3"
+
+    local ext=""
+    if [ "$os" = "windows" ]; then
+        ext=".exe"
+    fi
+
+    local target
+    target=$(detect_target "$os" "$arch")
+
+    echo "https://github.com/${REPO}/releases/download/${version}/unfault-${target}${ext}"
+}
+
+# Download file with fallback between curl and wget
+download() {
+    local url="$1"
+    local output="$2"
+    
+    if command -v curl >/dev/null 2>&1; then
+        curl -sSL --fail -o "$output" "$url"
+    elif command -v wget >/dev/null 2>&1; then
+        wget -q -O "$output" "$url"
+    else
+        error "Neither curl nor wget found. Please install one of them."
+    fi
+}
+
+# Verify the binary works
+verify_binary() {
+    local binary="$1"
+    if [ -f "$binary" ]; then
+        chmod +x "$binary"
+        if "$binary" --version >/dev/null 2>&1; then
+            return 0
+        fi
+    fi
+    return 1
+}
+
+# Install the binary
+install_binary() {
+    local tmp_file="$1"
+    local install_path="${INSTALL_DIR}/${BINARY_NAME}"
+    
+    # Check if we can write to install directory
+    if [ -w "$INSTALL_DIR" ]; then
+        mv "$tmp_file" "$install_path"
+        chmod +x "$install_path"
+    else
+        info "Elevated permissions required to install to ${INSTALL_DIR}"
+        sudo mv "$tmp_file" "$install_path"
+        sudo chmod +x "$install_path"
+    fi
+    
+    echo "$install_path"
+}
+
+# Main installation function
+main() {
+    echo ""
+    printf "${BLUE}"
+    echo "  █░█ █▄░█ █▀▀ ▄▀█ █░█ █░░ ▀█▀"
+    echo "  █▄█ █░▀█ █▀░ █▀█ █▄█ █▄▄ ░█░"
+    printf "${NC}"
+    echo ""
+    info "Installing Unfault CLI..."
+    echo ""
+    
+    # Detect system
+    local os arch version
+    os=$(detect_os)
+    arch=$(detect_arch)
+
+    info "Detected system: ${os}/${arch}"
+    
+    # Get latest version
+    info "Fetching latest release..."
+    version=$(get_latest_version)
+    info "Latest version: ${version}"
+    
+    # Build download URL
+    local url
+    url=$(build_download_url "$version" "$os" "$arch")
+    info "Downloading from: ${url}"
+    
+    # Create temporary file
+    local tmp_dir tmp_file
+    tmp_dir=$(mktemp -d)
+    tmp_file="${tmp_dir}/${BINARY_NAME}"
+    
+    # Download
+    if ! download "$url" "$tmp_file"; then
+        rm -rf "$tmp_dir"
+        error "Failed to download Unfault CLI. Please check if a release exists for ${os}/${arch}."
+    fi
+    
+    # Verify
+    if ! verify_binary "$tmp_file"; then
+        rm -rf "$tmp_dir"
+        error "Downloaded binary verification failed."
+    fi
+    
+    # Install
+    info "Installing to ${INSTALL_DIR}..."
+    local installed_path
+    installed_path=$(install_binary "$tmp_file")
+    
+    # Cleanup
+    rm -rf "$tmp_dir"
+    
+    # Verify installation
+    if command -v unfault >/dev/null 2>&1; then
+        success "Unfault CLI installed successfully!"
+        echo ""
+        unfault --version
+    else
+        warn "Unfault was installed to ${installed_path}"
+        warn "You may need to add ${INSTALL_DIR} to your PATH."
+        echo ""
+        echo "  Add this to your shell profile:"
+        echo "    export PATH=\"\$PATH:${INSTALL_DIR}\""
+    fi
+    
+    echo ""
+    success "Ready. Run 'unfault --help' to get started."
+    echo ""
+}
+
+main "$@"

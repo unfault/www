@@ -1,0 +1,91 @@
+---
+title: "go.unbounded_retry"
+description: Detects retry loops without proper bounds or backoff.
+slug: docs/reference/rules/go/unbounded-retry
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects retry patterns that don't have proper bounds, which can cause infinite loops on permanent failures.
+
+## Why It Matters
+
+Unbounded retries cause:
+
+- **Infinite loops** - Permanent failures never stop retrying
+- **Resource exhaustion** - CPU and connections consumed by retries
+- **DoS on dependencies** - Overwhelming already-struggling services
+- **Extended outages** - Retries prevent recovery
+
+## Example
+
+```go
+// ❌ Before (unbounded)
+func fetchData() error {
+    for {
+        if err := callAPI(); err == nil {
+            return nil
+        }
+        time.Sleep(time.Second)
+    }
+}
+```
+
+```go
+// ✅ After (bounded with backoff)
+func fetchData() error {
+    maxRetries := 5
+    backoff := time.Second
+    
+    for i := 0; i < maxRetries; i++ {
+        if err := callAPI(); err == nil {
+            return nil
+        }
+        time.Sleep(backoff)
+        backoff *= 2 // Exponential backoff
+        if backoff > time.Minute {
+            backoff = time.Minute
+        }
+    }
+    return errors.New("max retries exceeded")
+}
+```
+
+## What Unfault Detects
+
+- `for {}` loops with retry patterns
+- Missing max retry count
+- Missing backoff delays
+- Retries without jitter
+
+## Auto-Fix
+
+Unfault generates patches using retry libraries:
+
+```go
+import "github.com/cenkalti/backoff/v4"
+
+func fetchData() error {
+    operation := func() error {
+        return callAPI()
+    }
+    
+    b := backoff.NewExponentialBackOff()
+    b.MaxElapsedTime = 2 * time.Minute
+    b.MaxInterval = 30 * time.Second
+    
+    return backoff.Retry(operation, b)
+}
+```
+
+<Aside type="tip">
+Add jitter to backoff to prevent thundering herd when multiple clients retry simultaneously.
+</Aside>
+
+## Related Rules
+
+- [go.circuit_breaker](/docs/reference/rules/go/circuit-breaker/)
+- [go.http_retry](/docs/reference/rules/go/http-retry/)
+- [python.unbounded_retry](/docs/reference/rules/python/unbounded-retry/)

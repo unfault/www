@@ -1,0 +1,58 @@
+---
+title: "go.error_type_assertion"
+description: Detects error type assertions without using errors.As().
+slug: docs/reference/rules/go/error-type-assertion
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects error type assertions using direct type assertion instead of `errors.As()`.
+
+## Why It Matters
+
+Direct type assertions on errors:
+
+- **Miss wrapped errors** - Wrapped errors don't match direct type checks
+- **Break error chains** - Go 1.13+ error wrapping is ignored
+- **Lose error context** - Miss errors wrapped with `fmt.Errorf("%w")`
+
+## Example
+
+```go
+// ❌ Before (misses wrapped errors)
+if e, ok := err.(*MyError); ok {
+    handleMyError(e)
+}
+```
+
+```go
+// ✅ After (handles wrapped errors)
+var myErr *MyError
+if errors.As(err, &myErr) {
+    handleMyError(myErr)
+}
+```
+
+## What Unfault Detects
+
+- `err.(*Type)` type assertions
+- `switch err.(type)` without unwrapping
+- Missing `errors.As()` for custom error types
+
+## Auto-Fix
+
+Unfault replaces type assertions with `errors.As()`:
+
+```go
+var e *MyError
+if errors.As(err, &e) {
+    // ...
+}
+```
+
+## Related Rules
+
+- [go.sentinel_error_comparison](/docs/reference/rules/go/sentinel-error-comparison/)
+- [go.unchecked_error](/docs/reference/rules/go/unchecked-error/)

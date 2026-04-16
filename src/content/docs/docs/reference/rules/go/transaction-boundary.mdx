@@ -1,0 +1,82 @@
+---
+title: "go.transaction_boundary"
+description: Detects database operations without proper transaction boundaries.
+slug: docs/reference/rules/go/transaction-boundary
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects database operations spanning multiple queries without transaction boundaries.
+
+## Why It Matters
+
+Without transactions:
+
+- **Partial updates** - Some changes commit, others fail
+- **Data inconsistency** - Concurrent reads see intermediate states
+- **Lost writes** - Overwrites happen between read and update
+- **Recovery issues** - Can't rollback partial operations
+
+## Example
+
+```go
+// ❌ Before (no transaction)
+func transfer(db *sql.DB, from, to int, amount float64) error {
+    _, err := db.Exec("UPDATE accounts SET balance = balance - ? WHERE id = ?", amount, from)
+    if err != nil {
+        return err
+    }
+    // If this fails, money is lost!
+    _, err = db.Exec("UPDATE accounts SET balance = balance + ? WHERE id = ?", amount, to)
+    return err
+}
+```
+
+```go
+// ✅ After (with transaction)
+func transfer(db *sql.DB, from, to int, amount float64) error {
+    tx, err := db.Begin()
+    if err != nil {
+        return err
+    }
+    defer tx.Rollback()
+    
+    _, err = tx.Exec("UPDATE accounts SET balance = balance - ? WHERE id = ?", amount, from)
+    if err != nil {
+        return err
+    }
+    _, err = tx.Exec("UPDATE accounts SET balance = balance + ? WHERE id = ?", amount, to)
+    if err != nil {
+        return err
+    }
+    
+    return tx.Commit()
+}
+```
+
+## What Unfault Detects
+
+- Multiple `db.Exec()` calls without `db.Begin()`
+- Missing `tx.Commit()` or `tx.Rollback()`
+- Related writes without transaction wrapper
+
+## Auto-Fix
+
+Unfault wraps operations in transactions:
+
+```go
+tx, err := db.BeginTx(ctx, nil)
+if err != nil {
+    return err
+}
+defer tx.Rollback()
+// ... operations
+return tx.Commit()
+```
+
+## Related Rules
+
+- [go.sql_injection](/docs/reference/rules/go/sql-injection/)
+- [python.transaction_boundary](/docs/reference/rules/python/transaction-boundary/)

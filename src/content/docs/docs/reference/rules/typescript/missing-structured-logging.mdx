@@ -1,0 +1,51 @@
+---
+title: "typescript.missing_structured_logging"
+description: Detects unstructured string logging instead of structured logs.
+slug: docs/reference/rules/typescript/missing-structured-logging
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Observability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects unstructured string logging instead of structured logs with fields.
+
+## Why It Matters
+
+Unstructured logs:
+
+- **Hard to query** - Can't filter by field values
+- **No aggregation** - Can't count by error type
+- **Poor metrics** - Harder to build dashboards
+
+## Example
+
+```typescript
+// ❌ Before (unstructured logging)
+console.log(`User ${userId} logged in from ${ip}`);
+console.error(`Failed to process order ${orderId}: ${error}`);
+```
+
+```typescript
+// ✅ After (structured logging)
+import pino from 'pino';
+const logger = pino();
+
+logger.info({ userId, ip }, 'User logged in');
+logger.error({ orderId, err: error }, 'Failed to process order');
+```
+
+## What Unfault Detects
+
+- Template literals in console.log
+- Missing structured logger usage
+- Debug prints with interpolated values
+
+## Auto-Fix
+
+Unfault can convert to structured logging with pino or winston.
+
+## Related Rules
+
+- [typescript.missing_correlation_id](/docs/reference/rules/typescript/missing-correlation-id/)
+- [go.missing_structured_logging](/docs/reference/rules/go/missing-structured-logging/)

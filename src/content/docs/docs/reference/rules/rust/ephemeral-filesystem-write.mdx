@@ -1,0 +1,59 @@
+---
+title: "rust.ephemeral_filesystem_write"
+description: Detects file writes in ephemeral/container environments.
+slug: docs/reference/rules/rust/ephemeral-filesystem-write
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects file writes that will be lost in ephemeral container environments.
+
+## Why It Matters
+
+Ephemeral filesystem writes:
+
+- **Data loss** - Files gone on container restart
+- **Silent failures** - Writes succeed but data vanishes
+- **Debugging nightmare** - Logs/state disappear
+
+## Example
+
+```rust
+// ❌ Before (writing to ephemeral filesystem)
+fn save_report(report: &Report) -> Result<()> {
+    std::fs::write("/tmp/report.json", serde_json::to_string(report)?)?;
+    Ok(())
+}
+```
+
+```rust
+// ✅ After (use persistent storage)
+use aws_sdk_s3::Client;
+
+async fn save_report(s3: &Client, report: &Report) -> Result<()> {
+    s3.put_object()
+        .bucket("reports")
+        .key(&format!("report-{}.json", report.id))
+        .body(serde_json::to_vec(report)?.into())
+        .send()
+        .await?;
+    Ok(())
+}
+```
+
+## What Unfault Detects
+
+- File writes in /tmp, /var/tmp paths
+- Local file storage for important data
+- Missing persistent volume patterns
+
+## Auto-Fix
+
+Unfault suggests object storage or mounted volumes.
+
+## Related Rules
+
+- [go.ephemeral_filesystem_write](/docs/reference/rules/go/ephemeral-filesystem-write/)
+- [python.ephemeral_filesystem_write](/docs/reference/rules/python/ephemeral-filesystem-write/)

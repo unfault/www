@@ -1,0 +1,93 @@
+---
+title: "rust.blocking_in_async"
+description: Detects blocking operations inside async functions.
+slug: docs/reference/rules/rust/blocking-in-async
+---
+
+import { Badge, Aside } from '@astrojs/starlight/components';
+
+<Badge text="Performance" variant="note" /> <Badge text="High" variant="caution" /> <Badge text="Causes Production Outages" variant="danger" />
+
+Detects blocking operations like `std::fs`, `std::thread::sleep`, and synchronous network calls inside async functions.
+
+## Why It Matters
+
+Async runtimes like Tokio use a limited number of worker threads:
+
+- **Thread starvation** - Blocking one thread blocks all tasks on it
+- **Performance collapse** - Async benefits disappear
+- **Deadlocks** - Can deadlock if all workers are blocked
+- **Hidden latency** - Other tasks wait unexpectedly
+
+The async executor can't run other tasks while a thread is blocked.
+
+## Example
+
+```rust
+// ❌ Before
+async fn read_config() -> String {
+    std::fs::read_to_string("config.toml").unwrap()  // Blocks!
+}
+
+async fn slow_operation() {
+    std::thread::sleep(Duration::from_secs(5));  // Blocks!
+}
+```
+
+```rust
+// ✅ After
+async fn read_config() -> String {
+    tokio::fs::read_to_string("config.toml").await.unwrap()
+}
+
+async fn slow_operation() {
+    tokio::time::sleep(Duration::from_secs(5)).await;
+}
+```
+
+## What Unfault Detects
+
+- `std::fs::*` in async functions
+- `std::thread::sleep` in async context
+- Synchronous HTTP clients (reqwest blocking)
+- `std::net::*` in async functions
+- Blocking mutex locks (`std::sync::Mutex`)
+
+## Auto-Fix
+
+Unfault can convert blocking calls to their async equivalents when Tokio or async-std equivalents are available.
+
+<Aside type="note">
+Unfault recognizes common std::fs, std::thread, and std::net patterns. Custom blocking implementations may require manual refactoring.
+</Aside>
+
+## Tokio Equivalents
+
+| Blocking | Async |
+|----------|-------|
+| `std::fs::read_to_string` | `tokio::fs::read_to_string` |
+| `std::fs::write` | `tokio::fs::write` |
+| `std::thread::sleep` | `tokio::time::sleep` |
+| `std::sync::Mutex` | `tokio::sync::Mutex` |
+| `std::net::TcpStream` | `tokio::net::TcpStream` |
+
+## When Blocking Is Needed
+
+```rust
+// Use spawn_blocking for CPU-heavy work
+let result = tokio::task::spawn_blocking(move || {
+    expensive_computation(data)
+}).await?;
+
+// Or use a dedicated thread pool
+let pool = rayon::ThreadPoolBuilder::new()
+    .num_threads(4)
+    .build()?;
+
+let result = pool.install(|| parallel_work(data));
+```
+
+## Related Rules
+
+- [python.cpu_in_event_loop](/docs/reference/rules/python/cpu-in-event-loop/)
+- [python.sync_dns_lookup](/docs/reference/rules/python/sync-dns-lookup/)

@@ -1,0 +1,71 @@
+---
+title: "go.unhandled_error_goroutine"
+description: Detects errors not handled in goroutines.
+slug: docs/reference/rules/go/unhandled-error-goroutine
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects errors not handled in goroutines.
+
+## Why It Matters
+
+Unhandled errors in goroutines:
+
+- **Silent failures** - Errors are lost without logging
+- **Debugging difficulty** - No trace of what went wrong
+- **Inconsistent state** - Failed operations go unnoticed
+
+## Example
+
+```go
+// ❌ Before (error silently ignored)
+go func() {
+    result, err := processData(data)
+    if err != nil {
+        return // Error is lost!
+    }
+    // use result
+}()
+```
+
+```go
+// ✅ After (error properly handled)
+go func() {
+    result, err := processData(data)
+    if err != nil {
+        log.Printf("processData failed: %v", err)
+        errorChan <- err
+        return
+    }
+    resultChan <- result
+}()
+```
+
+```go
+// ✅ Alternative (with error group)
+g, ctx := errgroup.WithContext(ctx)
+g.Go(func() error {
+    return processData(ctx, data)
+})
+if err := g.Wait(); err != nil {
+    log.Printf("goroutine failed: %v", err)
+}
+```
+
+## What Unfault Detects
+
+- Error returns ignored in goroutines
+- Missing error logging in goroutines
+- Goroutines swallowing errors silently
+
+## Auto-Fix
+
+Unfault can add error logging or channel-based error propagation patterns.
+
+## Related Rules
+
+- [go.unchecked_error](/docs/reference/rules/go/unchecked-error/)
+- [go.goroutine_leak](/docs/reference/rules/go/goroutine-leak/)

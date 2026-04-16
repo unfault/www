@@ -1,0 +1,82 @@
+---
+title: "go.unbounded_cache"
+description: Detects in-memory caches without size limits.
+slug: docs/reference/rules/go/unbounded-cache
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects in-memory caches without size limits that can grow indefinitely.
+
+## Why It Matters
+
+Unbounded caches cause:
+
+- **Memory exhaustion** - Cache grows until OOM
+- **GC pressure** - Large heaps slow garbage collection
+- **Unpredictable scaling** - Memory grows with traffic
+- **Silent degradation** - No errors until crash
+
+## Example
+
+```go
+// ❌ Before (unbounded)
+var cache = make(map[string]interface{})
+
+func Get(key string) interface{} {
+    return cache[key]
+}
+
+func Set(key string, val interface{}) {
+    cache[key] = val // Grows forever!
+}
+```
+
+```go
+// ✅ After (bounded LRU)
+import "github.com/hashicorp/golang-lru/v2"
+
+var cache, _ = lru.New[string, interface{}](10000)
+
+func Get(key string) (interface{}, bool) {
+    return cache.Get(key)
+}
+
+func Set(key string, val interface{}) {
+    cache.Add(key, val) // Evicts oldest when full
+}
+```
+
+## What Unfault Detects
+
+- Maps used as caches without eviction
+- `sync.Map` without size limits
+- Growing collections without bounds
+
+## Auto-Fix
+
+Unfault suggests LRU cache libraries:
+
+```go
+import "github.com/hashicorp/golang-lru/v2"
+
+// With TTL
+import "github.com/hashicorp/golang-lru/v2/expirable"
+
+cache := expirable.NewLRU[string, interface{}](
+    10000,              // max entries
+    nil,                // on evict callback
+    5 * time.Minute,    // TTL
+)
+```
+
+<Aside type="tip">
+For distributed systems, consider Redis or Memcached instead of in-memory caches to share state across instances.
+</Aside>
+
+## Related Rules
+
+- [go.unbounded_memory](/docs/reference/rules/go/unbounded-memory/)
+- [python.unbounded_cache](/docs/reference/rules/python/unbounded-cache/)

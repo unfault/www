@@ -1,0 +1,71 @@
+---
+title: "rust.spawn_no_error_handling"
+description: Detects tokio::spawn without error handling on the JoinHandle.
+slug: docs/reference/rules/rust/spawn-no-error-handling
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects `tokio::spawn` calls where the `JoinHandle` is ignored, losing task panics.
+
+## Why It Matters
+
+Ignored spawn results:
+
+- **Silent failures** - Task panics are never seen
+- **Lost errors** - Return values disappear
+- **Debugging blind spots** - No visibility into task health
+- **Resource leaks** - Failed tasks may leave resources hanging
+
+## Example
+
+```rust
+// ❌ Before (JoinHandle ignored)
+tokio::spawn(async {
+    risky_operation().await?;
+    Ok(())
+});
+```
+
+```rust
+// ✅ After (error handling)
+let handle = tokio::spawn(async {
+    risky_operation().await
+});
+
+// Check result
+match handle.await {
+    Ok(result) => result?,
+    Err(e) if e.is_panic() => {
+        tracing::error!("Task panicked: {:?}", e);
+    }
+    Err(e) => {
+        tracing::error!("Task error: {:?}", e);
+    }
+}
+```
+
+## What Unfault Detects
+
+- `tokio::spawn()` with ignored return value
+- Fire-and-forget task patterns
+- Missing `.await` on JoinHandle
+
+## Auto-Fix
+
+Unfault adds proper error handling:
+
+```rust
+tokio::spawn(async move {
+    if let Err(e) = operation().await {
+        tracing::error!("Task failed: {:?}", e);
+    }
+});
+```
+
+## Related Rules
+
+- [rust.unsafe_unwrap](/docs/reference/rules/rust/unsafe-unwrap/)
+- [rust.uncancelled_tasks](/docs/reference/rules/rust/uncancelled-tasks/)

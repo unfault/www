@@ -1,0 +1,60 @@
+---
+title: "go.gorm.n_plus_one"
+description: Detects N+1 query patterns in GORM code.
+slug: docs/reference/rules/go/gorm-n-plus-one
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Performance" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects N+1 query patterns in GORM code.
+
+## Why It Matters
+
+N+1 queries:
+
+- **Performance degradation** - Linear query growth per record
+- **Database overload** - Excessive roundtrips saturate connections
+- **Latency spikes** - Each query adds network overhead
+
+## Example
+
+```go
+// ❌ Before (N+1 queries)
+var users []User
+db.Find(&users)
+
+for _, user := range users {
+    var orders []Order
+    db.Where("user_id = ?", user.ID).Find(&orders) // Query per user!
+    user.Orders = orders
+}
+```
+
+```go
+// ✅ After (eager loading with Preload)
+var users []User
+db.Preload("Orders").Find(&users)
+```
+
+```go
+// ✅ Alternative (using Joins)
+var users []User
+db.Joins("Orders").Find(&users)
+```
+
+## What Unfault Detects
+
+- Queries inside loops accessing related data
+- Missing Preload for associations
+- Repeated queries with only ID varying
+
+## Auto-Fix
+
+Unfault can suggest Preload patterns for detected N+1 queries.
+
+## Related Rules
+
+- [go.gorm.query_timeout](/docs/reference/rules/go/gorm-query-timeout/)
+- [go.transaction_boundary](/docs/reference/rules/go/transaction-boundary/)

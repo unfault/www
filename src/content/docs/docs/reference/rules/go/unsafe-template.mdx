@@ -1,0 +1,71 @@
+---
+title: "go.unsafe_template"
+description: Detects unsafe HTML template usage that can lead to XSS vulnerabilities.
+slug: docs/reference/rules/go/unsafe-template
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Security" variant="note" /> <Badge text="Critical" variant="danger" />
+
+Detects unsafe HTML template usage that can lead to cross-site scripting (XSS) vulnerabilities.
+
+## Why It Matters
+
+Unsafe templates enable:
+
+- **XSS attacks** - Attackers inject malicious scripts
+- **Session hijacking** - Stolen cookies and tokens
+- **Data theft** - Access to sensitive page content
+- **Malware distribution** - Redirects to malicious sites
+
+## Example
+
+```go
+// ❌ Before (unsafe - uses text/template)
+import "text/template"
+
+func handler(w http.ResponseWriter, r *http.Request) {
+    name := r.URL.Query().Get("name")
+    t := template.New("page")
+    t.Parse(`<h1>Hello {{.}}</h1>`)
+    t.Execute(w, name) // XSS if name contains <script>
+}
+```
+
+```go
+// ✅ After (safe - uses html/template)
+import "html/template"
+
+func handler(w http.ResponseWriter, r *http.Request) {
+    name := r.URL.Query().Get("name")
+    t := template.New("page")
+    t.Parse(`<h1>Hello {{.}}</h1>`)
+    t.Execute(w, name) // Auto-escaped
+}
+```
+
+## What Unfault Detects
+
+- `text/template` used for HTML output
+- `template.HTML()` with user input
+- `template.JS()` with user input
+- Missing auto-escaping in templates
+
+## Auto-Fix
+
+Unfault generates patches that switch to `html/template`:
+
+```go
+// Change import
+import "html/template" // NOT "text/template"
+```
+
+<Aside type="caution">
+Never use `template.HTML()` or `template.JS()` with user-provided input. These bypass auto-escaping.
+</Aside>
+
+## Related Rules
+
+- [go.sql_injection](/docs/reference/rules/go/sql-injection/)
+- [go.hardcoded_secrets](/docs/reference/rules/go/hardcoded-secrets/)

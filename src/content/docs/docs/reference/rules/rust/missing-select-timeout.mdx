@@ -1,0 +1,51 @@
+---
+title: "rust.missing_select_timeout"
+description: Detects tokio::select! without timeout branch.
+slug: docs/reference/rules/rust/missing-select-timeout
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects `tokio::select!` without a timeout branch that can wait indefinitely.
+
+## Why It Matters
+
+Select without timeout:
+
+- **Indefinite waiting** - Can block forever if no branch completes
+- **Resource leaks** - Held resources never released
+- **Stuck tasks** - No recovery from stalled operations
+
+## Example
+
+```rust
+// ❌ Before (no timeout)
+tokio::select! {
+    result = operation_a() => handle_a(result),
+    result = operation_b() => handle_b(result),
+}
+```
+
+```rust
+// ✅ After (with timeout)
+tokio::select! {
+    result = operation_a() => handle_a(result),
+    result = operation_b() => handle_b(result),
+    _ = tokio::time::sleep(Duration::from_secs(30)) => {
+        tracing::warn!("Operations timed out");
+        return Err(Error::Timeout);
+    }
+}
+```
+
+## What Unfault Detects
+
+- `tokio::select!` without `sleep` or timeout branch
+- Long-running selects without bounds
+
+## Related Rules
+
+- [rust.missing_async_timeout](/docs/reference/rules/rust/missing-async-timeout/)
+- [rust.blocking_in_async](/docs/reference/rules/rust/blocking-in-async/)

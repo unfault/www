@@ -1,0 +1,60 @@
+---
+title: "typescript.rate_limiting"
+description: Detects public endpoints without rate limiting.
+slug: docs/reference/rules/typescript/rate-limiting
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects public endpoints without rate limiting protection.
+
+## Why It Matters
+
+Missing rate limiting:
+
+- **DDoS vulnerability** - Attackers can overwhelm service
+- **Resource exhaustion** - Single client can hog resources
+- **Cost explosion** - Unbounded API usage
+
+## Example
+
+```typescript
+// ❌ Before (no rate limiting)
+app.post('/api/login', async (req, res) => {
+  const result = await authenticate(req.body);
+  res.json(result);
+});
+```
+
+```typescript
+// ✅ After (with rate limiting)
+import rateLimit from 'express-rate-limit';
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 5, // 5 attempts per window
+  message: 'Too many login attempts, please try again later',
+});
+
+app.post('/api/login', loginLimiter, async (req, res) => {
+  const result = await authenticate(req.body);
+  res.json(result);
+});
+```
+
+## What Unfault Detects
+
+- POST endpoints without rate limiter middleware
+- Login/auth endpoints without throttling
+- File upload handlers without limits
+
+## Auto-Fix
+
+Unfault can add express-rate-limit middleware.
+
+## Related Rules
+
+- [go.rate_limiting](/docs/reference/rules/go/rate-limiting/)
+- [python.rate_limiting](/docs/reference/rules/python/rate-limiting/)

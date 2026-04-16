@@ -1,0 +1,171 @@
+---
+title: Quick Start
+description: Run your first Unfault review in under a minute.
+slug: docs/quick-start
+---
+
+import { Tabs, TabItem, Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+This guide walks you through running your first review and understanding the results.
+
+## Run Your First Review
+
+Navigate to your project directory and run:
+
+```bash
+unfault review
+```
+
+Unfault parses your code locally and shows what it finds:
+
+```
+Worth looking out for
+
+  🟡  main.py:12  · The Slow Death
+     FastAPI app `app` has no request timeout middleware
+     ↳ puts  App A Availability SLO  at risk  (100%)
+     A downstream dependency slows down and your service holds
+     threads/connections until it saturates and dies.
+     Tradeoff
+     ↳ Simplicity              no timeout means less code and fewer
+                               configuration decisions at call time.
+     ↳ Systemic Availability   a single slow dependency can exhaust the thread
+                               pool and take down the entire service.
+
+  🟡  main.py:36  · The Retry Storm
+     HTTP call via `httpx`.AsyncClient has no retry policy
+     ↳ puts  App A Availability SLO  at risk  (100%)
+     During an outage your service retries failures instantly, preventing the
+     downstream service from ever recovering.
+     Tradeoff
+     ↳ Local Availability      retries transparently mask transient failures
+                               from the caller, improving perceived reliability.
+     ↳ Systemic Metastability  synchronized retries with no backoff create
+                               thunderstorms that prevent downstream services
+                               from ever recovering.
+
+ app-a   python  ·  fastapi  ·  1 file   [ parse 5ms  engine 0ms  fetch 7849ms ]
+```
+
+Each finding names the failure mode, links it to any discovered SLOs at risk, explains the tradeoff, and gives a file and line number.
+
+## Drilling Into Details
+
+To see full findings with suggested fixes:
+
+```bash
+unfault review --output full
+```
+
+This shows each finding with its location, explanation, and a suggested code change.
+
+## Output Formats
+
+Choose the format that fits your workflow:
+
+<Tabs>
+  <TabItem label="Default (basic)">
+    ```bash
+    # Header + summary (good for the terminal)
+    unfault review
+    ```
+  </TabItem>
+  <TabItem label="Concise">
+    ```bash
+    # Statistics only
+    unfault review --output concise
+    ```
+  </TabItem>
+  <TabItem label="Full">
+    ```bash
+    # Full findings with diffs
+    unfault review --output full
+    ```
+  </TabItem>
+  <TabItem label="JSON">
+    ```bash
+    # Machine-readable for CI/CD or scripting
+    unfault review --output json
+    ```
+  </TabItem>
+  <TabItem label="SARIF">
+    ```bash
+    # GitHub Code Scanning
+    unfault review --output sarif
+    ```
+  </TabItem>
+</Tabs>
+
+## Filtering by Dimension
+
+Focus on specific types of issues:
+
+```bash
+# Only stability issues
+unfault review --dimension stability
+
+# Only performance issues
+unfault review --dimension performance
+
+# Multiple dimensions
+unfault review --dimension stability --dimension correctness
+```
+
+Available dimensions: `stability`, `correctness`, `performance`, `scalability`.
+
+## CI/CD Integration
+
+Use exit codes to gate deployments:
+
+```bash
+unfault review
+if [ $? -eq 5 ]; then
+  echo "Findings detected. Blocking deployment."
+  exit 1
+fi
+```
+
+<Aside type="tip">
+Exit code `5` means findings were detected. See the [CLI reference](/docs/reference/cli/#exit-codes) for all exit codes.
+</Aside>
+
+## Explore the Code Graph
+
+Before a refactor, check what depends on a file:
+
+```bash
+unfault graph impact src/api/auth.py
+```
+
+Find the most heavily-connected files:
+
+```bash
+unfault graph critical
+```
+
+See all files using a library:
+
+```bash
+unfault graph library requests
+```
+
+## Next Steps
+
+<CardGrid>
+  <Card title="CLI Commands" icon="terminal">
+    Learn all CLI commands in detail.
+    [Read more](/docs/guides/cli/)
+  </Card>
+  <Card title="Code Graph" icon="random">
+    Explore dependencies and blast radius.
+    [Read more](/docs/guides/code-graph/)
+  </Card>
+  <Card title="CI/CD Pipeline" icon="github">
+    Add Unfault to your build process.
+    [Read more](/docs/guides/cicd/)
+  </Card>
+  <Card title="AI Agents" icon="seti:robot">
+    Give your coding assistant codebase context.
+    [Read more](/docs/guides/agents/)
+  </Card>
+</CardGrid>

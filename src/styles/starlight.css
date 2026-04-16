@@ -1,0 +1,1156 @@
+/*
+ * Starlight Custom CSS for Unfault Documentation
+ * This file customizes Astro Starlight to match the unfault website design system.
+ *
+ * Usage: Import this in your astro.config.mjs starlight customCss option:
+ * starlight({
+ *   customCss: ['./src/styles/starlight-custom.css'],
+ * })
+ */
+
+/* ============================================
+   FONTS - Import Lexend from Google Fonts
+   ============================================ */
+@import url("https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Lexend+Exa:wght@400;500;600;700&display=swap");
+
+/* ============================================
+   CSS CUSTOM PROPERTIES (Design Tokens)
+   ============================================ */
+:root {
+  /* Brand Colors */
+  --sl-color-yellow: #facc2e;
+  --sl-color-ink: #2a2a2a;
+  --sl-color-ink-subtle: #585858;
+  --sl-color-soft: #f5f5f5;
+  --sl-color-teal: #006b61;
+  --sl-color-pink: #ff4db0;
+  --sl-color-slate: #64748b;
+
+  /* Typography */
+  --sl-font: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --sl-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sl-font-product-name: "Lexend Exa", "Lexend", sans-serif;
+
+  /* Light Mode Colors */
+  --sl-color-bg: #ffffff;
+  --sl-color-bg-nav: #ffffff;
+  --sl-color-bg-sidebar: #fafafa;
+  --sl-color-bg-inline-code: var(--sl-color-soft);
+
+  --sl-color-text: var(--sl-color-ink);
+  --sl-color-text-accent: var(--sl-color-teal);
+
+  --sl-color-hairline: #e5e5e5;
+  --sl-color-hairline-light: #f0f0f0;
+
+  /* Accent colors - using teal as primary */
+  --sl-color-accent-low: #e6f4f2;
+  --sl-color-accent: var(--sl-color-teal);
+  --sl-color-accent-high: #004d46;
+
+  /* White/Black for contrast */
+  --sl-color-white: #ffffff;
+  --sl-color-black: #2a2a2a;
+
+  /* Gray scale */
+  --sl-color-gray-1: #f8f8f8;
+  --sl-color-gray-2: #f0f0f0;
+  --sl-color-gray-3: #e5e5e5;
+  --sl-color-gray-4: #d0d0d0;
+  --sl-color-gray-5: #a0a0a0;
+  --sl-color-gray-6: var(--sl-color-ink-subtle);
+  --sl-color-gray-7: #404040;
+
+  /* Border radius */
+  --sl-border-radius: 0.625rem;
+}
+
+/* ============================================
+   DARK MODE
+   ============================================ */
+:root[data-theme="dark"] {
+  --sl-color-bg: #0f0f0f;
+  --sl-color-bg-nav: #141414;
+  --sl-color-bg-sidebar: #0a0a0a;
+  --sl-color-bg-inline-code: #1a1a1a;
+
+  --sl-color-text: #e5e5e5;
+  --sl-color-text-accent: #4fd1c5;
+
+  --sl-color-hairline: #2a2a2a;
+  --sl-color-hairline-light: #1f1f1f;
+
+  --sl-color-accent-low: #0d2926;
+  --sl-color-accent: #4fd1c5;
+  --sl-color-accent-high: #81e6d9;
+
+  --sl-color-white: #e5e5e5;
+  --sl-color-black: #0f0f0f;
+
+  --sl-color-gray-1: #141414;
+  --sl-color-gray-2: #1a1a1a;
+  --sl-color-gray-3: #262626;
+  --sl-color-gray-4: #404040;
+  --sl-color-gray-5: #6b6b6b;
+  --sl-color-gray-6: #a0a0a0;
+  --sl-color-gray-7: #d0d0d0;
+}
+
+/* ============================================
+   GLOBAL STYLES
+   ============================================ */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--sl-font);
+  font-weight: 300; /* Lighter font weight for general text */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================
+   HEADER / NAVIGATION
+   ============================================ */
+header.header {
+  background: var(--sl-color-bg-nav);
+  border-bottom: 1px solid var(--sl-color-hairline);
+  backdrop-filter: blur(12px);
+}
+
+/* Site title - use product name font */
+.site-title {
+  font-family: var(--sl-font-product-name);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--sl-color-ink);
+}
+
+:root[data-theme="dark"] .site-title {
+  color: var(--sl-color-white);
+}
+
+/* Fix all navigation and header links to use ink/teal instead of blue */
+/* Navigation links */
+nav a,
+header a,
+.sl-nav a {
+  font-weight: 400;
+  color: var(--sl-color-ink);
+  transition: color 0.15s ease;
+}
+
+nav a:hover,
+header a:hover,
+.sl-nav a:hover {
+  color: var(--sl-color-accent);
+}
+
+:root[data-theme="dark"] nav a,
+:root[data-theme="dark"] header a,
+:root[data-theme="dark"] .sl-nav a {
+  color: var(--sl-color-white);
+}
+
+:root[data-theme="dark"] nav a:hover,
+:root[data-theme="dark"] header a:hover,
+:root[data-theme="dark"] .sl-nav a:hover {
+  color: var(--sl-color-accent);
+}
+
+/* ============================================
+   SIDEBAR
+   ============================================ */
+.sidebar-pane {
+  background: var(--sl-color-bg-sidebar);
+  border-right: 1px solid var(--sl-color-hairline);
+}
+
+/* Sidebar group titles */
+.sidebar-content .top-level > li > details > summary,
+.sidebar-content .top-level > li > a {
+  font-weight: 600;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sl-color-ink-subtle) !important;
+  padding: 0.5rem 0;
+}
+
+/* More specific selectors for sidebar group labels in Starlight */
+.sidebar-content .top-level > li > details > summary span,
+.sidebar-content summary span,
+nav.sidebar summary span,
+starlight-menu-button + nav summary span,
+.sl-sidebar-nav summary span,
+sl-sidebar-group summary,
+sl-sidebar-group summary span,
+.group-label,
+[data-sl-sidebar] summary,
+[data-sl-sidebar] summary span {
+  color: var(--sl-color-ink-subtle) !important;
+}
+
+:root[data-theme="dark"] .sidebar-content .top-level > li > details > summary,
+:root[data-theme="dark"] .sidebar-content .top-level > li > a {
+  color: var(--sl-color-gray-5) !important;
+}
+
+:root[data-theme="dark"] .sidebar-content .top-level > li > details > summary span,
+:root[data-theme="dark"] .sidebar-content summary span,
+:root[data-theme="dark"] nav.sidebar summary span,
+:root[data-theme="dark"] starlight-menu-button + nav summary span,
+:root[data-theme="dark"] .sl-sidebar-nav summary span,
+:root[data-theme="dark"] sl-sidebar-group summary,
+:root[data-theme="dark"] sl-sidebar-group summary span,
+:root[data-theme="dark"] .group-label,
+:root[data-theme="dark"] [data-sl-sidebar] summary,
+:root[data-theme="dark"] [data-sl-sidebar] summary span {
+  color: var(--sl-color-gray-5) !important;
+}
+
+/* Explicitly override all sidebar link colors */
+/* Sidebar links - force override blue default */
+.sidebar-content a,
+nav.sidebar a,
+starlight-menu-button + nav a,
+[data-pagefind-body] .sidebar a,
+.sidebar a {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--sl-color-ink) !important;
+  padding: 0.375rem 0;
+  border-radius: calc(var(--sl-border-radius) - 4px);
+  transition: all 0.15s ease;
+  text-decoration: none;
+}
+
+.sidebar-content a:hover,
+nav.sidebar a:hover,
+.sidebar a:hover {
+  color: var(--sl-color-accent) !important;
+  background: var(--sl-color-accent-low);
+  padding-left: 0.5rem;
+}
+
+/* Active sidebar link */
+.sidebar-content a[aria-current="page"],
+nav.sidebar a[aria-current="page"],
+.sidebar a[aria-current="page"] {
+  font-weight: 500;
+  color: var(--sl-color-accent) !important;
+  background: var(--sl-color-accent-low);
+  padding-left: 0.5rem;
+}
+
+:root[data-theme="dark"] .sidebar-content a,
+:root[data-theme="dark"] nav.sidebar a,
+:root[data-theme="dark"] .sidebar a {
+  color: var(--sl-color-gray-6) !important;
+}
+
+:root[data-theme="dark"] .sidebar-content a:hover,
+:root[data-theme="dark"] nav.sidebar a:hover,
+:root[data-theme="dark"] .sidebar a:hover {
+  color: var(--sl-color-accent) !important;
+}
+
+:root[data-theme="dark"] .sidebar-content a[aria-current="page"],
+:root[data-theme="dark"] nav.sidebar a[aria-current="page"],
+:root[data-theme="dark"] .sidebar a[aria-current="page"] {
+  color: var(--sl-color-accent) !important;
+}
+
+/* Sidebar links */
+/*.sidebar-content a {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--sl-color-text);
+  padding: 0.375rem 0;
+  border-radius: calc(var(--sl-border-radius) - 4px);
+  transition: all 0.15s ease;
+}
+
+.sidebar-content a:hover {
+  color: var(--sl-color-accent);
+  background: var(--sl-color-accent-low);
+  padding-left: 0.5rem;
+}
+
+ Active sidebar link
+.sidebar-content a[aria-current="page"] {
+  font-weight: 500;
+  color: var(--sl-color-accent);
+  background: var(--sl-color-accent-low);
+  padding-left: 0.5rem;
+} */
+
+/* ============================================
+   MAIN CONTENT
+   ============================================ */
+.main-frame {
+  background: var(--sl-color-bg);
+}
+
+.content-panel {
+  max-width: 52rem;
+}
+
+/* ============================================
+   TYPOGRAPHY
+   ============================================ */
+
+/* Page Title (outside markdown content) */
+main h1,
+.main-pane h1,
+.content-panel h1,
+#_top ~ h1,
+h1#_top,
+[data-pagefind-body] > h1,
+.sl-container h1:first-of-type {
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--sl-color-ink) !important;
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+}
+
+:root[data-theme="dark"] main h1,
+:root[data-theme="dark"] .main-pane h1,
+:root[data-theme="dark"] .content-panel h1,
+:root[data-theme="dark"] #_top ~ h1,
+:root[data-theme="dark"] h1#_top,
+:root[data-theme="dark"] [data-pagefind-body] > h1,
+:root[data-theme="dark"] .sl-container h1:first-of-type {
+  color: var(--sl-color-white) !important;
+}
+
+/* Headings */
+.sl-markdown-content h1 {
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--sl-color-ink);
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+}
+
+:root[data-theme="dark"] .sl-markdown-content h1 {
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--sl-color-ink);
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--sl-color-hairline-light);
+}
+
+:root[data-theme="dark"] .sl-markdown-content h2 {
+  color: var(--sl-color-white);
+  border-bottom-color: var(--sl-color-hairline);
+}
+
+.sl-markdown-content h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--sl-color-ink);
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+:root[data-theme="dark"] .sl-markdown-content h3 {
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content h4 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--sl-color-ink);
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+:root[data-theme="dark"] .sl-markdown-content h4 {
+  color: var(--sl-color-gray-7);
+}
+
+/* Body text */
+.sl-markdown-content p {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--sl-color-text);
+  margin-bottom: 1.25rem;
+  font-weight: 300; /* Lighter font weight for paragraphs */
+}
+
+/* Add global anchor color override to ensure no blue links anywhere */
+/* ============================================
+   GLOBAL LINK OVERRIDE - Prevent blue links
+   ============================================ */
+a {
+  color: var(--sl-color-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--sl-color-accent-high);
+}
+
+:root[data-theme="dark"] a {
+  color: var(--sl-color-accent);
+}
+
+:root[data-theme="dark"] a:hover {
+  color: var(--sl-color-accent-high);
+}
+
+
+/* ============================================
+   CODE BLOCKS
+   ============================================ */
+/* Inline code */
+.sl-markdown-content :not(pre) > code {
+  font-family: var(--sl-font-mono);
+  font-size: 0.875em;
+  background: var(--sl-color-bg-inline-code);
+  padding: 0.125rem 0.375rem;
+  border-radius: calc(var(--sl-border-radius) - 4px);
+  color: var(--sl-color-teal);
+  font-weight: 500;
+}
+
+:root[data-theme="dark"] .sl-markdown-content :not(pre) > code {
+  color: #4fd1c5;
+  background: var(--sl-color-gray-2);
+}
+
+/* Fixed code blocks for light mode - use light background with dark text */
+/* Code blocks - Light mode: light bg, dark text */
+.sl-markdown-content pre {
+  font-family: var(--sl-font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  background: #f8f8f8;
+  border: 0px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+}
+
+.sl-markdown-content pre code {
+  color: var(--sl-color-ink);
+  background: transparent;
+}
+
+/* Code blocks - Dark mode: dark bg, light text */
+:root[data-theme="dark"] .sl-markdown-content pre {
+  background: #0a0a0a;
+  border-color: #1f1f1f;
+}
+
+:root[data-theme="dark"] .sl-markdown-content pre code {
+  color: #e5e5e5;
+}
+
+/* Expressive Code (Starlight's code highlighter) overrides */
+.expressive-code,
+.expressive-code .frame {
+  border-radius: var(--sl-border-radius);
+  overflow: hidden;
+}
+
+/* Light mode code blocks */
+.expressive-code .frame {
+  background: #f8f8f8 !important;
+  border: 0px;
+}
+
+.expressive-code pre {
+  background: #f8f8f8 !important;
+}
+
+.expressive-code code {
+  color: var(--sl-color-ink) !important;
+}
+
+/* Dark mode code blocks */
+:root[data-theme="dark"] .expressive-code .frame {
+  background: #0a0a0a !important;
+  border-color: #1f1f1f;
+}
+
+:root[data-theme="dark"] .expressive-code pre {
+  background: #0a0a0a !important;
+}
+
+:root[data-theme="dark"] .expressive-code code {
+  color: #e5e5e5 !important;
+}
+
+/* Code block header (filename) */
+.expressive-code .header {
+  background: #efefef;
+  border-bottom: 1px solid #e5e5e5;
+  padding: 0.5rem 1rem;
+  font-family: var(--sl-font-mono);
+  font-size: 0.75rem;
+  color: var(--sl-color-ink-subtle);
+  border-radius: var(--sl-border-radius) var(--sl-border-radius) 0 0;
+  border: 0px;
+}
+
+:root[data-theme="dark"] .expressive-code .header {
+  background: #141414;
+  border-bottom-color: #2a2a2a;
+  color: var(--sl-color-gray-5);
+}
+
+/* ============================================
+   BLOCKQUOTES / CALLOUTS
+   ============================================ */
+.sl-markdown-content blockquote {
+  border-left: 3px solid var(--sl-color-yellow);
+  background: linear-gradient(90deg, rgba(250, 204, 46, 0.08), transparent);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  border-radius: 0 var(--sl-border-radius) var(--sl-border-radius) 0;
+}
+
+.sl-markdown-content blockquote p {
+  margin-bottom: 0;
+  color: var(--sl-color-ink);
+}
+
+:root[data-theme="dark"] .sl-markdown-content blockquote p {
+  color: var(--sl-color-gray-7);
+}
+
+/* Starlight Asides/Callouts */
+.starlight-aside {
+  border-radius: var(--sl-border-radius);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+}
+
+.starlight-aside--note {
+  background: rgba(0, 107, 97, 0.08);
+  border-left: 3px solid var(--sl-color-teal);
+}
+
+.starlight-aside--tip {
+  background: rgba(250, 204, 46, 0.08);
+  border-left: 3px solid var(--sl-color-yellow);
+}
+
+.starlight-aside--caution {
+  background: rgba(255, 77, 176, 0.08);
+  border-left: 3px solid var(--sl-color-pink);
+}
+
+.starlight-aside--danger {
+  background: rgba(220, 38, 38, 0.08);
+  border-left: 3px solid #dc2626;
+}
+
+.starlight-aside__title {
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+/* ============================================
+   TABLES
+   ============================================ */
+.sl-markdown-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.9375rem;
+}
+
+.sl-markdown-content th {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+  background: var(--sl-color-soft);
+  border-bottom: 2px solid var(--sl-color-hairline);
+  color: var(--sl-color-ink);
+}
+
+:root[data-theme="dark"] .sl-markdown-content th {
+  background: var(--sl-color-gray-2);
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--sl-color-hairline-light);
+}
+
+:root[data-theme="dark"] .sl-markdown-content td {
+  border-bottom-color: var(--sl-color-hairline);
+}
+
+.sl-markdown-content tr:hover td {
+  background: var(--sl-color-gray-1);
+}
+
+:root[data-theme="dark"] .sl-markdown-content tr:hover td {
+  background: var(--sl-color-gray-1);
+}
+
+/* ============================================
+   CARDS (Link Cards)
+   ============================================ */
+.card {
+  display: block;
+  padding: 1rem 1.25rem;
+  background: var(--sl-color-bg);
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: var(--sl-border-radius);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.card:hover {
+  border-color: var(--sl-color-accent);
+  box-shadow: 0 4px 12px rgba(0, 107, 97, 0.1);
+  transform: translateY(-2px);
+}
+
+:root[data-theme="dark"] .card:hover {
+  box-shadow: 0 4px 12px rgba(79, 209, 197, 0.1);
+}
+
+.card-title {
+  font-weight: 600;
+  color: var(--sl-color-ink);
+  margin-bottom: 0.25rem;
+}
+
+:root[data-theme="dark"] .card-title {
+  color: var(--sl-color-white);
+}
+
+.card-description {
+  font-size: 0.875rem;
+  color: var(--sl-color-ink-subtle);
+}
+
+:root[data-theme="dark"] .card-description {
+  color: var(--sl-color-gray-5);
+}
+
+/* Card Grid */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+/* ============================================
+   TABLE OF CONTENTS (Right Sidebar)
+   ============================================ */
+.right-sidebar-panel {
+  font-size: 0.875rem;
+}
+
+.right-sidebar-panel h2 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sl-color-ink-subtle);
+  margin-bottom: 0.75rem;
+}
+
+:root[data-theme="dark"] .right-sidebar-panel h2 {
+  color: var(--sl-color-gray-5);
+}
+
+starlight-toc a {
+  color: var(--sl-color-ink-subtle);
+  transition: color 0.15s ease;
+}
+
+starlight-toc a:hover,
+starlight-toc a[aria-current="true"] {
+  color: var(--sl-color-accent);
+}
+
+/* ============================================
+   SEARCH
+   ============================================ */
+/* Header search button - light mode */
+site-search button,
+starlight-search button,
+.search-button,
+[data-open-modal],
+button[aria-label="Search"] {
+  background: var(--sl-color-gray-1) !important;
+  color: var(--sl-color-ink) !important;
+  border: 1px solid var(--sl-color-hairline) !important;
+}
+
+site-search button span,
+starlight-search button span,
+.search-button span,
+[data-open-modal] span,
+button[aria-label="Search"] span {
+  color: var(--sl-color-ink-subtle) !important;
+}
+
+/* Header search button - dark mode */
+:root[data-theme="dark"] site-search button,
+:root[data-theme="dark"] starlight-search button,
+:root[data-theme="dark"] .search-button,
+:root[data-theme="dark"] [data-open-modal],
+:root[data-theme="dark"] button[aria-label="Search"] {
+  background: var(--sl-color-gray-2) !important;
+  color: var(--sl-color-white) !important;
+  border-color: var(--sl-color-hairline) !important;
+}
+
+:root[data-theme="dark"] site-search button span,
+:root[data-theme="dark"] starlight-search button span,
+:root[data-theme="dark"] .search-button span,
+:root[data-theme="dark"] [data-open-modal] span,
+:root[data-theme="dark"] button[aria-label="Search"] span {
+  color: var(--sl-color-gray-5) !important;
+}
+
+.search-input {
+  font-family: var(--sl-font);
+  background: var(--sl-color-gray-1);
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: var(--sl-border-radius);
+  padding: 0.5rem 1rem;
+  transition: all 0.15s ease;
+  color: var(--sl-color-ink);
+}
+
+.search-input::placeholder {
+  color: var(--sl-color-ink-subtle);
+}
+
+.search-input:focus {
+  border-color: var(--sl-color-accent);
+  box-shadow: 0 0 0 3px var(--sl-color-accent-low);
+  outline: none;
+}
+
+:root[data-theme="dark"] .search-input {
+  color: var(--sl-color-white);
+  background: var(--sl-color-gray-2);
+}
+
+:root[data-theme="dark"] .search-input::placeholder {
+  color: var(--sl-color-gray-5);
+}
+
+/* Pagefind search modal overrides */
+[data-pagefind-ui] {
+  --pagefind-ui-text: var(--sl-color-ink);
+  --pagefind-ui-background: var(--sl-color-bg);
+  --pagefind-ui-border: var(--sl-color-hairline);
+  --pagefind-ui-primary: var(--sl-color-accent);
+}
+
+:root[data-theme="dark"] [data-pagefind-ui] {
+  --pagefind-ui-text: var(--sl-color-white);
+  --pagefind-ui-background: var(--sl-color-bg);
+  --pagefind-ui-border: var(--sl-color-hairline);
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--sl-border-radius);
+  transition: all 0.15s ease;
+}
+
+/* Primary button */
+.action-link.primary {
+  background: var(--sl-color-ink);
+  color: white;
+}
+
+.action-link.primary:hover {
+  background: #1a1a1a;
+  transform: translateY(-1px);
+}
+
+:root[data-theme="dark"] .action-link.primary {
+  background: white;
+  color: var(--sl-color-ink);
+}
+
+:root[data-theme="dark"] .action-link.primary:hover {
+  background: var(--sl-color-gray-2);
+}
+
+/* Secondary button */
+.action-link.secondary {
+  background: transparent;
+  border: 1px solid var(--sl-color-hairline);
+  color: var(--sl-color-text);
+}
+
+.action-link.secondary:hover {
+  border-color: var(--sl-color-accent);
+  color: var(--sl-color-accent);
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+
+/* ============================================
+   PAGINATION (Prev/Next Links)
+   ============================================ */
+/* Pagination container styling */
+.pagination-links,
+nav[aria-label="Pagination"] {
+  border-top: 1px solid var(--sl-color-hairline);
+  padding-top: 1rem;
+  margin-top: 2rem;
+}
+
+/* Remove card borders, make compact */
+.pagination-links a,
+[rel="prev"],
+[rel="next"],
+a[rel="prev"],
+a[rel="next"],
+.sl-link-card,
+a.sl-link-card {
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0.5rem 0 !important;
+  background: transparent !important;
+}
+
+/* Force pagination text to be visible */
+.pagination-links a,
+.pagination-links span,
+[rel="prev"],
+[rel="next"],
+[rel="prev"] span,
+[rel="next"] span,
+a[rel="prev"],
+a[rel="next"],
+.sl-link-card,
+.sl-link-card span,
+a.sl-link-card,
+a.sl-link-card span {
+  color: var(--sl-color-ink) !important;
+}
+
+:root[data-theme="dark"] .pagination-links a,
+:root[data-theme="dark"] .pagination-links span,
+:root[data-theme="dark"] [rel="prev"],
+:root[data-theme="dark"] [rel="next"],
+:root[data-theme="dark"] [rel="prev"] span,
+:root[data-theme="dark"] [rel="next"] span,
+:root[data-theme="dark"] a[rel="prev"],
+:root[data-theme="dark"] a[rel="next"],
+:root[data-theme="dark"] .sl-link-card,
+:root[data-theme="dark"] .sl-link-card span,
+:root[data-theme="dark"] a.sl-link-card,
+:root[data-theme="dark"] a.sl-link-card span {
+  color: var(--sl-color-white) !important;
+}
+
+/* ============================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================ */
+@media (max-width: 72rem) {
+  .sl-markdown-content h1 {
+    font-size: 1.875rem;
+  }
+
+  .sl-markdown-content h2 {
+    font-size: 1.375rem;
+  }
+}
+
+@media (max-width: 50rem) {
+  .sl-markdown-content h1 {
+    font-size: 1.625rem;
+  }
+
+  .sl-markdown-content h2 {
+    font-size: 1.25rem;
+  }
+
+  .sl-markdown-content h3 {
+    font-size: 1.125rem;
+  }
+}
+
+/* ============================================
+   UTILITIES
+   ============================================ */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Yellow accent highlight */
+.highlight-yellow {
+  background: linear-gradient(transparent 60%, rgba(250, 204, 46, 0.3) 60%);
+}
+
+/* Teal accent highlight */
+.highlight-teal {
+  background: linear-gradient(transparent 60%, rgba(0, 107, 97, 0.2) 60%);
+}
+
+/* ============================================
+   THEME TOGGLE / SELECT MENU
+   ============================================ */
+/* Fix theme toggle dropdown text visibility */
+starlight-theme-select,
+.sl-theme-select,
+[data-theme-select] {
+  color: var(--sl-color-ink);
+}
+
+starlight-theme-select select,
+.sl-theme-select select,
+[data-theme-select] select {
+  color: var(--sl-color-ink);
+  background: var(--sl-color-bg);
+}
+
+starlight-theme-select option,
+.sl-theme-select option,
+[data-theme-select] option {
+  color: var(--sl-color-ink);
+  background: var(--sl-color-bg);
+}
+
+:root[data-theme="dark"] starlight-theme-select,
+:root[data-theme="dark"] .sl-theme-select,
+:root[data-theme="dark"] [data-theme-select] {
+  color: var(--sl-color-white);
+}
+
+:root[data-theme="dark"] starlight-theme-select select,
+:root[data-theme="dark"] .sl-theme-select select,
+:root[data-theme="dark"] [data-theme-select] select {
+  color: var(--sl-color-white);
+  background: var(--sl-color-bg);
+}
+
+:root[data-theme="dark"] starlight-theme-select option,
+:root[data-theme="dark"] .sl-theme-select option,
+:root[data-theme="dark"] [data-theme-select] option {
+  color: var(--sl-color-white);
+  background: var(--sl-color-bg);
+}
+
+/* Header icon buttons and controls */
+header button,
+header select,
+.header button,
+.header select {
+  color: var(--sl-color-ink);
+}
+
+:root[data-theme="dark"] header button,
+:root[data-theme="dark"] header select,
+:root[data-theme="dark"] .header button,
+:root[data-theme="dark"] .header select {
+  color: var(--sl-color-white);
+}
+
+/* ============================================
+    MOBILE TABLE OF CONTENTS (On This Page)
+    ============================================ */
+/* Fix light theme: toggle has dark background (#2a2a2a) with dark text */
+/* Use attribute selector to match Astro's scoped class pattern [class*="astro-"] */
+:root[data-theme="light"] mobile-starlight-toc summary .toggle[class*="astro-"] {
+  background-color: var(--sl-color-bg);
+  border-color: var(--sl-color-gray-4);
+}
+
+/* Dark mode - keep the dark background but ensure text is readable */
+:root[data-theme="dark"] mobile-starlight-toc summary .toggle[class*="astro-"] {
+  background-color: var(--sl-color-gray-2);
+  color: var(--sl-color-white);
+  border-color: var(--sl-color-gray-4);
+}
+
+mobile-starlight-toc summary .caret {
+  color: #585858 !important;
+}
+
+:root[data-theme="dark"] mobile-starlight-toc summary .caret {
+  color: var(--sl-color-gray-5) !important;
+}
+
+mobile-starlight-toc details {
+  background: var(--sl-color-bg);
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: var(--sl-border-radius);
+}
+
+:root[data-theme="dark"] mobile-starlight-toc details {
+  background: var(--sl-color-gray-1);
+  border-color: var(--sl-color-hairline);
+}
+
+mobile-starlight-toc summary {
+  cursor: pointer;
+  padding: 0.625rem 1rem;
+}
+
+mobile-starlight-toc summary:hover {
+  background: var(--sl-color-gray-1);
+}
+
+:root[data-theme="dark"] mobile-starlight-toc summary:hover {
+  background: var(--sl-color-gray-2);
+}
+
+mobile-starlight-toc .dropdown {
+  background: var(--sl-color-bg);
+  border-top: 1px solid var(--sl-color-hairline);
+}
+
+:root[data-theme="dark"] mobile-starlight-toc .dropdown {
+  background: var(--sl-color-bg);
+}
+
+mobile-starlight-toc .dropdown li a {
+  color: var(--sl-color-ink-subtle);
+}
+
+mobile-starlight-toc .dropdown li a:hover,
+mobile-starlight-toc .dropdown li a[aria-current="true"] {
+  color: var(--sl-color-accent);
+  background: var(--sl-color-accent-low);
+}
+
+:root[data-theme="dark"] mobile-starlight-toc .dropdown li a {
+  color: var(--sl-color-gray-5);
+}
+
+:root[data-theme="dark"] mobile-starlight-toc .dropdown li a:hover,
+:root[data-theme="dark"] mobile-starlight-toc .dropdown li a[aria-current="true"] {
+  color: var(--sl-color-accent);
+}
+
+/* ============================================
+    CODE TABS (starlight-tabs)
+    ============================================ */
+starlight-tabs {
+  display: block;
+}
+
+.tablist-wrapper {
+  overflow-x: auto;
+}
+
+[role="tablist"] {
+  display: flex;
+  list-style: none;
+  border-bottom: 2px solid var(--sl-color-gray-3);
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+
+.tab {
+  display: flex;
+  margin-bottom: -2px;
+}
+
+.tab [role="tab"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  line-height: var(--sl-line-height-headings);
+  padding: 0.275rem 1.25rem;
+  text-decoration: none;
+  border-bottom: 2px solid var(--sl-color-gray-3);
+  color: var(--sl-color-ink-subtle);
+  outline-offset: var(--sl-outline-offset-inside);
+  overflow-wrap: initial;
+  font-weight: 400;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.tab [role="tab"]:hover {
+  color: var(--sl-color-ink);
+}
+
+.tab [role="tab"][aria-selected="true"] {
+  color: var(--sl-color-teal);
+  border-color: var(--sl-color-text-accent);
+  font-weight: 600;
+}
+
+.tablist-wrapper ~ [role="tabpanel"] {
+  margin-top: 1rem;
+}
+
+/* Dark mode tabs */
+:root[data-theme="dark"] [role="tablist"] {
+  border-bottom-color: var(--sl-color-gray-5);
+}
+
+:root[data-theme="dark"] .tab {
+  display: flex;
+  margin-bottom: -2px;
+}
+
+:root[data-theme="dark"] .tab [role="tab"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  line-height: var(--sl-line-height-headings);
+  padding: 0.275rem 1.25rem;
+  text-decoration: none;
+  border-bottom: 2px solid var(--sl-color-gray-5);
+  color: var(--sl-color-gray-3);
+  outline-offset: var(--sl-outline-offset-inside);
+  overflow-wrap: initial;
+}
+
+:root[data-theme="dark"] .tab [role="tab"]:hover {
+  color: var(--sl-color-white);
+}
+
+:root[data-theme="dark"] .tab [role="tab"][aria-selected="true"] {
+  color: var(--sl-color-white);
+  border-color: var(--sl-color-text-accent);
+  font-weight: 600;
+}

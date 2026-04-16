@@ -1,0 +1,168 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map(post => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
+);
+
+const currentIndex = posts.findIndex((p) => p.slug === post.slug);
+const nextPost = currentIndex >= 0 ? posts[currentIndex + 1] : undefined;
+
+const seriesName = post.data.series;
+const seriesPosts = seriesName
+  ? posts
+      .filter((p) => p.data.series === seriesName)
+      .sort((a, b) => (a.data.seriesOrder ?? 999) - (b.data.seriesOrder ?? 999))
+  : [];
+
+const seriesIndex = seriesPosts.findIndex((p) => p.slug === post.slug);
+const prevInSeries = seriesIndex > 0 ? seriesPosts[seriesIndex - 1] : undefined;
+const nextInSeries = seriesIndex >= 0 ? seriesPosts[seriesIndex + 1] : undefined;
+
+function formatDate(date: Date | string | undefined): string {
+  if (!date) return '';
+  return new Date(date).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+}
+---
+
+<BaseLayout
+  title={`${post.data.title} - Unfault Blog`}
+  description={post.data.description}
+  activeNav="blog"
+>
+  <article class="bg-white">
+    <!-- Hero -->
+    <header class="sticky top-0 z-0 relative min-h-[60svh] sm:min-h-[65svh] lg:min-h-[70svh] px-6 py-20 sm:py-24 lg:py-28 overflow-hidden flex items-center">
+      <div class="absolute inset-0 bg-[#2a2a2a] pointer-events-none"></div>
+      <div class="absolute inset-0 bg-accent-grid opacity-[0.08] pointer-events-none"></div>
+      <div class="relative mx-auto max-w-4xl text-center w-full will-change-transform" id="post-hero">
+        <div class="flex items-center justify-center gap-4 mb-6">
+          <time class="text-sm text-white/80">{formatDate(post.data.date)}</time>
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-7xl font-normal tracking-tight text-white mb-6 leading-[1.05]">
+          {post.data.title}
+        </h1>
+        <p class="text-xl sm:text-2xl text-white/70 leading-relaxed max-w-2xl mx-auto">
+          {post.data.description}
+        </p>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="relative z-10 px-6 py-20 bg-white rounded-t-[2.5rem] -mt-10 sm:-mt-14 shadow-[0_-24px_64px_rgba(0,0,0,0.12)]">
+      <div class="mx-auto max-w-6xl post-layout">
+        <div class="post-layout-main w-full max-w-3xl prose prose-lg prose-ink prose-headings:font-normal prose-headings:tracking-tight prose-a:text-teal prose-a:no-underline hover:prose-a:underline prose-code:text-ink prose-code:bg-soft prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:before:content-none prose-code:after:content-none">
+          <Content />
+        </div>
+
+        {seriesName && seriesPosts.length > 1 && seriesIndex >= 0 && (
+          <aside class="post-layout-aside" aria-label={`${seriesName} series`}>
+            <nav class="series-nav series-nav--aside" aria-label={`${seriesName} series`}>
+              <div class="series-nav-header">
+                <span class="series-nav-kicker">Series</span>
+                <span class="series-nav-name">{seriesName}</span>
+                <span class="series-nav-part">{seriesPosts.length} parts</span>
+              </div>
+              <ol class="series-nav-list" aria-label="Series posts">
+                {seriesPosts.map((p, i) => (
+                  <li class="series-nav-li">
+                    <a
+                      href={`/blog/${p.slug}`}
+                      class={`series-nav-item ${p.slug === post.slug ? "is-active" : ""}`}
+                      aria-current={p.slug === post.slug ? "page" : undefined}
+                    >
+                      <span class="series-nav-index">{i + 1}</span>
+                      <span class="series-nav-title">{p.data.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </aside>
+        )}
+      </div>
+    </div>
+
+    <!-- Continue reading -->
+    <div class="px-6 py-12 bg-soft/30 border-t border-ink/5">
+      <div class="mx-auto max-w-3xl text-center">
+        {nextPost ? (
+          <a
+            href={`/blog/${nextPost.slug}`}
+            class="inline-flex items-center justify-center gap-2 text-ink font-medium hover:text-teal transition-colors"
+          >
+            Continue: {nextPost.data.title}
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </a>
+        ) : (
+          <a
+            href="/blog"
+            class="inline-flex items-center justify-center gap-2 text-ink font-medium hover:text-teal transition-colors"
+          >
+            Back to blog
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </a>
+        )}
+      </div>
+    </div>
+  </article>
+
+  <script is:inline>
+    (function () {
+      function clamp(n, min, max) {
+        return Math.min(max, Math.max(min, n));
+      }
+
+      var hero = document.getElementById("post-hero");
+      if (!hero) return;
+
+      var ticking = false;
+
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+
+        window.requestAnimationFrame(function () {
+          var y = window.scrollY || 0;
+          var vh = window.innerHeight || 1;
+          var t = clamp(y / (vh * 0.8), 0, 1);
+
+          // Ease-out curve
+          var eased = 1 - Math.pow(1 - t, 2);
+
+          var translate = -eased * 28;
+          var scale = 1 - eased * 0.05;
+          var opacity = 1 - eased * 0.22;
+
+          hero.style.transform = "translateY(" + translate + "px) scale(" + scale + ")";
+          hero.style.opacity = String(opacity);
+
+          ticking = false;
+        });
+      }
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+</BaseLayout>

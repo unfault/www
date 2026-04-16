@@ -1,0 +1,56 @@
+---
+title: "go.missing_tracing"
+description: Detects code without distributed tracing instrumentation.
+slug: docs/reference/rules/go/missing-tracing
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Observability" variant="note" /> <Badge text="Low" variant="tip" />
+
+Detects code without distributed tracing instrumentation for observability.
+
+## Why It Matters
+
+Without tracing:
+
+- **No visibility** - Can't see request flow across services
+- **Slow debugging** - Can't identify bottlenecks
+- **Missing metrics** - No latency data per operation
+
+## Example
+
+```go
+// ❌ Before (no tracing)
+func handleRequest(ctx context.Context) error {
+    data := fetchData(ctx)
+    return processData(data)
+}
+```
+
+```go
+// ✅ After (with OpenTelemetry)
+import "go.opentelemetry.io/otel"
+
+var tracer = otel.Tracer("my-service")
+
+func handleRequest(ctx context.Context) error {
+    ctx, span := tracer.Start(ctx, "handleRequest")
+    defer span.End()
+    
+    data := fetchData(ctx)
+    return processData(ctx, data)
+}
+```
+
+## What Unfault Detects
+
+- HTTP handlers without trace spans
+- Database operations without spans
+- Service calls without trace propagation
+
+## Related Rules
+
+- [go.missing_structured_logging](/docs/reference/rules/go/missing-structured-logging/)
+- [go.missing_correlation_id](/docs/reference/rules/go/missing-correlation-id/)
+- [python.missing_tracing](/docs/reference/rules/python/missing-tracing/)

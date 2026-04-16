@@ -1,0 +1,292 @@
+---
+title: Monorepo Setup
+description: How to configure Unfault for monorepo projects.
+slug: docs/guides/monorepos
+---
+
+import { Tabs, TabItem, Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+Monorepos bring multiple services, libraries, and applications into a single repository. Unfault handles this by analyzing from whatever directory you run it in.
+
+## Basic Usage
+
+Unfault analyzes from the current directory down:
+
+```bash
+# Analyze everything from repo root
+cd my-monorepo
+unfault review
+
+# Analyze just the payments service
+cd services/payments
+unfault review
+```
+
+This is the primary workflow. Navigate to what you want to analyze, then run the review.
+
+## Workspace Configuration
+
+Each service in a monorepo can have its own configuration. Unfault looks for config in these locations:
+
+1. Current directory's manifest file (`pyproject.toml`, `Cargo.toml`, `package.json`)
+2. Parent directories up to the repo root
+3. `unfault.toml` if no manifest exists
+
+### Per-Service Configuration
+
+```
+my-monorepo/
+├── services/
+│   ├── payments/
+│   │   ├── pyproject.toml    # Payments-specific config
+│   │   └── src/
+│   └── users/
+│       ├── pyproject.toml    # Users-specific config
+│       └── src/
+└── pyproject.toml            # Root config (optional)
+```
+
+Each `pyproject.toml` can have its own `[tool.unfault]` section:
+
+```toml
+# services/payments/pyproject.toml
+[tool.unfault]
+dimensions = ["stability", "security"]  # Payments cares most about these
+
+[tool.unfault.rules]
+exclude = ["python.http.missing_circuit_breaker"]  # Handled at gateway
+```
+
+### Shared Configuration
+
+For settings that apply everywhere, put them in the root config:
+
+```toml
+# pyproject.toml (root)
+[tool.unfault]
+dimensions = ["stability", "correctness", "performance"]
+
+[tool.unfault.rules]
+exclude = [
+    "python.missing_structured_logging:scripts/*",  # Scripts everywhere
+]
+```
+
+Child directories inherit from parent configs and can override specific settings.
+
+## Multi-Language Monorepos
+
+Monorepos often contain multiple languages. Unfault detects and analyzes each:
+
+```
+my-monorepo/
+├── services/
+│   ├── api/           # Python (FastAPI)
+│   ├── worker/        # Go
+│   └── gateway/       # Rust
+├── frontend/          # TypeScript
+└── scripts/           # Python
+```
+
+```bash
+# Analyze everything, all languages
+cd my-monorepo
+unfault review
+
+# Just the backend services
+cd services
+unfault review
+
+# Just the API
+cd services/api
+unfault review
+```
+
+## CI/CD for Monorepos
+
+### Analyze Changed Services Only
+
+```yaml
+# .github/workflows/unfault.yml
+name: Unfault Review
+
+on:
+  pull_request:
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get changed services
+        id: changed
+        run: |
+          # Get unique service directories that changed
+          SERVICES=$(git diff --name-only origin/main | grep -E '^services/' | cut -d/ -f1-2 | sort -u)
+          echo "services=$SERVICES" >> $GITHUB_OUTPUT
+
+      - name: Install Unfault
+        run: |
+          mkdir -p ~/.local/bin
+          curl -L -o ~/.local/bin/unfault https://github.com/unfault/cli/releases/latest/download/unfault-x86_64-unknown-linux-gnu
+          chmod +x ~/.local/bin/unfault
+
+      - name: Review changed services
+        if: steps.changed.outputs.services != ''
+        run: |
+          for service in ${{ steps.changed.outputs.services }}; do
+            echo "Reviewing $service..."
+            cd $service
+            unfault review
+            cd -
+          done
+```
+
+### Parallel Analysis
+
+For large monorepos, analyze services in parallel using a matrix:
+
+```yaml
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.detect.outputs.services }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: detect
+        run: |
+          SERVICES=$(git diff --name-only origin/main | grep -E '^services/' | cut -d/ -f1-2 | sort -u | jq -R -s -c 'split("\n") | map(select(. != ""))')
+          echo "services=$SERVICES" >> $GITHUB_OUTPUT
+
+  review:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.services != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: ${{ fromJson(needs.detect-changes.outputs.services) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p ~/.local/bin
+          curl -L -o ~/.local/bin/unfault https://github.com/unfault/cli/releases/latest/download/unfault-x86_64-unknown-linux-gnu
+          chmod +x ~/.local/bin/unfault
+      - name: Review service
+        working-directory: ${{ matrix.service }}
+        run: unfault review
+```
+
+## Graph Across Services
+
+The code graph understands cross-service relationships when imports or calls cross boundaries:
+
+```bash
+# What depends on a file in the shared library?
+unfault graph impact libs/common/utils.py
+
+# Find external dependencies of the API service
+cd services/api
+unfault graph deps src/main.py
+```
+
+This helps understand how changes propagate across service boundaries.
+
+## Common Patterns
+
+### Shared Libraries
+
+```
+my-monorepo/
+├── libs/
+│   └── common/          # Shared utilities
+└── services/
+    ├── api/             # Uses libs/common
+    └── worker/          # Uses libs/common
+```
+
+Analyze the library to see impact across consumers:
+
+```bash
+unfault graph impact libs/common/core.py
+```
+
+### Different Rules per Service Type
+
+```toml
+# services/public-api/pyproject.toml
+[tool.unfault]
+dimensions = ["security", "stability", "performance"]
+
+# services/internal-worker/pyproject.toml
+[tool.unfault]
+dimensions = ["correctness", "stability"]
+
+[tool.unfault.rules]
+exclude = ["python.http.*"]  # Worker doesn't expose HTTP
+```
+
+### Excluding Non-Production Code
+
+```toml
+# Root pyproject.toml
+[tool.unfault.rules]
+exclude = [
+    "*:scripts/*",
+    "*:tools/*",
+    "*:examples/*",
+    "*:**/tests/*",
+]
+```
+
+## Troubleshooting
+
+### "Analysis takes too long"
+
+Narrow the scope by running from a subdirectory:
+
+```bash
+# Instead of the whole monorepo
+cd my-monorepo
+unfault review
+
+# Analyze just what you're working on
+cd services/api
+unfault review
+```
+
+### "Different findings in CI vs local"
+
+Make sure you're running from the same directory in both environments. The working directory determines what gets analyzed.
+
+### "Config not being picked up"
+
+Use verbose mode to see what's happening:
+
+```bash
+unfault review -v
+```
+
+This shows which config files are being loaded and what settings are applied.
+
+## Next Steps
+
+<CardGrid>
+  <Card title="CI/CD Integration" icon="github">
+    Full CI/CD setup guide.
+    [Read more](/docs/guides/cicd/)
+  </Card>
+  <Card title="Configuration" icon="setting">
+    All configuration options.
+    [Read more](/docs/reference/configuration/)
+  </Card>
+  <Card title="Suppressing Rules" icon="close">
+    Customize per-service rules.
+    [Read more](/docs/guides/suppressing-rules/)
+  </Card>
+</CardGrid>

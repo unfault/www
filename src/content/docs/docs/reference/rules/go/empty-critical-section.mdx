@@ -1,0 +1,87 @@
+---
+title: "go.empty_critical_section"
+description: Detects mutex locks with empty or trivial critical sections.
+slug: docs/reference/rules/go/empty-critical-section
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Performance" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects mutex locks protecting empty or trivial critical sections, causing unnecessary contention.
+
+## Why It Matters
+
+Empty critical sections cause:
+
+- **Unnecessary contention** - Goroutines block for nothing
+- **Deadlock risk** - Complex lock patterns with no benefit
+- **Performance degradation** - Lock overhead without protection
+- **Code smell** - Often indicates incomplete implementations
+
+## Example
+
+```go
+// ❌ Before (pointless locking)
+var mu sync.Mutex
+
+func process() {
+    mu.Lock()
+    defer mu.Unlock()
+    // Nothing protected!
+}
+
+// Also problematic
+func update() {
+    mu.Lock()
+    mu.Unlock() // Immediate unlock
+    doWork() // Work happens outside lock
+}
+```
+
+```go
+// ✅ After (meaningful critical section)
+var mu sync.Mutex
+var counter int
+
+func process() {
+    mu.Lock()
+    defer mu.Unlock()
+    counter++ // Actually protected
+}
+```
+
+## What Unfault Detects
+
+- `Lock()`/`Unlock()` with nothing between them
+- `defer mu.Unlock()` with no protected operations
+- Critical sections with only logging
+- Lock/unlock without shared state access
+
+## Auto-Fix
+
+Unfault flags these for manual review since the fix depends on intent:
+
+```go
+// Option 1: Remove unnecessary lock
+func process() {
+    doWork() // If no shared state
+}
+
+// Option 2: Add protected operations
+func process() {
+    mu.Lock()
+    sharedData = newValue
+    mu.Unlock()
+    doWork()
+}
+```
+
+<Aside type="tip">
+If you're using locks for synchronization (not data protection), consider using `sync.WaitGroup`, channels, or `sync.Cond` instead.
+</Aside>
+
+## Related Rules
+
+- [go.race_condition](/docs/reference/rules/go/race-condition/)
+- [go.concurrent_map_access](/docs/reference/rules/go/concurrent-map-access/)

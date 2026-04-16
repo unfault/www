@@ -1,0 +1,239 @@
+---
+title: Rules Catalog
+description: Complete list of production-readiness rules that Unfault detects.
+slug: docs/reference/rules
+---
+
+import { Aside, Badge } from '@astrojs/starlight/components';
+
+Unfault detects 41 patterns across four dimensions: Stability, Correctness, Performance, and Scalability.
+
+## Stability Rules
+
+These rules help ensure your services stay up under real-world conditions.
+
+### http_client_missing_timeout
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" /> <Badge text="Rust" variant="note" />
+
+HTTP client has no timeout configured.
+
+**Why it matters:** Without a timeout, your service can hang indefinitely waiting for a slow or unresponsive upstream. This ties up resources and can cascade into a full outage.
+
+---
+
+### missing_circuit_breaker
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" />
+
+External service call without circuit breaker.
+
+**Why it matters:** When an upstream fails, continued requests pile up and exhaust your resources. A circuit breaker fails fast, giving the upstream time to recover.
+
+---
+
+### missing_graceful_shutdown
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" />
+
+Server doesn't handle shutdown signals.
+
+**Why it matters:** During deployments, in-flight requests get terminated abruptly. Graceful shutdown lets existing requests complete before the process exits.
+
+---
+
+### http_client_retry_policy_missing
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" /> <Badge text="Rust" variant="note" />
+
+HTTP client has no retry configuration.
+
+**Why it matters:** Network blips happen. A sensible retry policy with exponential backoff improves reliability without overwhelming upstream services.
+
+---
+
+### no_health_endpoint
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" />
+
+Service lacks health check endpoint.
+
+**Why it matters:** Load balancers and orchestrators need health endpoints to route traffic correctly and detect failing instances.
+
+---
+
+### no_readiness_probe
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" />
+
+Service lacks readiness probe.
+
+**Why it matters:** Your service should signal when it's ready to accept traffic, especially after startup when caches are warming or connections are establishing.
+
+## Correctness Rules
+
+These rules catch bugs that surface in production but hide during development.
+
+### silent_error_swallowing
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" />
+
+Error is caught but not handled.
+
+**Why it matters:** Silent failures make debugging production issues nearly impossible. Errors should be logged, propagated, or explicitly handled.
+
+---
+
+### missing_transaction_boundary
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" />
+
+Database operations without transaction.
+
+**Why it matters:** Related writes without a transaction can leave data in an inconsistent state if any operation fails.
+
+---
+
+### error_type_assertion
+
+<Badge text="Go" variant="note" />
+
+Type assertion without error check.
+
+**Why it matters:** Failed type assertions can panic at runtime. Always use the two-value form and handle the error case.
+
+---
+
+### bare_recover
+
+<Badge text="Go" variant="note" />
+
+Panic recovery without proper handling.
+
+**Why it matters:** Recovering from a panic without logging or re-raising hides serious bugs and makes debugging impossible.
+
+## Performance Rules
+
+These rules identify patterns that will hurt you at scale.
+
+### n_plus_one_query
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" />
+
+Database query in a loop.
+
+**Why it matters:** Each iteration issues a separate query. At scale, this multiplies latency and database load exponentially.
+
+---
+
+### unbounded_memory_operation
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" />
+
+Operation that can grow memory without limit.
+
+**Why it matters:** Loading unbounded data into memory leads to OOM crashes under production load.
+
+---
+
+### blocking_io_in_async
+
+<Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" />
+
+Blocking I/O in async context.
+
+**Why it matters:** Blocking calls in async code tie up the event loop, degrading performance for all concurrent requests.
+
+---
+
+### missing_compression_static_assets
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" />
+
+Static assets served without compression.
+
+**Why it matters:** Uncompressed responses waste bandwidth and slow down page loads.
+
+---
+
+### map_without_size_hint
+
+<Badge text="Go" variant="note" />
+
+Map created without size hint.
+
+**Why it matters:** When you know the approximate size, pre-allocating avoids repeated resizing during insertion.
+
+## Scalability Rules
+
+These rules ensure your code can grow with your traffic.
+
+### unbounded_concurrency
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" />
+
+Goroutines or threads spawned without limit.
+
+**Why it matters:** Under load, unbounded concurrency exhausts memory and crashes the process. Use worker pools with fixed size.
+
+---
+
+### pool_limits_unset
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" />
+
+Connection pool without size limits.
+
+**Why it matters:** Without limits, connection pools can exhaust database connections or file descriptors.
+
+---
+
+### goroutine_leak
+
+<Badge text="Go" variant="note" />
+
+Goroutine that may never terminate.
+
+**Why it matters:** Leaked goroutines accumulate over time, slowly consuming memory until the process crashes.
+
+---
+
+### channel_never_closed
+
+<Badge text="Go" variant="note" />
+
+Channel that is never closed.
+
+**Why it matters:** Receivers waiting on unclosed channels will block forever, leading to goroutine leaks.
+
+## Observability Rules
+
+These rules help you understand what your code is doing in production.
+
+### no_structured_logging
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" />
+
+Logging without structured format.
+
+**Why it matters:** Structured logs are parseable and searchable. Unstructured logs are hard to query and analyze.
+
+---
+
+### no_request_id_correlation
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" />
+
+Requests without correlation IDs.
+
+**Why it matters:** Without correlation IDs, tracing a request across services is nearly impossible.
+
+---
+
+### missing_tracing
+
+<Badge text="Go" variant="note" /> <Badge text="Python" variant="note" /> <Badge text="TypeScript" variant="note" />
+
+Service calls without distributed tracing.
+
+**Why it matters:** Tracing shows you where time is spent and where failures occur across your system.

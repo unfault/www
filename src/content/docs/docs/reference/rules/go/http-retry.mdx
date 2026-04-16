@@ -1,0 +1,78 @@
+---
+title: "go.http_retry"
+description: Detects HTTP calls without retry logic for transient failures.
+slug: docs/reference/rules/go/http-retry
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects HTTP client calls without retry logic, which fail on transient network issues.
+
+## Why It Matters
+
+Without retries:
+
+- **Transient failures become permanent** - Network blips cause request failures
+- **Poor user experience** - Users see errors for recoverable issues
+- **Reduced reliability** - 99.9% uptime requires handling temporary failures
+- **Cascading issues** - One failed request may abort entire workflows
+
+## Example
+
+```go
+// ❌ Before (no retry)
+func fetchUser(id string) (*User, error) {
+    resp, err := http.Get(fmt.Sprintf("/users/%s", id))
+    if err != nil {
+        return nil, err // Fails on first transient error
+    }
+    // ...
+}
+```
+
+```go
+// ✅ After (with retry)
+import "github.com/hashicorp/go-retryablehttp"
+
+var client = retryablehttp.NewClient()
+
+func fetchUser(id string) (*User, error) {
+    resp, err := client.Get(fmt.Sprintf("/users/%s", id))
+    if err != nil {
+        return nil, err
+    }
+    // ...
+}
+```
+
+## What Unfault Detects
+
+- HTTP GET/POST without retry wrapper
+- Missing retry on 5xx responses
+- Missing retry on connection errors
+- Direct `http.Client` usage without retry policy
+
+## Auto-Fix
+
+Unfault generates patches using `go-retryablehttp`:
+
+```go
+import "github.com/hashicorp/go-retryablehttp"
+
+client := retryablehttp.NewClient()
+client.RetryMax = 3
+client.RetryWaitMin = 1 * time.Second
+client.RetryWaitMax = 30 * time.Second
+```
+
+<Aside type="caution">
+Only retry idempotent operations (GET, PUT, DELETE). Retrying POST without idempotency keys can cause duplicate operations.
+</Aside>
+
+## Related Rules
+
+- [go.unbounded_retry](/docs/reference/rules/go/unbounded-retry/)
+- [go.circuit_breaker](/docs/reference/rules/go/circuit-breaker/)
+- [go.http_missing_timeout](/docs/reference/rules/go/http-missing-timeout/)

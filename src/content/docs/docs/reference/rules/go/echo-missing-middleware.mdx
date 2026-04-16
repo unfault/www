@@ -1,0 +1,48 @@
+---
+title: "go.echo.missing_middleware"
+description: Detects Echo apps without essential middleware.
+slug: docs/reference/rules/go/echo-missing-middleware
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects Echo apps without essential middleware.
+
+## Why It Matters
+
+Missing middleware:
+
+- **No error handling** - Unhandled panics crash server
+- **No request logging** - Can't debug issues
+- **No request timeout** - Slow requests block server
+
+## Example
+
+```go
+// ❌ Before (no middleware)
+e := echo.New()
+e.GET("/", handler)
+```
+
+```go
+// ✅ After (with essential middleware)
+e := echo.New()
+e.Use(middleware.Logger())
+e.Use(middleware.Recover())
+e.Use(middleware.TimeoutWithConfig(middleware.TimeoutConfig{
+    Timeout: 30 * time.Second,
+}))
+e.GET("/", handler)
+```
+
+## What Unfault Detects
+
+- Missing Recover middleware
+- Missing Logger middleware
+- Missing Timeout middleware
+
+## Related Rules
+
+- [go.graceful_shutdown](/docs/reference/rules/go/graceful-shutdown/)

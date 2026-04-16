@@ -1,0 +1,68 @@
+---
+title: "rust.sqlx.query_without_timeout"
+description: Detects SQLx queries without timeout configuration.
+slug: docs/reference/rules/rust/sqlx-query-without-timeout
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects SQLx queries without timeout configuration that can hang indefinitely.
+
+## Why It Matters
+
+Queries without timeout:
+
+- **Connection pool exhaustion** - Slow queries hold connections
+- **Request timeouts** - Users wait forever
+- **Cascading failures** - DB issues spread to app
+
+## Example
+
+```rust
+// ❌ Before (no query timeout)
+async fn get_report(pool: &PgPool) -> Report {
+    sqlx::query_as!(Report, "SELECT * FROM large_table")
+        .fetch_one(pool)
+        .await?
+}
+```
+
+```rust
+// ✅ After (with timeout)
+use tokio::time::{timeout, Duration};
+
+async fn get_report(pool: &PgPool) -> Result<Report, Error> {
+    timeout(Duration::from_secs(30), async {
+        sqlx::query_as!(Report, "SELECT * FROM large_table")
+            .fetch_one(pool)
+            .await
+    }).await.map_err(|_| Error::Timeout)??
+}
+```
+
+Or configure at pool level:
+
+```rust
+// Pool-level timeout
+let pool = PgPoolOptions::new()
+    .acquire_timeout(Duration::from_secs(5))
+    .connect(&database_url)
+    .await?;
+```
+
+## What Unfault Detects
+
+- Queries without tokio timeout wrapper
+- Missing pool acquire_timeout
+- Long-running queries without limits
+
+## Auto-Fix
+
+Unfault can wrap queries with timeout.
+
+## Related Rules
+
+- [rust.sqlx_missing_transaction](/docs/reference/rules/rust/sqlx-missing-transaction/)
+- [go.http_timeout](/docs/reference/rules/go/http-timeout/)

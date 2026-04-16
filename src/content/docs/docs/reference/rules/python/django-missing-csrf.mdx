@@ -1,0 +1,54 @@
+---
+title: "python.django.missing_csrf"
+description: Detects Django views without CSRF protection.
+slug: docs/reference/rules/python/django-missing-csrf
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Security" variant="note" /> <Badge text="Critical" variant="danger" />
+
+Detects Django views without CSRF protection.
+
+## Why It Matters
+
+Missing CSRF protection:
+
+- **Cross-site request forgery** - Attackers can perform actions as user
+- **Account takeover** - Password/email change attacks
+- **Data manipulation** - Unauthorized transactions
+
+## Example
+
+```python
+# ❌ Before (CSRF disabled)
+from django.views.decorators.csrf import csrf_exempt
+
+@csrf_exempt
+def payment_view(request):
+    # Process payment without CSRF check!
+    return process_payment(request)
+```
+
+```python
+# ✅ After (with CSRF protection)
+from django.middleware.csrf import get_token
+
+def payment_view(request):
+    # CSRF middleware handles protection automatically
+    if request.method == 'POST':
+        return process_payment(request)
+    return render(request, 'payment.html', {
+        'csrf_token': get_token(request)
+    })
+```
+
+## What Unfault Detects
+
+- @csrf_exempt decorators
+- Views bypassing CsrfViewMiddleware
+- AJAX endpoints without CSRF headers
+
+## Related Rules
+
+- [python.django.session_settings](/docs/reference/rules/python/django-session-settings/)

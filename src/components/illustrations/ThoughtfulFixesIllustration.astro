@@ -1,0 +1,199 @@
+---
+// ThoughtfulFixesIllustration.astro - Shows precise fixes with rationale
+---
+
+<div class="illustration-wrapper">
+  <div class="fix-preview">
+    <!-- Code diff view -->
+    <div class="diff-block">
+      <div class="diff-header">
+        <span class="file-name">api/handlers.py</span>
+        <span class="change-badge">+3 -1</span>
+      </div>
+      <div class="diff-content">
+        <div class="diff-line removed">
+          <span class="line-num">12</span>
+          <span class="line-prefix">-</span>
+          <span class="line-code">response = requests.get(url)</span>
+        </div>
+        <div class="diff-line added">
+          <span class="line-num">12</span>
+          <span class="line-prefix">+</span>
+          <span class="line-code">response = requests.get(url, <span class="highlight">timeout=10</span>)</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Rationale card -->
+    <div class="rationale-card">
+      <div class="rationale-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 16v-4"/>
+          <path d="M12 8h.01"/>
+        </svg>
+        <span>Why this matters</span>
+      </div>
+      <p class="rationale-text">
+        HTTP requests without timeouts can hang indefinitely, blocking threads and degrading service availability under network issues.
+      </p>
+      <div class="rationale-tags">
+        <span class="tag">Stability</span>
+        <span class="tag">Availability</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .illustration-wrapper {
+    width: 100%;
+    padding: 24px;
+    background: linear-gradient(135deg, #fff5f8 0%, #ffe8f0 100%);
+    border-radius: 24px;
+    border: 1px solid rgba(255, 77, 176, 0.12);
+  }
+
+  .fix-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .diff-block {
+    background: #1e1e1e;
+    border-radius: 14px;
+    overflow: hidden;
+    font-family: 'Geist Mono', 'Fira Code', monospace;
+  }
+
+  .diff-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #2d2d2d;
+    border-bottom: 1px solid #3d3d3d;
+  }
+
+  .file-name {
+    font-size: 13px;
+    color: #9ca3af;
+  }
+
+  .change-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    background: #22543d;
+    color: #86efac;
+    border-radius: 4px;
+  }
+
+  .diff-content {
+    padding: 12px 0;
+  }
+
+  .diff-line {
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 2px 16px;
+  }
+
+  .diff-line.removed {
+    background: rgba(248, 81, 73, 0.15);
+  }
+
+  .diff-line.added {
+    background: rgba(46, 160, 67, 0.15);
+  }
+
+  .line-num {
+    width: 32px;
+    color: #6b7280;
+    text-align: right;
+    margin-right: 12px;
+    user-select: none;
+  }
+
+  .line-prefix {
+    width: 16px;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .removed .line-prefix { color: #f85149; }
+  .added .line-prefix { color: #3fb950; }
+
+  .line-code {
+    color: #d4d4d4;
+    flex: 1;
+  }
+
+  .line-code .highlight {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffd93d;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  .rationale-card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+  }
+
+  .rationale-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .rationale-header svg {
+    width: 20px;
+    height: 20px;
+    color: #ff4db0;
+  }
+
+  .rationale-header span {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+
+  .rationale-text {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.6;
+    margin: 0 0 14px 0;
+  }
+
+  .rationale-tags {
+    display: flex;
+    gap: 8px;
+  }
+
+  .tag {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 100px;
+    background: #ff4db015;
+    color: #d63a94;
+  }
+
+  @media (max-width: 640px) {
+    .diff-line {
+      font-size: 11px;
+      padding: 2px 12px;
+    }
+    
+    .line-num {
+      width: 24px;
+      margin-right: 8px;
+    }
+  }
+</style>

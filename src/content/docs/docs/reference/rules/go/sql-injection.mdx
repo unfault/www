@@ -1,0 +1,83 @@
+---
+title: "go.sql_injection"
+description: Detects SQL queries built with string concatenation.
+slug: docs/reference/rules/go/sql-injection
+---
+
+import { Badge, Aside } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="Critical" variant="danger" /> <Badge text="Common in Incidents" variant="caution" />
+
+Detects SQL queries built with string concatenation instead of parameterized queries.
+
+## Why It Matters
+
+SQL injection is a critical security vulnerability:
+
+- **Data theft** - Attackers can read your entire database
+- **Data destruction** - DROP TABLE, DELETE, UPDATE at will
+- **Authentication bypass** - Log in as any user
+- **Privilege escalation** - Gain admin access
+
+One unparameterized query can compromise your entire system.
+
+## Example
+
+```go
+// ❌ Before
+query := "SELECT * FROM users WHERE id = " + userID
+db.Query(query)
+
+// Also bad
+query := fmt.Sprintf("SELECT * FROM users WHERE name = '%s'", name)
+```
+
+If `userID` is `"1 OR 1=1"`, all users are returned. If `name` is `"'; DROP TABLE users; --"`, your data is gone.
+
+```go
+// ✅ After
+db.Query("SELECT * FROM users WHERE id = ?", userID)
+
+// Or with named parameters (sqlx)
+db.NamedQuery("SELECT * FROM users WHERE name = :name", map[string]interface{}{"name": name})
+```
+
+## What Unfault Detects
+
+- String concatenation (`+`) in SQL query strings
+- `fmt.Sprintf` with SQL keywords
+- `strings.Replace` on query templates
+- Variable interpolation in queries
+
+## Auto-Fix
+
+Unfault can convert concatenated queries to parameterized form when the query structure is unambiguous.
+
+<Aside type="note">
+Unfault avoids flagging known-safe patterns like constant queries and query builder methods. Dynamic table names may be flagged but require manual review.
+</Aside>
+
+## Database Driver Placeholders
+
+```go
+// PostgreSQL (lib/pq, pgx)
+db.Query("SELECT * FROM users WHERE id = $1", id)
+
+// MySQL
+db.Query("SELECT * FROM users WHERE id = ?", id)
+
+// SQLite
+db.Query("SELECT * FROM users WHERE id = ?", id)
+
+// Multiple parameters - PostgreSQL
+db.Query("SELECT * FROM users WHERE id = $1 AND status = $2", id, status)
+
+// Multiple parameters - MySQL
+db.Query("SELECT * FROM users WHERE id = ? AND status = ?", id, status)
+```
+
+## Related Rules
+
+- [python.sql_injection](/docs/reference/rules/python/sql-injection/)
+- [rust.sql_injection](/docs/reference/rules/rust/sql-injection/)
+- [typescript.sql_injection](/docs/reference/rules/typescript/sql-injection/)

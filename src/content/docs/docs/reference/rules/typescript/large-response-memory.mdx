@@ -1,0 +1,55 @@
+---
+title: "typescript.large_response_memory"
+description: Detects loading entire HTTP responses into memory.
+slug: docs/reference/rules/typescript/large-response-memory
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects loading entire HTTP responses into memory without streaming.
+
+## Why It Matters
+
+Large responses in memory:
+
+- **OOM crashes** - Unbounded response sizes exhaust memory
+- **High latency** - Must wait for entire download
+- **Memory pressure** - Affects concurrent requests
+
+## Example
+
+```typescript
+// ❌ Before (entire response in memory)
+async function downloadFile(url: string): Promise<Buffer> {
+  const response = await axios.get(url, { responseType: 'arraybuffer' });
+  return response.data; // Entire file in RAM!
+}
+```
+
+```typescript
+// ✅ After (streaming response)
+import { createWriteStream } from 'fs';
+import { pipeline } from 'stream/promises';
+
+async function downloadFile(url: string, path: string): Promise<void> {
+  const response = await axios.get(url, { responseType: 'stream' });
+  await pipeline(response.data, createWriteStream(path));
+}
+```
+
+## What Unfault Detects
+
+- response.data on unbounded responses
+- axios without responseType: 'stream'
+- Missing content-length checks
+
+## Auto-Fix
+
+Unfault can add streaming patterns or size limits.
+
+## Related Rules
+
+- [rust.large_response_memory](/docs/reference/rules/rust/large-response-memory/)
+- [go.large_response_memory](/docs/reference/rules/go/large-response-memory/)

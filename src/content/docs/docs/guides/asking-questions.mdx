@@ -1,0 +1,130 @@
+---
+title: Querying the Codebase
+description: Use graph commands to explore and understand your codebase structure.
+slug: docs/guides/asking-questions
+---
+
+import { Aside, Tabs, TabItem, Card, CardGrid } from '@astrojs/starlight/components';
+
+The `unfault graph` commands let you ask structural questions about your codebase. Before making changes, running a migration, or onboarding to unfamiliar code, these queries help you understand what's there and what might break.
+
+## What You Can Ask
+
+All graph commands run locally against the code graph built during analysis. No network required.
+
+### What depends on a file?
+
+```bash
+unfault graph impact src/api/auth.py
+```
+
+Shows direct and transitive dependents. Use this before refactoring to understand blast radius.
+
+### What depends on a function?
+
+```bash
+unfault graph function-impact src/api/auth.py:validate_token
+```
+
+Narrower than file-level impact. Useful when you're changing a single function, not an entire module.
+
+### What does this file depend on?
+
+```bash
+unfault graph deps src/api/routes/payments.py
+```
+
+Shows internal imports and external libraries. Helps you understand the full picture before touching a file.
+
+### Which files use a library?
+
+```bash
+unfault graph library requests
+```
+
+Useful when migrating dependencies, auditing security vulnerabilities, or understanding how broadly a library is used.
+
+### Which files are the most critical?
+
+```bash
+unfault graph critical
+```
+
+Returns files sorted by how many other files depend on them. These are your load-bearing files, the ones where changes have the widest effect.
+
+### What does the codebase look like at a glance?
+
+```bash
+unfault graph stats
+```
+
+A quick overview: file count, function count, total edges, external library usage.
+
+## Combining Queries
+
+A practical workflow before a significant change:
+
+```bash
+# 1. Understand how central the file is
+unfault graph impact src/core/models.py
+
+# 2. See what it depends on
+unfault graph deps src/core/models.py
+
+# 3. Find files using any libraries involved
+unfault graph library sqlalchemy
+```
+
+## JSON Output
+
+All graph commands support `--json` for programmatic use or scripting:
+
+```bash
+unfault graph impact --json src/api/auth.py
+unfault graph critical --json --limit 5
+unfault graph library --json requests
+```
+
+This is useful for CI checks, custom tooling, or feeding context to AI assistants.
+
+## Review as a Query
+
+The review command itself is a form of query: "what patterns in this codebase tend to cause production problems?"
+
+```bash
+# Everything
+unfault review
+
+# Only stability patterns
+unfault review --dimension stability
+
+# Only performance patterns
+unfault review --dimension performance
+
+# Detailed output with suggested fixes
+unfault review --output full
+
+# Machine-readable output
+unfault review --output json
+```
+
+<Aside type="tip">
+For understanding code patterns and conventions in an unfamiliar codebase, the graph commands answer structural questions; the review command answers operational ones. Both together give a thorough picture before you start changing things.
+</Aside>
+
+## Next Steps
+
+<CardGrid>
+  <Card title="Explore the Code Graph" icon="random">
+    Detailed guide to all graph commands with examples.
+    [Read more](/docs/guides/code-graph/)
+  </Card>
+  <Card title="CLI Reference" icon="terminal">
+    Full option reference for every command.
+    [Read more](/docs/reference/cli/)
+  </Card>
+  <Card title="Use with AI Agents" icon="seti:robot">
+    Integrate graph output with coding assistants.
+    [Read more](/docs/guides/agents/)
+  </Card>
+</CardGrid>

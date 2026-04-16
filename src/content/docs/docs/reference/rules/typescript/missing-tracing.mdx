@@ -1,0 +1,66 @@
+---
+title: "typescript.missing_tracing"
+description: Detects functions lacking distributed tracing instrumentation.
+slug: docs/reference/rules/typescript/missing-tracing
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Observability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects functions lacking distributed tracing instrumentation.
+
+## Why It Matters
+
+Missing tracing:
+
+- **Blind spots** - Can't see request flow
+- **No latency breakdown** - Don't know what's slow
+- **Hard debugging** - Can't trace failures across services
+
+## Example
+
+```typescript
+// ❌ Before (no tracing)
+async function processOrder(order: Order): Promise<void> {
+  await validateOrder(order);
+  await chargePayment(order);
+  await sendConfirmation(order);
+}
+```
+
+```typescript
+// ✅ After (with OpenTelemetry tracing)
+import { trace } from '@opentelemetry/api';
+
+const tracer = trace.getTracer('order-service');
+
+async function processOrder(order: Order): Promise<void> {
+  return tracer.startActiveSpan('processOrder', async (span) => {
+    try {
+      span.setAttribute('order.id', order.id);
+      
+      await tracer.startActiveSpan('validateOrder', async (s) => {
+        await validateOrder(order);
+        s.end();
+      });
+      
+      await chargePayment(order);
+      await sendConfirmation(order);
+    } finally {
+      span.end();
+    }
+  });
+}
+```
+
+## What Unfault Detects
+
+- Public functions without spans
+- Missing span attributes
+- No error recording in spans
+
+## Related Rules
+
+- [typescript.missing_correlation_id](/docs/reference/rules/typescript/missing-correlation-id/)
+- [go.missing_tracing](/docs/reference/rules/go/missing-tracing/)

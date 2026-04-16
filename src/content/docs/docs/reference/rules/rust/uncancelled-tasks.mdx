@@ -1,0 +1,58 @@
+---
+title: "rust.uncancelled_tasks"
+description: Detects spawned tasks that are never cancelled.
+slug: docs/reference/rules/rust/uncancelled-tasks
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Medium" variant="caution" />
+
+Detects spawned tasks that are never cancelled, leading to resource leaks and runaway processes.
+
+## Why It Matters
+
+Uncancelled tasks:
+
+- **Leak resources** - Tasks run forever
+- **Consume memory** - Accumulating state
+- **Prevent shutdown** - Graceful termination fails
+
+## Example
+
+```rust
+// ❌ Before (task never cancelled)
+let _handle = tokio::spawn(background_work());
+// handle ignored, no way to cancel
+```
+
+```rust
+// ✅ After (with cancellation)
+use tokio_util::sync::CancellationToken;
+
+let token = CancellationToken::new();
+let cloned = token.clone();
+let handle = tokio::spawn(async move {
+    loop {
+        tokio::select! {
+            _ = cloned.cancelled() => break,
+            _ = do_work() => {}
+        }
+    }
+});
+
+// When shutting down:
+token.cancel();
+handle.await?;
+```
+
+## What Unfault Detects
+
+- Spawned tasks with ignored handles
+- Missing cancellation tokens
+- Tasks without shutdown paths
+
+## Related Rules
+
+- [rust.missing-select-timeout](/docs/reference/rules/rust/missing-select-timeout/)
+- [go.goroutine_leak](/docs/reference/rules/go/goroutine-leak/)

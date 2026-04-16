@@ -1,0 +1,1033 @@
+---
+// HeroAnimation.astro - Multi-rule, multi-language animation carousel
+// Shows a static "aha moment" view immediately on load (code + squiggly + popup)
+// After 4 seconds, animation begins cycling through 3 examples
+// Total cycle: 24 seconds (8s per example) after initial static view
+// Includes: Apply button click → popup disappears → fix shown in code
+---
+
+<div class="hero-animation" aria-label="Code examples showing automated fixes for production issues">
+  <!-- Example 1: Python - Unbounded Memory in Data Pipeline -->
+  <div class="example example-1">
+    <div class="editor">
+      <div class="editor-header">
+        <div class="dots">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <span class="filename">pipeline.py</span>
+        <span class="lang-badge python">Python</span>
+      </div>
+      <div class="editor-content">
+        <div class="line-numbers">
+          <span>12</span>
+          <span>13</span>
+          <span>14</span>
+          <span>15</span>
+          <span>16</span>
+          <span>17</span>
+          <span>18</span>
+        </div>
+        <div class="code">
+          <div class="line line-1"><span class="keyword">async def</span> <span class="function">process_events</span><span class="paren">(</span><span class="param">stream</span><span class="colon">:</span> <span class="type">AsyncIterator</span><span class="paren">[</span><span class="type">Event</span><span class="paren">]</span><span class="paren">)</span> <span class="op">-&gt;</span> <span class="type">int</span><span class="colon">:</span></div>
+          <!-- Original line (with squiggly underline on the problematic part) -->
+          <div class="line line-2 original-line"><span class="indent"></span><span class="var">buffer</span> <span class="op">=</span> <span class="squiggly-error"><span class="paren">[]</span></span></div>
+          <!-- Fixed line (hidden initially) -->
+          <div class="line line-2 fixed-line"><span class="indent"></span><span class="var">buffer</span> <span class="op">=</span> <span class="function">deque</span><span class="paren">(</span><span class="var">maxlen</span><span class="op">=</span><span class="number">10000</span><span class="paren">)</span><span class="fix-glow"></span></div>
+          <div class="line line-3"><span class="indent"></span><span class="keyword">async for</span> <span class="var">event</span> <span class="keyword">in</span> <span class="param">stream</span><span class="colon">:</span></div>
+          <div class="line line-4"><span class="indent"></span><span class="indent"></span><span class="var">buffer.append</span><span class="paren">(</span><span class="var">event</span><span class="paren">)</span></div>
+          <div class="line line-5"><span class="indent"></span><span class="indent"></span><span class="keyword">if</span> <span class="function">should_flush</span><span class="paren">()</span><span class="colon">:</span></div>
+          <div class="line line-6"><span class="indent"></span><span class="indent"></span><span class="indent"></span><span class="keyword">await</span> <span class="function">batch_insert</span><span class="paren">(</span><span class="var">buffer</span><span class="paren">)</span></div>
+          <div class="line line-7"><span class="indent"></span><span class="keyword">return</span> <span class="function">len</span><span class="paren">(</span><span class="var">buffer</span><span class="paren">)</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="popup">
+      <div class="popup-header">
+        <span class="popup-icon">⚠️</span>
+        <span class="popup-title">Unbounded Memory Growth</span>
+      </div>
+      <div class="popup-meta">
+        <span class="dimension">Resilience</span>
+        <span class="separator">·</span>
+        <span class="severity">Critical</span>
+      </div>
+      <p class="popup-desc">
+        Buffer grows without limit during stream processing.<br/>
+        <strong>High-volume streams will exhaust memory</strong>, causing OOM kills in production.
+      </p>
+      <div class="fix-box">
+        <span class="fix-label">💡 Auto-fix available</span>
+        <code>buffer = deque(maxlen=10000)</code>
+      </div>
+      <button class="apply-btn">
+        <span class="btn-text">Apply Fix</span>
+        <span class="btn-icon">↵</span>
+      </button>
+    </div>
+    <div class="scanline"></div>
+  </div>
+
+  <!-- Example 2: Go - Goroutine Leak in HTTP Handler -->
+  <div class="example example-2">
+    <div class="editor">
+      <div class="editor-header">
+        <div class="dots">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <span class="filename">handlers.go</span>
+        <span class="lang-badge go">Go</span>
+      </div>
+      <div class="editor-content">
+        <div class="line-numbers">
+          <span>28</span>
+          <span>29</span>
+          <span>30</span>
+          <span>31</span>
+          <span>32</span>
+          <span>33</span>
+          <span>34</span>
+        </div>
+        <div class="code">
+          <div class="line line-1"><span class="keyword">func</span> <span class="function">SearchHandler</span><span class="paren">(</span><span class="param">w</span> <span class="type">http.ResponseWriter</span><span class="paren">)</span> <span class="paren">&#123;</span></div>
+          <!-- Original line (with squiggly underline on the problematic part) -->
+          <div class="line line-2 original-line"><span class="indent"></span><span class="var">results</span> <span class="op">:=</span> <span class="squiggly-error"><span class="keyword">make</span><span class="paren">(</span><span class="keyword">chan</span> <span class="type">Result</span><span class="paren">)</span></span></div>
+          <!-- Fixed line (hidden initially) -->
+          <div class="line line-2 fixed-line"><span class="indent"></span><span class="var">ctx</span><span class="op">,</span> <span class="var">cancel</span> <span class="op">:=</span> <span class="var">context</span><span class="op">.</span><span class="function">WithTimeout</span><span class="paren">(</span><span class="var">ctx</span><span class="op">,</span> <span class="number">5</span><span class="op">*</span><span class="var">time</span><span class="op">.</span><span class="var">Second</span><span class="paren">)</span><span class="fix-glow"></span></div>
+          <div class="line line-3"><span class="indent"></span><span class="keyword">go func</span><span class="paren">()</span> <span class="paren">&#123;</span></div>
+          <div class="line line-4"><span class="indent"></span><span class="indent"></span><span class="var">results</span> <span class="op">&lt;-</span> <span class="function">searchDB</span><span class="paren">(</span><span class="var">query</span><span class="paren">)</span></div>
+          <div class="line line-5"><span class="indent"></span><span class="paren">&#125;()</span></div>
+          <div class="line line-6"><span class="indent"></span><span class="var">r</span> <span class="op">:=</span> <span class="op">&lt;-</span><span class="var">results</span></div>
+          <div class="line line-7"><span class="indent"></span><span class="var">json</span><span class="op">.</span><span class="function">NewEncoder</span><span class="paren">(</span><span class="var">w</span><span class="paren">)</span><span class="op">.</span><span class="function">Encode</span><span class="paren">(</span><span class="var">r</span><span class="paren">)</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="popup">
+      <div class="popup-header">
+        <span class="popup-icon">🔥</span>
+        <span class="popup-title">Goroutine Leak Risk</span>
+      </div>
+      <div class="popup-meta">
+        <span class="dimension">Stability</span>
+        <span class="separator">·</span>
+        <span class="severity">Critical</span>
+      </div>
+      <p class="popup-desc">
+        Goroutine blocks on channel send if request times out.<br/>
+        <strong>Thousands of zombie goroutines</strong> will accumulate under load.
+      </p>
+      <div class="fix-box">
+        <span class="fix-label">💡 Auto-fix available</span>
+        <code>ctx, cancel := context.WithTimeout(...)</code>
+      </div>
+      <button class="apply-btn">
+        <span class="btn-text">Apply Fix</span>
+        <span class="btn-icon">↵</span>
+      </button>
+    </div>
+    <div class="scanline"></div>
+  </div>
+
+  <!-- Example 3: TypeScript - Missing Retry Logic in Payment Flow -->
+  <div class="example example-3">
+    <div class="editor">
+      <div class="editor-header">
+        <div class="dots">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <span class="filename">checkout.ts</span>
+        <span class="lang-badge typescript">TypeScript</span>
+      </div>
+      <div class="editor-content">
+        <div class="line-numbers">
+          <span>45</span>
+          <span>46</span>
+          <span>47</span>
+          <span>48</span>
+          <span class="line-number-49">49</span>
+          <span class="line-number-50">50</span>
+          <span class="line-number-51">51</span>
+          <!-- Extra line number for inserted idempotencyKey line -->
+          <span class="line-number-52">52</span>
+        </div>
+        <div class="code">
+          <div class="line line-1"><span class="keyword">async function</span> <span class="function">processPayment</span><span class="paren">(</span><span class="param">order</span><span class="colon">:</span> <span class="type">Order</span><span class="paren">)</span> <span class="paren">&#123;</span></div>
+          <!-- Original line (with squiggly underline on the problematic part) -->
+          <div class="line line-2 original-line"><span class="indent"></span><span class="keyword">const</span> <span class="var">charge</span> <span class="op">=</span> <span class="keyword">await</span> <span class="squiggly-error"><span class="var">stripe.charges.create</span><span class="paren">(&#123;</span></span></div>
+          <!-- Fixed line (hidden initially) -->
+          <div class="line line-2 fixed-line"><span class="indent"></span><span class="keyword">const</span> <span class="var">charge</span> <span class="op">=</span> <span class="keyword">await</span> <span class="var">stripe.charges.create</span><span class="paren">(&#123;</span><span class="fix-glow"></span></div>
+          <div class="line line-3"><span class="indent"></span><span class="indent"></span><span class="var">amount</span><span class="colon">:</span> <span class="var">order</span><span class="op">.</span><span class="var">total</span><span class="op">,</span></div>
+          <!-- Original line 4 - no warning icon here, warning is on line 2 -->
+          <div class="line line-4"><span class="indent"></span><span class="indent"></span><span class="var">currency</span><span class="colon">:</span> <span class="string">'usd'</span><span class="op">,</span></div>
+          <!-- New inserted line for idempotencyKey (hidden initially, appears with fix) -->
+          <div class="line line-4-new fixed-line"><span class="indent"></span><span class="indent"></span><span class="var">idempotencyKey</span><span class="colon">:</span> <span class="var">order</span><span class="op">.</span><span class="var">id</span><span class="op">,</span><span class="fix-glow"></span></div>
+          <div class="line line-5"><span class="indent"></span><span class="indent"></span><span class="var">source</span><span class="colon">:</span> <span class="var">order</span><span class="op">.</span><span class="var">paymentMethod</span></div>
+          <div class="line line-6"><span class="indent"></span><span class="paren">&#125;)</span><span class="op">;</span></div>
+          <div class="line line-7"><span class="indent"></span><span class="keyword">return</span> <span class="var">charge</span><span class="op">;</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="popup">
+      <div class="popup-header">
+        <span class="popup-icon">💳</span>
+        <span class="popup-title">Missing Idempotency Key</span>
+      </div>
+      <div class="popup-meta">
+        <span class="dimension">Correctness</span>
+        <span class="separator">·</span>
+        <span class="severity">High</span>
+      </div>
+      <p class="popup-desc">
+        Network retry can charge customer twice.<br/>
+        <strong>Duplicate payments</strong> without idempotency protection.
+      </p>
+      <div class="fix-box">
+        <span class="fix-label">💡 Auto-fix available</span>
+        <code>idempotencyKey: order.id</code>
+      </div>
+      <button class="apply-btn">
+        <span class="btn-text">Apply Fix</span>
+        <span class="btn-icon">↵</span>
+      </button>
+    </div>
+    <div class="scanline"></div>
+  </div>
+</div>
+
+<style>
+  .hero-animation {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    font-family: 'Geist Mono', 'JetBrains Mono', 'SF Mono', monospace;
+    min-height: 320px;
+  }
+
+  /* Example Carousel - 28s total cycle (4s initial static + 24s animation = 8s per example) */
+  .example {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Example 1 starts IMMEDIATELY visible (static view for first 4 seconds)
+     Then animation cycle begins */
+  .example-1 {
+    animation: example-cycle-first 28s infinite;
+    animation-delay: 0s;
+  }
+
+  /* First example: show code and popup immediately, delay only the scan/fix animations */
+  .example-1 .line {
+    animation: type-line-immediate 28s infinite !important;
+  }
+  
+  .example-1 .original-line {
+    animation: original-line-immediate 28s infinite !important;
+  }
+  
+  .example-1 .popup {
+    animation: popup-immediate 28s infinite !important;
+  }
+  
+  .example-1 .squiggly-error::after {
+    animation: squiggly-immediate 28s infinite !important;
+  }
+  
+  .example-1 .scanline {
+    animation: scan-delayed 28s infinite !important;
+  }
+  
+  .example-1 .fixed-line {
+    animation: fixed-line-delayed 28s infinite !important;
+  }
+  
+  .example-1 .apply-btn {
+    animation: button-click-delayed 28s infinite !important;
+  }
+  
+  .example-1 .popup::after {
+    animation: cursor-move-delayed 28s infinite !important;
+  }
+  
+  .example-1 .fix-glow::after {
+    animation: checkmark-delayed 28s infinite !important;
+  }
+
+  .example-2 {
+    animation: example-cycle 28s infinite;
+    animation-delay: 12s;
+  }
+
+  .example-3 {
+    animation: example-cycle 28s infinite;
+    animation-delay: 20s;
+  }
+
+  /* First example: visible immediately, then cycles with others */
+  @keyframes example-cycle-first {
+    0% { opacity: 1; pointer-events: auto; }
+    40% { opacity: 1; pointer-events: auto; }
+    42% { opacity: 0; pointer-events: none; }
+    100% { opacity: 0; pointer-events: none; }
+  }
+
+  /* Other examples: standard cycle */
+  @keyframes example-cycle {
+    0% { opacity: 0; pointer-events: none; }
+    0.5% { opacity: 1; pointer-events: auto; }
+    27% { opacity: 1; pointer-events: auto; }
+    28% { opacity: 0; pointer-events: none; }
+    100% { opacity: 0; pointer-events: none; }
+  }
+  
+  /* IMMEDIATE animations for first example (visible from start) */
+  @keyframes type-line-immediate {
+    0% { opacity: 1; }
+    38% { opacity: 1; }
+    40%, 100% { opacity: 0; }
+  }
+  
+  @keyframes original-line-immediate {
+    0% { opacity: 1; }
+    /* Hide at 25% when fix is applied (after 4s static + ~3s animation) */
+    25% { opacity: 1; }
+    27% { opacity: 0; }
+    100% { opacity: 0; }
+  }
+  
+  @keyframes popup-immediate {
+    /* Visible immediately */
+    0% { opacity: 1; transform: translateY(-50%) translateX(0); }
+    24% { opacity: 1; transform: translateY(-50%) translateX(0); }
+    27% { opacity: 0; transform: translateY(-50%) translateX(-10px); }
+    100% { opacity: 0; transform: translateY(-50%) translateX(-10px); }
+  }
+  
+  @keyframes squiggly-immediate {
+    /* Visible immediately */
+    0% { opacity: 1; }
+    25% { opacity: 1; }
+    27%, 100% { opacity: 0; }
+  }
+
+  /* Editor Window */
+  .editor {
+    background: #1e1e1e;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  .editor-header {
+    background: #2d2d2d;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dots {
+    display: flex;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .dot.red { background: #ff5f57; }
+  .dot.yellow { background: #febc2e; }
+  .dot.green { background: #28c840; }
+
+  .filename {
+    color: #888;
+    font-size: 13px;
+    flex: 1;
+  }
+
+  .lang-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .lang-badge.python {
+    background: #3776ab20;
+    color: #3776ab;
+  }
+
+  .lang-badge.go {
+    background: #00add820;
+    color: #00add8;
+  }
+
+  .lang-badge.typescript {
+    background: #3178c620;
+    color: #3178c6;
+  }
+
+  .editor-content {
+    display: flex;
+    padding: 16px 0;
+  }
+
+  .line-numbers {
+    display: flex;
+    flex-direction: column;
+    padding: 0 16px;
+    color: #555;
+    font-size: 13px;
+    line-height: 1.7;
+    user-select: none;
+    text-align: right;
+    min-width: 50px;
+  }
+
+  .code {
+    flex: 1;
+    font-size: 13px;
+    line-height: 1.7;
+    position: relative;
+    padding-right: 16px;
+  }
+
+  .line {
+    opacity: 0;
+    white-space: nowrap;
+  }
+
+  .indent {
+    display: inline-block;
+    width: 2ch;
+  }
+
+  /* Syntax Colors */
+  .keyword { color: #569cd6; }
+  .function { color: #dcdcaa; }
+  .param { color: #9cdcfe; }
+  .var { color: #9cdcfe; }
+  .type { color: #4ec9b0; }
+  .op { color: #d4d4d4; }
+  .paren { color: #d4d4d4; }
+  .colon { color: #d4d4d4; }
+  .string { color: #ce9178; }
+  .number { color: #b5cea8; }
+
+  /* VS Code-style Squiggly Underline for Errors */
+  .squiggly-error {
+    position: relative;
+    display: inline;
+    text-decoration: none;
+  }
+
+  .squiggly-error::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 3px;
+    /* VS Code red squiggly using repeating SVG pattern */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3' viewBox='0 0 6 3'%3E%3Cpath d='M0 3 L1.5 0 L3 3 L4.5 0 L6 3' stroke='%23f14c4c' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: left bottom;
+    opacity: 0;
+    animation: squiggly-appear 8s infinite;
+  }
+
+  /* Squiggly appears AFTER the scanline passes over line 2 (the guilty line) */
+  @keyframes squiggly-appear {
+    0%, 36% { opacity: 0; }
+    38% { opacity: 1; }
+    70% { opacity: 1; }
+    72%, 100% { opacity: 0; }
+  }
+
+  /* Line Typing Animation - 8s cycle for examples 2 and 3 */
+  .line-1 { animation: type-line-1 8s infinite; }
+  .line-2:not(.fixed-line) { animation: type-line-2 8s infinite; }
+  .line-3 { animation: type-line-3 8s infinite; }
+  .line-4:not(.fixed-line) { animation: type-line-4 8s infinite; }
+  .line-5 { animation: type-line-5 8s infinite; }
+  .line-6 { animation: type-line-6 8s infinite; }
+  .line-7 { animation: type-line-7 8s infinite; }
+
+  /* Each line appears rapidly but ALL fade out together at 90% */
+  @keyframes type-line-1 {
+    0% { opacity: 0; }
+    2% { opacity: 1; }
+    88% { opacity: 1; }
+    92%, 100% { opacity: 0; }
+  }
+
+  @keyframes type-line-2 {
+    0%, 2% { opacity: 0; }
+    4% { opacity: 1; }
+    88% { opacity: 1; }
+    92%, 100% { opacity: 0; }
+  }
+
+  @keyframes type-line-3 {
+    0%, 4% { opacity: 0; }
+    6% { opacity: 1; }
+    88% { opacity: 1; }
+    92%, 100% { opacity: 0; }
+  }
+
+  @keyframes type-line-4 {
+    0%, 6% { opacity: 0; }
+    8% { opacity: 1; }
+    88% { opacity: 1; }
+    92%, 100% { opacity: 0; }
+  }
+
+  @keyframes type-line-5 {
+    0%, 8% { opacity: 0; }
+    10% { opacity: 1; }
+    88% { opacity: 1; }
+    92%, 100% { opacity: 0; }
+  }
+
+  @keyframes type-line-6 {
+    0%, 10% { opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    92%, 100% { opacity: 0; }
+  }
+
+  @keyframes type-line-7 {
+    0%, 12% { opacity: 0; }
+    14% { opacity: 1; }
+    88% { opacity: 1; }
+    92%, 100% { opacity: 0; }
+  }
+
+  /* Original line with warning - visible until fix is applied, then hidden */
+  .original-line {
+    animation: original-line-cycle 8s infinite !important;
+  }
+
+  @keyframes original-line-cycle {
+    0%, 2% { opacity: 0; }
+    4% { opacity: 1; }
+    68% { opacity: 1; }
+    70% { opacity: 0; }
+    100% { opacity: 0; }
+  }
+
+  /* Fixed line - appears after Apply button click with prominent bounce */
+  .fixed-line {
+    position: absolute;
+    animation: fixed-line-appear 8s infinite !important;
+    background: transparent;
+    padding: 2px 8px 2px 0;
+    border-radius: 4px;
+  }
+  
+  /* Delayed animations for first example (starts after 4s static view = ~14% of 28s) */
+  @keyframes scan-delayed {
+    0%, 16% { opacity: 0; top: 60px; }
+    17% { opacity: 0.8; top: 60px; }
+    22% { opacity: 0.8; top: 210px; }
+    24%, 100% { opacity: 0; top: 210px; }
+  }
+  
+  @keyframes fixed-line-delayed {
+    0%, 26% {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+      background: transparent;
+    }
+    27% {
+      opacity: 0.5;
+      transform: translateY(4px) scale(1.02);
+      background: rgba(0, 107, 97, 0.3);
+    }
+    29% {
+      opacity: 1;
+      transform: translateY(-3px) scale(1.01);
+      background: rgba(0, 107, 97, 0.25);
+    }
+    31% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      background: rgba(0, 107, 97, 0.1);
+    }
+    36% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      background: transparent;
+    }
+    38%, 100% {
+      opacity: 0;
+      background: transparent;
+    }
+  }
+  
+  @keyframes button-click-delayed {
+    0%, 22% {
+      background: #006b61;
+      transform: scale(1);
+    }
+    24% {
+      background: #005549;
+      transform: scale(0.96);
+    }
+    26% {
+      background: #008577;
+      transform: scale(1);
+    }
+    28%, 100% {
+      background: #006b61;
+      transform: scale(1);
+    }
+  }
+  
+  @keyframes cursor-move-delayed {
+    0%, 18% {
+      opacity: 0;
+      bottom: 30px;
+      right: 140px;
+    }
+    20% {
+      opacity: 1;
+      bottom: 30px;
+      right: 140px;
+    }
+    23% {
+      opacity: 1;
+      bottom: 20px;
+      right: 140px;
+    }
+    24% {
+      opacity: 1;
+      bottom: 18px;
+      right: 140px;
+    }
+    26% {
+      opacity: 0;
+      bottom: 20px;
+      right: 140px;
+    }
+    100% { opacity: 0; }
+  }
+  
+  @keyframes checkmark-delayed {
+    0%, 27% { opacity: 0; transform: scale(0); }
+    29% { opacity: 1; transform: scale(1.6); }
+    31% { opacity: 1; transform: scale(1); }
+    36% { opacity: 1; transform: scale(1); }
+    38%, 100% { opacity: 0; transform: scale(0.8); }
+  }
+
+  /* Position the fixed lines correctly */
+  .line-2.fixed-line {
+    top: calc(1.7em * 1); /* Second line position */
+  }
+
+  /* Position the new idempotencyKey line (inserted between line 4 and 5) */
+  .line-4-new.fixed-line {
+    top: calc(1.7em * 4); /* Fifth line position (after currency) */
+  }
+
+  /* Example 3 specific: Line numbers - hide line 52 initially, show when fix applied */
+  .example-3 .line-number-52 {
+    opacity: 0;
+    animation: line-number-appear 10s infinite;
+  }
+
+  @keyframes line-number-appear {
+    0%, 68% { opacity: 0; height: 0; overflow: hidden; }
+    70% { opacity: 1; height: auto; }
+    86% { opacity: 1; }
+    88%, 100% { opacity: 0; }
+  }
+
+  /* Example 3 specific: Shift lines 5-7 down when idempotencyKey line is inserted */
+  .example-3 .line-5,
+  .example-3 .line-6,
+  .example-3 .line-7 {
+    animation: type-line-shift 8s infinite !important;
+  }
+
+  @keyframes type-line-shift {
+    0%, 8% { opacity: 0; transform: translateY(0); }
+    10% { opacity: 1; transform: translateY(0); }
+    68% { opacity: 1; transform: translateY(0); }
+    70% { opacity: 1; transform: translateY(1.7em); }
+    86% { opacity: 1; transform: translateY(1.7em); }
+    88%, 100% { opacity: 0; transform: translateY(0); }
+  }
+
+  /* Also shift line numbers 50, 51 in example 3 */
+  .example-3 .line-number-50,
+  .example-3 .line-number-51 {
+    animation: line-number-shift 8s infinite;
+  }
+
+  @keyframes line-number-shift {
+    0%, 68% { transform: translateY(0); }
+    70%, 86% { transform: translateY(1.7em); }
+    88%, 100% { transform: translateY(0); }
+  }
+
+  @keyframes fixed-line-appear {
+    0%, 68% {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+      background: transparent;
+    }
+    70% {
+      opacity: 0.5;
+      transform: translateY(4px) scale(1.02);
+      background: rgba(0, 107, 97, 0.3);
+    }
+    72% {
+      opacity: 1;
+      transform: translateY(-3px) scale(1.01);
+      background: rgba(0, 107, 97, 0.25);
+    }
+    74% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      background: rgba(0, 107, 97, 0.1);
+    }
+    82% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      background: transparent;
+    }
+    88%, 100% {
+      opacity: 0;
+      background: transparent;
+    }
+  }
+
+  /* Fix glow effect */
+  .fix-glow {
+    display: inline-block;
+    margin-left: 8px;
+    animation: fix-glow-pulse 10s infinite;
+  }
+
+  .fix-glow::after {
+    content: '✓';
+    color: #006b61;
+    font-size: 14px;
+    opacity: 0;
+    animation: checkmark-appear 8s infinite;
+    text-shadow: 0 0 8px rgba(0, 107, 97, 0.8);
+  }
+
+  @keyframes checkmark-appear {
+    0%, 70% { opacity: 0; transform: scale(0); }
+    72% { opacity: 1; transform: scale(1.6); }
+    74% { opacity: 1; transform: scale(1); }
+    84% { opacity: 1; transform: scale(1); }
+    88%, 100% { opacity: 0; transform: scale(0.8); }
+  }
+
+  /* Scanline */
+  .scanline {
+    position: absolute;
+    top: 60px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #006b61 20%, #006b61 80%, transparent);
+    opacity: 0;
+    animation: scan 8s infinite;
+    pointer-events: none;
+  }
+
+  /* Scanline travels from header (60px) to bottom of visible code area (~210px) */
+  @keyframes scan {
+    0%, 30% { opacity: 0; top: 60px; }
+    32% { opacity: 0.8; top: 60px; }
+    48% { opacity: 0.8; top: 210px; }
+    52%, 100% { opacity: 0; top: 210px; }
+  }
+
+  /* Popup - appears, then disappears after button click */
+  .popup {
+    position: absolute;
+    top: 50%;
+    right: -20px;
+    transform: translateY(-50%) translateX(10px);
+    background: #252525;
+    border-radius: 12px;
+    padding: 16px 20px;
+    width: 280px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    animation: popup-appear 8s infinite;
+  }
+
+  @keyframes popup-appear {
+    0%, 50% { opacity: 0; transform: translateY(-50%) translateX(20px); }
+    55% { opacity: 1; transform: translateY(-50%) translateX(0); }
+    68% { opacity: 1; transform: translateY(-50%) translateX(0); }
+    70% { opacity: 0; transform: translateY(-50%) translateX(-10px); }
+    100% { opacity: 0; transform: translateY(-50%) translateX(-10px); }
+  }
+
+  .popup-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .popup-icon {
+    font-size: 16px;
+  }
+
+  .popup-title {
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    font-family: 'Lexend', system-ui, sans-serif;
+  }
+
+  .popup-meta {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 10px;
+  }
+
+  .dimension {
+    color: #888;
+  }
+
+  .severity {
+    color: #ff4db0;
+    font-weight: 500;
+  }
+
+  .separator {
+    margin: 0 6px;
+  }
+
+  .popup-desc {
+    color: #aaa;
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0 0 12px 0;
+    font-family: 'Lexend', system-ui, sans-serif;
+  }
+
+  .popup-desc strong {
+    color: #fff;
+  }
+
+  .fix-box {
+    background: #1a1a1a;
+    border-left: 3px solid #006b61;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+
+  .fix-label {
+    display: block;
+    font-size: 11px;
+    color: #006b61;
+    font-weight: 600;
+    margin-bottom: 6px;
+    font-family: 'Lexend', system-ui, sans-serif;
+  }
+
+  .fix-box code {
+    color: #4ec9b0;
+    font-size: 11px;
+    word-break: break-all;
+  }
+
+  /* Apply Button */
+  .apply-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 16px;
+    background: #006b61;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Lexend', system-ui, sans-serif;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    animation: button-click 8s infinite;
+  }
+
+  .btn-icon {
+    font-size: 14px;
+    opacity: 0.8;
+  }
+
+  @keyframes button-click {
+    0%, 62% {
+      background: #006b61;
+      transform: scale(1);
+      box-shadow: 0 2px 8px rgba(0, 107, 97, 0.3);
+    }
+    64% {
+      background: #005549;
+      transform: scale(0.96);
+      box-shadow: 0 1px 4px rgba(0, 107, 97, 0.3);
+    }
+    66% {
+      background: #008577;
+      transform: scale(1);
+      box-shadow: 0 4px 16px rgba(0, 107, 97, 0.5);
+    }
+    70%, 100% {
+      background: #006b61;
+      transform: scale(1);
+    }
+  }
+
+  /* Cursor animation pointing to button */
+  .popup::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='white' stroke='black' stroke-width='1'%3E%3Cpath d='M4 4l16 12-6 1-3 6-2-8z'/%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+    opacity: 0;
+    pointer-events: none;
+    animation: cursor-move 8s infinite;
+    z-index: 100;
+  }
+
+  @keyframes cursor-move {
+    0%, 56% {
+      opacity: 0;
+      bottom: 30px;
+      right: 140px;
+    }
+    58% {
+      opacity: 1;
+      bottom: 30px;
+      right: 140px;
+    }
+    62% {
+      opacity: 1;
+      bottom: 20px;
+      right: 140px;
+    }
+    64% {
+      opacity: 1;
+      bottom: 18px;
+      right: 140px;
+    }
+    66% {
+      opacity: 0;
+      bottom: 20px;
+      right: 140px;
+    }
+    100% { opacity: 0; }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .hero-animation {
+      min-height: 520px;
+    }
+
+    .popup {
+      position: relative;
+      top: auto;
+      right: auto;
+      transform: none;
+      margin-top: 16px;
+      width: 100%;
+      animation-name: popup-appear-mobile;
+    }
+
+    @keyframes popup-appear-mobile {
+      0%, 50% { opacity: 0; transform: translateY(10px); }
+      55% { opacity: 1; transform: translateY(0); }
+      68% { opacity: 1; transform: translateY(0); }
+      70% { opacity: 0; transform: translateY(-10px); }
+      100% { opacity: 0; transform: translateY(-10px); }
+    }
+
+    .popup::after {
+      bottom: 40px;
+      right: 50%;
+      transform: translateX(50%);
+    }
+
+    @keyframes cursor-move {
+      0%, 56% {
+        opacity: 0;
+        bottom: 50px;
+        right: 50%;
+      }
+      58% {
+        opacity: 1;
+        bottom: 50px;
+        right: 50%;
+      }
+      62% {
+        opacity: 1;
+        bottom: 38px;
+        right: 50%;
+      }
+      64% {
+        opacity: 1;
+        bottom: 36px;
+        right: 50%;
+      }
+      66% {
+        opacity: 0;
+        bottom: 38px;
+        right: 50%;
+      }
+      100% { opacity: 0; }
+    }
+  }
+
+  /* Small screens: smaller font */
+  @media (max-width: 480px) {
+    .code {
+      font-size: 11px;
+    }
+
+    .line-numbers {
+      font-size: 11px;
+      padding: 0 10px;
+      min-width: 40px;
+    }
+
+    .fix-box code {
+      font-size: 10px;
+    }
+
+    .apply-btn {
+      font-size: 12px;
+      padding: 8px 12px;
+    }
+  }
+</style>

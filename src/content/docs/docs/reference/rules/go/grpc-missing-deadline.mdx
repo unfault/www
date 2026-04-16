@@ -1,0 +1,55 @@
+---
+title: "go.grpc.missing_deadline"
+description: Detects gRPC calls without deadline or timeout.
+slug: docs/reference/rules/go/grpc-missing-deadline
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="Critical" variant="danger" />
+
+Detects gRPC calls without deadline or timeout.
+
+## Why It Matters
+
+gRPC calls without deadlines:
+
+- **Resource exhaustion** - Hanging calls consume connections
+- **Cascading failures** - Slow services block callers indefinitely
+- **No failure feedback** - Clients wait forever
+
+## Example
+
+```go
+// ❌ Before (no deadline)
+resp, err := client.GetUser(context.Background(), req)
+```
+
+```go
+// ✅ After (with deadline)
+ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+defer cancel()
+
+resp, err := client.GetUser(ctx, req)
+if err != nil {
+    if status.Code(err) == codes.DeadlineExceeded {
+        // Handle timeout
+    }
+    return nil, err
+}
+```
+
+## What Unfault Detects
+
+- gRPC client calls with context.Background()
+- Missing context.WithTimeout or WithDeadline
+- Unreasonably long timeout values
+
+## Auto-Fix
+
+Unfault can wrap gRPC calls with appropriate timeout contexts.
+
+## Related Rules
+
+- [go.http_timeout](/docs/reference/rules/go/http-timeout/)
+- [go.context_background](/docs/reference/rules/go/context-background/)

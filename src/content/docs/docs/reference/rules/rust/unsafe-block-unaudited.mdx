@@ -1,0 +1,52 @@
+---
+title: "rust.unsafe_block_unaudited"
+description: Detects unsafe blocks without safety documentation.
+slug: docs/reference/rules/rust/unsafe-block-unaudited
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Correctness" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects unsafe blocks without safety documentation explaining why the code is sound.
+
+## Why It Matters
+
+Unaudited unsafe:
+
+- **Hides undefined behavior** - Easy to miss errors
+- **Blocks code review** - No safety reasoning documented
+- **Causes memory bugs** - Use-after-free, data races
+
+## Example
+
+```rust
+// ❌ Before (undocumented unsafe)
+unsafe {
+    ptr::copy_nonoverlapping(src, dst, len);
+}
+```
+
+```rust
+// ✅ After (documented safety invariants)
+// SAFETY: `src` and `dst` are valid for `len` bytes,
+// properly aligned, and non-overlapping.
+// This is ensured by the allocation in `new()`.
+unsafe {
+    ptr::copy_nonoverlapping(src, dst, len);
+}
+```
+
+## What Unfault Detects
+
+- Unsafe blocks without SAFETY comments
+- Unsafe fn implementations without docs
+- Missing invariant documentation
+
+## Auto-Fix
+
+Unfault adds a SAFETY comment template for you to fill in.
+
+## Related Rules
+
+- [rust.panic_in_library](/docs/reference/rules/rust/panic-in-library/)

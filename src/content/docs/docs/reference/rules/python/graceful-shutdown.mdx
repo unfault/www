@@ -1,0 +1,115 @@
+---
+title: "python.resilience.missing_graceful_shutdown"
+description: Detects applications without graceful shutdown handling for zero-downtime deployments.
+slug: docs/reference/rules/python/graceful-shutdown
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects applications that don't handle SIGTERM signal for graceful shutdown. Without graceful shutdown, requests are dropped during deployments.
+
+## Why It Matters
+
+During deployments, orchestrators like Kubernetes send SIGTERM to allow apps to finish in-flight requests:
+
+- **Dropped requests** - Users see errors during deployments
+- **Data corruption** - Half-completed transactions may corrupt data
+- **Resource leaks** - Connections aren't properly closed
+- **Extended downtime** - Hard kills after SIGTERM timeout take longer
+
+## Example
+
+```python
+# ❌ Before (no graceful shutdown)
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/")
+def root():
+    return {"message": "Hello"}
+```
+
+```python
+# ✅ After (with graceful shutdown using lifespan)
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+import logging
+
+logger = logging.getLogger(__name__)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup: Initialize resources
+    logger.info("Application starting up")
+    yield
+    # Shutdown: Clean up resources
+    logger.info("Shutting down gracefully")
+    # Close database connections, flush caches, etc.
+
+app = FastAPI(lifespan=lifespan)
+```
+
+## What Unfault Detects
+
+- FastAPI/Flask/Django apps without signal handlers
+- Web applications missing lifespan context managers
+- Missing `atexit` registration
+- Applications without `SIGTERM` handling
+
+## Auto-Fix
+
+For FastAPI applications, Unfault adds a lifespan context manager:
+
+```python
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def lifespan(app):
+    # Startup
+    logger.info("Application starting up")
+    yield
+    # Shutdown
+    logger.info("Application shutting down gracefully")
+```
+
+For generic Python applications, it adds signal handlers:
+
+```python
+import signal
+import sys
+
+def graceful_shutdown(signum, frame):
+    """Handle shutdown signals gracefully."""
+    logger.info(f"Received signal {signum}, shutting down gracefully...")
+    sys.exit(0)
+
+signal.signal(signal.SIGTERM, graceful_shutdown)
+signal.signal(signal.SIGINT, graceful_shutdown)
+```
+
+<Aside type="tip">
+FastAPI 0.100+ recommends using the lifespan context manager over the deprecated `@app.on_event("shutdown")` decorator.
+</Aside>
+
+## Kubernetes Deployment
+
+```yaml
+# Ensure adequate termination grace period
+spec:
+  terminationGracePeriodSeconds: 30
+  containers:
+    - name: app
+      lifecycle:
+        preStop:
+          exec:
+            command: ["/bin/sh", "-c", "sleep 5"]  # Allow LB to drain
+```
+
+## Related Rules
+
+- [go.graceful_shutdown](/docs/reference/rules/go/graceful-shutdown/)
+- [rust.tokio.missing_graceful_shutdown](/docs/reference/rules/rust/tokio-missing-graceful-shutdown/)
+- [typescript.graceful_shutdown](/docs/reference/rules/typescript/graceful-shutdown/)

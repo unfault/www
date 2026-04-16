@@ -1,0 +1,415 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Privacy - Unfault" description="Privacy policy for unfault.dev">
+  <section class="px-4 sm:px-6 py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-yellow/10 to-white">
+    <div class="mx-auto max-w-4xl text-center">
+      <p class="text-xs sm:text-sm font-normal text-teal uppercase tracking-wider mb-3 sm:mb-4">Legal</p>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-ink mb-4 sm:mb-6">
+        Privacy Policy
+      </h1>
+      <p class="text-base sm:text-lg lg:text-xl text-ink-subtle leading-relaxed max-w-2xl mx-auto px-2">
+        A clear view of what we collect, what we store, and what stays on your machine.
+      </p>
+    </div>
+  </section>
+
+  <section class="px-4 sm:px-6 py-12 sm:py-16 lg:py-20">
+    <div class="mx-auto max-w-6xl">
+      <div class="rounded-xl sm:rounded-2xl bg-white border border-ink/10 shadow-sm p-4 sm:p-6 md:p-10 lg:p-14">
+        <div class="grid lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10">
+          <aside class="lg:col-span-4 order-2 lg:order-1">
+            <div class="lg:sticky lg:top-28 space-y-4 sm:space-y-6">
+              <nav class="rounded-xl border border-ink/10 bg-soft/40 p-4 sm:p-5 hidden lg:block">
+                <p class="text-sm font-medium text-ink">On this page</p>
+                <ul class="mt-3 space-y-2 text-xs sm:text-sm text-ink-subtle">
+                  <li><a class="hover:text-ink" href="#who-we-are">1. Who we are</a></li>
+                  <li><a class="hover:text-ink" href="#nutshell">2. Privacy in a nutshell</a></li>
+                  <li><a class="hover:text-ink" href="#scope">3. Scope</a></li>
+                  <li><a class="hover:text-ink" href="#website">4. Website data</a></li>
+                  <li><a class="hover:text-ink" href="#accounts">5. Accounts</a></li>
+                  <li><a class="hover:text-ink" href="#analysis">6. Code analysis</a></li>
+                  <li><a class="hover:text-ink" href="#not">7. What we do not do</a></li>
+                  <li><a class="hover:text-ink" href="#cookies">8. Cookies</a></li>
+                  <li><a class="hover:text-ink" href="#retention">9. Retention</a></li>
+                  <li><a class="hover:text-ink" href="#basis">10. Legal basis (GDPR)</a></li>
+                  <li><a class="hover:text-ink" href="#transfers">11. International transfers</a></li>
+                  <li><a class="hover:text-ink" href="#subprocessors">12. Sub-processors</a></li>
+                  <li><a class="hover:text-ink" href="#rights">13. Your rights</a></li>
+                  <li><a class="hover:text-ink" href="#security">14. Security</a></li>
+                  <li><a class="hover:text-ink" href="#changes">15. Changes</a></li>
+                  <li><a class="hover:text-ink" href="#contact">16. Contact</a></li>
+                </ul>
+              </nav>
+
+              <div class="rounded-xl border border-ink/10 bg-white p-4 sm:p-5">
+                <p class="text-sm font-medium text-ink">Privacy in a nutshell</p>
+                <p class="mt-2 text-xs sm:text-sm text-ink-subtle">Unfault is built to minimize data collection.</p>
+
+                <ul class="mt-3 sm:mt-4 list-disc pl-4 sm:pl-5 space-y-2 text-xs sm:text-sm text-ink-subtle">
+                  <li>Your code stays local by default. Raw source files are not uploaded.</li>
+                  <li>
+                    We store only derived analysis artifacts (graphs, findings, summaries) when you
+                    choose to persist or query results.
+                  </li>
+                  <li>No advertising, no cross-site tracking.</li>
+                  <li>
+                    Anonymous, cookie-less analytics are used only to understand which pages and
+                    features are useful.
+                  </li>
+                  <li>You control your data: you can delete your account and stored data at any time.</li>
+                </ul>
+
+                <p class="mt-3 sm:mt-4 text-xs sm:text-sm text-ink-subtle">
+                  If you want details, the rest of this policy explains exactly how things work.
+                </p>
+              </div>
+            </div>
+          </aside>
+
+          <div class="lg:col-span-8 order-1 lg:order-2">
+            <p class="text-xs sm:text-sm text-ink-subtle">Last updated: January 12, 2026</p>
+
+            <div class="mt-6 sm:mt-8 space-y-6 sm:space-y-8 lg:space-y-10 leading-relaxed text-ink text-sm sm:text-base">
+              <section class="space-y-4">
+                <p>
+                  This Privacy Policy explains how Unfault ("we", "us", or "our") collects, uses,
+                  and processes personal data when you use our website, services, and developer tools.
+                </p>
+                <p>This Privacy Policy applies to the unfault.dev website, the Unfault application available at app.unfault.dev,
+                  and any related subdomains or services operated by Unfault (collectively, the “Service”).</p>
+                <p>
+                  Unfault is a developer tool designed to analyze code locally by default and to store
+                  only derived analysis data when explicitly requested. We aim to be clear and precise
+                  about what data we collect, and what we do not.
+                </p>
+              </section>
+
+              <div class="border-t border-ink/10"></div>
+
+              <section id="who-we-are" class="scroll-mt-28 space-y-3 sm:space-y-4">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">1. Who we are</h2>
+
+                <div class="rounded-xl border border-ink/10 bg-soft/30 p-4 sm:p-5">
+                  <p class="text-sm font-medium text-ink">Data Controller</p>
+                  <div class="mt-2 space-y-1 text-ink-subtle">
+                    <p>Unfault (project operated by Sylvain Hellegouarch)</p>
+                    <p>20 rue d'Isly</p>
+                    <p>35000 Rennes</p>
+                    <p>France</p>
+                    <p>
+                      Contact email:
+                      <a class="text-teal hover:underline" href="mailto:sylvain@unfault.dev">sylvain@unfault.dev</a>
+                    </p>
+                  </div>
+                </div>
+
+                <p>
+                  Unfault is currently operated as an individual project based in France. This section
+                  will be updated if and when a legal entity is created.
+                </p>
+              </section>
+
+              <section id="nutshell" class="scroll-mt-28 space-y-3 sm:space-y-4">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">2. Privacy in a nutshell</h2>
+                <ul class="list-disc pl-4 sm:pl-5 space-y-2 text-sm sm:text-base text-ink-subtle">
+                  <li>Your source code is processed locally on your machine.</li>
+                  <li>Unfault does not upload or store raw source files as part of its standard operation.</li>
+                  <li>
+                    Persisted data contains derived analysis only (graphs, findings, summaries), and
+                    only when you choose to store it.
+                  </li>
+                  <li>
+                    We do not sell personal data and do not use customer source code to train
+                    machine-learning models.
+                  </li>
+                  <li>We collect minimal website and account data necessary to operate the service.</li>
+                </ul>
+              </section>
+
+              <section id="scope" class="scroll-mt-28 space-y-3 sm:space-y-4">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">3. Scope of this policy</h2>
+                <p>This policy applies to:</p>
+                <ul class="list-disc pl-4 sm:pl-5 space-y-2 text-sm sm:text-base text-ink-subtle">
+                  <li>the unfault.dev website,</li>
+                  <li>Unfault's hosted services (accounts, sessions, metadata),</li>
+                  <li>the Unfault CLI and editor extensions, where applicable.</li>
+                </ul>
+                <p>
+                  Some processing occurs entirely on your device and never reaches our infrastructure.
+                  That processing is described explicitly below.
+                </p>
+              </section>
+
+              <section id="website" class="scroll-mt-28 space-y-4 sm:space-y-6">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">4. Website data (unfault.dev)</h2>
+                <p>
+                  When you visit unfault.dev, we collect limited technical data required to operate,
+                  secure, and improve the website.
+                </p>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div class="rounded-xl border border-ink/10 bg-white p-4 sm:p-5">
+                    <h3 class="text-sm sm:text-base font-medium">Data collected</h3>
+                    <ul class="mt-3 list-disc pl-5 space-y-2 text-ink-subtle">
+                      <li>IP address (which may be truncated or anonymized),</li>
+                      <li>browser and device information,</li>
+                      <li>pages visited and basic usage metrics.</li>
+                    </ul>
+                  </div>
+
+                  <div class="rounded-xl border border-ink/10 bg-white p-4 sm:p-5">
+                    <h3 class="text-sm sm:text-base font-medium">Purpose</h3>
+                    <ul class="mt-3 list-disc pl-5 space-y-2 text-ink-subtle">
+                      <li>website operation and performance,</li>
+                      <li>security and abuse prevention,</li>
+                      <li>aggregate usage analysis (no individual profiling).</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="rounded-xl border border-ink/10 bg-soft/30 p-4 sm:p-5">
+                  <h3 class="text-sm sm:text-base font-medium">Infrastructure and processors</h3>
+                  <ul class="mt-3 list-disc pl-5 space-y-2 text-ink-subtle">
+                    <li><span class="font-medium text-ink">Netlify, Inc.</span>: website hosting and delivery</li>
+                    <li><span class="font-medium text-ink">Google Cloud Platform</span>: DNS and content delivery (CDN)</li>
+                    <li><span class="font-medium text-ink">Google Fonts</span>: font delivery</li>
+                  </ul>
+                  <p class="mt-3">We do not use advertising cookies or cross-site marketing trackers.</p>
+                </div>
+              </section>
+
+              <section id="accounts" class="scroll-mt-28 space-y-4 sm:space-y-6">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">5. Accounts and service usage</h2>
+                <p>
+                  If you create an Unfault account or use hosted features, we process limited
+                  account-related data.
+                </p>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div class="rounded-xl border border-ink/10 bg-white p-4 sm:p-5">
+                    <h3 class="text-sm sm:text-base font-medium">Data collected</h3>
+                    <ul class="mt-3 list-disc pl-5 space-y-2 text-ink-subtle">
+                      <li>email address,</li>
+                      <li>authentication identifiers,</li>
+                      <li>organization or workspace identifiers (if applicable),</li>
+                      <li>billing metadata (if applicable).</li>
+                    </ul>
+                  </div>
+
+                  <div class="rounded-xl border border-ink/10 bg-white p-4 sm:p-5">
+                    <h3 class="text-sm sm:text-base font-medium">Purpose</h3>
+                    <ul class="mt-3 list-disc pl-5 space-y-2 text-ink-subtle">
+                      <li>authentication and access control,</li>
+                      <li>service operation and support,</li>
+                      <li>billing and compliance, where applicable.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <p>
+                  Unfault does not perform behavioral profiling or enrich accounts with third-party
+                  data.
+                </p>
+
+                <div class="rounded-xl border border-ink/10 bg-soft/30 p-4 sm:p-5">
+                  <h3 class="text-sm sm:text-base font-medium">Authentication provider</h3>
+                  <ul class="mt-3 list-disc pl-5 space-y-2 text-ink-subtle">
+                    <li><span class="font-medium text-ink">Clerk, Inc.</span></li>
+                  </ul>
+                </div>
+              </section>
+
+              <section id="analysis" class="scroll-mt-28 space-y-4 sm:space-y-6">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">6. Code analysis and CLI usage</h2>
+
+                <div class="rounded-xl border border-ink/10 bg-white p-4 sm:p-5 space-y-4">
+                  <h3 class="text-sm sm:text-base font-medium">Local processing</h3>
+                  <p>Unfault parses and analyzes source code locally on your machine by default.</p>
+                  <p>As part of its standard operation:</p>
+                  <ul class="list-disc pl-5 space-y-2 text-ink-subtle">
+                    <li>raw source files are not uploaded to Unfault servers,</li>
+                    <li>raw source files are not transmitted to Unfault servers,</li>
+                    <li>raw source files are not stored by Unfault servers.</li>
+                  </ul>
+                  <p>All parsing, static analysis, and graph construction start locally.</p>
+                  <p>
+                    The Unfault CLI and editor extensions are open source (MIT licensed), allowing
+                    users to audit client-side behavior, including local parsing and network
+                    interactions.
+                  </p>
+                </div>
+
+                <div class="rounded-xl border border-ink/10 bg-white p-4 sm:p-5 space-y-4">
+                  <h3 class="text-sm sm:text-base font-medium">Derived analysis data</h3>
+                  <p>
+                    When you explicitly run an Unfault review and choose to persist the results,
+                    Unfault may store derived artifacts, such as:
+                  </p>
+                  <ul class="list-disc pl-5 space-y-2 text-ink-subtle">
+                    <li>structural graphs (imports, symbols, call relationships),</li>
+                    <li>analysis findings (e.g. missing timeouts, blocking async calls),</li>
+                    <li>metadata (such as language or framework detection),</li>
+                    <li>session summaries.</li>
+                  </ul>
+                  <p>These artifacts:</p>
+                  <ul class="list-disc pl-5 space-y-2 text-ink-subtle">
+                    <li>do not include raw source code,</li>
+                    <li>are derived from static analysis,</li>
+                    <li>are not intended to allow reconstruction of the original source code.</li>
+                  </ul>
+                </div>
+
+                <div class="rounded-xl border border-ink/10 bg-white p-4 sm:p-5 space-y-4">
+                  <h3 class="text-sm sm:text-base font-medium">Natural-language queries (<code class="font-mono text-sm">unfault ask</code>)</h3>
+                  <p>When you use natural-language queries:</p>
+                  <ul class="list-disc pl-5 space-y-2 text-ink-subtle">
+                    <li>answers are generated using stored session summaries, findings, and graph data,</li>
+                    <li>Unfault does not re-read full source files at query time as part of standard operation,</li>
+                    <li>text embeddings are generated from derived analysis text, not from raw source files.</li>
+                  </ul>
+                </div>
+              </section>
+
+              <section id="not" class="scroll-mt-28 space-y-4">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">7. What Unfault does not do</h2>
+                <p>As part of its standard operation, Unfault does not:</p>
+                <ul class="list-disc pl-5 space-y-2 text-ink-subtle">
+                  <li>upload full source code,</li>
+                  <li>index repositories remotely,</li>
+                  <li>run background scans without user action,</li>
+                  <li>sell personal or analysis data,</li>
+                  <li>use customer source code to train machine-learning models.</li>
+                </ul>
+              </section>
+
+              <section id="cookies" class="scroll-mt-28 space-y-4 sm:space-y-6">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">8. Cookies and similar technologies</h2>
+
+                <div class="rounded-xl border border-ink/10 bg-white p-4 sm:p-5 space-y-4">
+                  <h3 class="text-sm sm:text-base font-medium">8.1 Strictly necessary cookies</h3>
+                  <p>
+                    Unfault uses a small number of cookies that are strictly necessary for the Service
+                    to function, such as:
+                  </p>
+                  <ul class="list-disc pl-5 space-y-2 text-ink-subtle">
+                    <li>authentication and session management,</li>
+                    <li>security protections,</li>
+                    <li>infrastructure routing.</li>
+                  </ul>
+                  <p>These cookies do not require consent under applicable law.</p>
+                  <p>We also collect privacy-preserving analytics that do not rely on tracking cookies.</p>
+                </div>
+
+                <div class="rounded-xl border border-ink/10 bg-white p-4 sm:p-5 space-y-4">
+                  <h3 class="text-sm sm:text-base font-medium">8.2 What we do not use</h3>
+                  <p>We do not use:</p>
+                  <ul class="list-disc pl-5 space-y-2 text-ink-subtle">
+                    <li>advertising cookies,</li>
+                    <li>third-party marketing trackers,</li>
+                    <li>cross-site profiling cookies.</li>
+                  </ul>
+                </div>
+              </section>
+
+              <section id="retention" class="scroll-mt-28 space-y-4">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">9. Data retention</h2>
+                <ul class="list-disc pl-5 space-y-2 text-ink-subtle">
+                  <li>website and infrastructure logs are retained for a limited period for security and operational purposes,</li>
+                  <li>account data is retained while the account remains active,</li>
+                  <li>stored analysis sessions are retained until deleted by the user or account owner, unless retention is required by law.</li>
+                </ul>
+              </section>
+
+              <section id="basis" class="scroll-mt-28 space-y-4">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">10. Legal basis for processing (GDPR)</h2>
+                <p>Personal data is processed on one or more of the following legal bases:</p>
+                <ul class="list-disc pl-5 space-y-2 text-ink-subtle">
+                  <li>performance of a contract,</li>
+                  <li>legitimate interests (service operation and security),</li>
+                  <li>legal obligations,</li>
+                  <li>user consent, where required.</li>
+                </ul>
+              </section>
+
+              <section id="transfers" class="scroll-mt-28 space-y-4">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">11. International data transfers</h2>
+                <p>
+                  Where personal data is processed outside the European Union, Unfault relies on
+                  appropriate safeguards, such as Standard Contractual Clauses or equivalent legal
+                  mechanisms.
+                </p>
+              </section>
+
+              <section id="subprocessors" class="scroll-mt-28 space-y-4">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">12. Sub-processors and infrastructure providers</h2>
+                <p>Unfault relies on a limited number of trusted third-party providers to operate the service:</p>
+                <ul class="list-disc pl-5 space-y-2 text-ink-subtle">
+                  <li><span class="font-medium text-ink">Google Cloud Platform</span>: hosting, storage, and content delivery</li>
+                  <li><span class="font-medium text-ink">Clerk, Inc.</span>: authentication and account management</li>
+                  <li><span class="font-medium text-ink">Netlify, Inc.</span>: website hosting and delivery</li>
+                </ul>
+                <p>
+                  These providers process personal data only as necessary to provide their services to
+                  Unfault and are subject to appropriate contractual and legal safeguards.
+                </p>
+              </section>
+
+              <section id="rights" class="scroll-mt-28 space-y-4">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">13. Your rights</h2>
+                <p>You have the right to:</p>
+                <ul class="list-disc pl-5 space-y-2 text-ink-subtle">
+                  <li>access your personal data,</li>
+                  <li>correct inaccurate data,</li>
+                  <li>request deletion of your data,</li>
+                  <li>restrict or object to processing,</li>
+                  <li>receive a copy of your data,</li>
+                  <li>lodge a complaint with a supervisory authority.</li>
+                </ul>
+                <p>
+                  Requests can be made by contacting
+                  <a class="text-teal hover:underline" href="mailto:sylvain@unfault.dev">sylvain@unfault.dev</a>.
+                  We respond within the legally required timeframe.
+                </p>
+              </section>
+
+              <section id="security" class="scroll-mt-28 space-y-4">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">14. Data security</h2>
+                <p>
+                  Unfault implements appropriate technical and organizational measures to protect
+                  personal data against unauthorized access, loss, or misuse.
+                </p>
+              </section>
+
+              <section id="changes" class="scroll-mt-28 space-y-4">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">15. Changes to this policy</h2>
+                <p>
+                  This policy may be updated from time to time. Updates will be reflected on this page
+                  with a revised "last updated" date.
+                </p>
+              </section>
+
+              <section id="contact" class="scroll-mt-28 space-y-4">
+                <h2 class="text-xl sm:text-2xl font-medium tracking-tight">16. Contact</h2>
+                <p>For privacy-related questions or requests:</p>
+
+                <div class="rounded-xl border border-ink/10 bg-soft/30 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <p class="text-ink-subtle">
+                    <a class="text-teal hover:underline" href="mailto:sylvain@unfault.dev">sylvain@unfault.dev</a>
+                  </p>
+                  <a
+                    href="mailto:sylvain@unfault.dev"
+                    class="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-white hover:bg-ink/90 transition-colors"
+                  >
+                    Email us
+                  </a>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

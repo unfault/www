@@ -1,0 +1,50 @@
+---
+title: "python.sqlalchemy.connection_pool"
+description: Detects SQLAlchemy without proper connection pool configuration.
+slug: docs/reference/rules/python/sqlalchemy-connection-pool
+---
+
+import { Badge, Aside, Code } from '@astrojs/starlight/components';
+
+<Badge text="Stability" variant="note" /> <Badge text="High" variant="danger" />
+
+Detects SQLAlchemy without proper connection pool configuration.
+
+## Why It Matters
+
+Poor pool configuration:
+
+- **Connection exhaustion** - Pool runs out
+- **Stale connections** - Dead connections in pool
+- **Memory leaks** - Connections not recycled
+
+## Example
+
+```python
+# ❌ Before (default pool settings)
+engine = create_engine('postgresql://...')
+```
+
+```python
+# ✅ After (proper pool configuration)
+from sqlalchemy import create_engine
+
+engine = create_engine(
+    'postgresql://...',
+    pool_size=5,
+    max_overflow=10,
+    pool_timeout=30,
+    pool_recycle=1800,  # Recycle connections every 30 min
+    pool_pre_ping=True,  # Test connections before use
+)
+```
+
+## What Unfault Detects
+
+- Missing pool_size configuration
+- No pool_recycle (stale connections)
+- Missing pool_pre_ping
+
+## Related Rules
+
+- [python.sqlalchemy.query_timeout](/docs/reference/rules/python/sqlalchemy-query-timeout/)
