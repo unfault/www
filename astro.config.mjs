@@ -91,6 +91,7 @@ export default defineConfig({
           collapsed: true,
           items: [
             { label: 'CLI Commands', slug: 'docs/reference/cli' },
+            { label: 'World Model', slug: 'docs/reference/world-model' },
             {
               label: 'Rules',
               collapsed: true,
